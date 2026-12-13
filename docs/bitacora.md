@@ -1,0 +1,11 @@
+# Bitácora del proyecto
+
+Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los resolví.
+
+## 2026-12-12
+- Creé la estructura inicial del proyecto.
+- index.html muestra "Hola, este será mi juego".
+
+## 2026-12-13
+- Inicié Git en la carpeta, con la rama principal llamada `main`.
+- Hice el primer commit: "Estructura inicial del proyecto".

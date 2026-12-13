@@ -1,0 +1,12 @@
+# Archivos del sistema que no hace falta guardar
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuración de editores
+.vscode/
+.idea/
+
+# Archivos temporales
+*.tmp
+*.log
