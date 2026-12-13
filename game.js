@@ -54,6 +54,10 @@ const ACELERACION = 1.05;    // cada golpe la hace un 5% más rápida
 const RAPIDEZ_MAXIMA = 550;  // nunca más rápida que esto, para que no atraviese las paletas
                              // (al empezar cada punto, la rapidez es 350)
 
+// La estela: una lista con las últimas posiciones por donde pasó la pelota
+let estela = [];
+const LARGO_ESTELA = 12; // cuántas posiciones recordamos
+
 // La pelota, en el centro de la cancha
 const pelota = {
   x: ANCHO / 2,
@@ -91,6 +95,20 @@ function dibujarPaleta(paleta, color) {
   pincel.roundRect(paleta.x, paleta.y, ANCHO_PALETA, ALTO_PALETA, 6); // esquinas redondeadas
   pincel.fill();
   pincel.shadowBlur = 0;      // apagamos el brillo para lo siguiente
+}
+
+// Dibuja la estela: círculos amarillos que se achican y se apagan
+function dibujarEstela() {
+  pincel.fillStyle = COLOR_PELOTA;
+  for (let i = 0; i < estela.length; i++) {
+    // "parte" va de casi 0 (la posición más vieja) a 1 (la más nueva)
+    const parte = (i + 1) / estela.length;
+    pincel.globalAlpha = parte * 0.4;         // las viejas son más transparentes
+    pincel.beginPath();
+    pincel.arc(estela[i].x, estela[i].y, pelota.radio * parte, 0, Math.PI * 2); // y más chicas
+    pincel.fill();
+  }
+  pincel.globalAlpha = 1; // volvemos a dibujar sin transparencia
 }
 
 // Dibuja la pelota redonda
@@ -147,6 +165,7 @@ function dibujar() {
   dibujarPuntajes();
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, COLOR_COMPUTADORA);
+  dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota();
 
   // Si todavía no empieza, mostramos el mensaje encima
@@ -273,11 +292,20 @@ function moverJugador(segundos) {
   limitarPaleta(jugador);
 }
 
+// Anota la posición actual de la pelota en la estela
+function guardarEstela() {
+  estela.push({ x: pelota.x, y: pelota.y }); // agrega la posición al final de la lista
+  if (estela.length > LARGO_ESTELA) {
+    estela.shift();                          // y si la lista es muy larga, borra la más vieja
+  }
+}
+
 // Devuelve la pelota al centro y la lanza.
 // "direccion" es -1 para lanzarla hacia mí (izquierda) y 1 hacia la computadora (derecha).
 function reiniciarPelota(direccion) {
   pelota.x = ANCHO / 2;
   pelota.y = ALTO / 2;
+  estela = []; // borramos la estela, para que no quede una cola desde el borde hasta el centro
   pelota.velocidadX = direccion * 300;
   nuevoErrorComputadora();
 
@@ -390,6 +418,7 @@ function bucle(tiempoActual) {
     moverJugador(segundos);
     moverComputadora(segundos);
     moverPelota(segundos);
+    guardarEstela();
   }
   dibujar();
 
