@@ -18,3 +18,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 3 del plan: dibujé todo quieto: mi paleta celeste, la paleta rosada de la computadora,
   la pelota amarilla, la línea suave del centro y los puntajes en 0. Las paletas y la pelota
   tienen brillo de neón.
+- Paso 4 del plan: creé el bucle del juego (se repite unas 60 veces por segundo). La pelota
+  se mueve, rebota en los bordes de arriba y abajo, y si sale por un lado vuelve al centro.
+  Por ahora atraviesa las paletas.

@@ -43,7 +43,10 @@ const computadora = {
 const pelota = {
   x: ANCHO / 2,
   y: ALTO / 2,
-  radio: 8
+  radio: 8,
+  // Velocidad: cuántos puntos avanza en 1 segundo
+  velocidadX: 300, // positiva = hacia la derecha, negativa = hacia la izquierda
+  velocidadY: 180  // positiva = hacia abajo, negativa = hacia arriba
 };
 
 // ---------- Funciones para dibujar ----------
@@ -109,4 +112,63 @@ function dibujar() {
   dibujarPelota();
 }
 
-dibujar();
+// ---------- Movimiento ----------
+
+// Devuelve la pelota al centro y la lanza hacia el otro lado
+function reiniciarPelota() {
+  pelota.x = ANCHO / 2;
+  pelota.y = ALTO / 2;
+  pelota.velocidadX = -pelota.velocidadX; // cambia de lado
+  // Elige al azar si sale hacia arriba o hacia abajo
+  if (Math.random() < 0.5) {
+    pelota.velocidadY = -pelota.velocidadY;
+  }
+}
+
+// Mueve la pelota un poquito. "segundos" es el tiempo desde la vuelta anterior.
+function moverPelota(segundos) {
+  pelota.x = pelota.x + pelota.velocidadX * segundos;
+  pelota.y = pelota.y + pelota.velocidadY * segundos;
+
+  // Rebote en el borde de arriba
+  if (pelota.y - pelota.radio < 0) {
+    pelota.y = pelota.radio;                       // la dejamos justo en el borde
+    pelota.velocidadY = Math.abs(pelota.velocidadY); // ahora va hacia abajo
+  }
+
+  // Rebote en el borde de abajo
+  if (pelota.y + pelota.radio > ALTO) {
+    pelota.y = ALTO - pelota.radio;
+    pelota.velocidadY = -Math.abs(pelota.velocidadY); // ahora va hacia arriba
+  }
+
+  // Si sale por la izquierda o por la derecha, vuelve al centro
+  // (en el paso 7 esto también sumará un punto)
+  if (pelota.x + pelota.radio < 0 || pelota.x - pelota.radio > ANCHO) {
+    reiniciarPelota();
+  }
+}
+
+// ---------- El bucle del juego ----------
+// Se repite unas 60 veces por segundo: mover, dibujar, y otra vez.
+
+let tiempoAnterior = performance.now(); // la hora de la vuelta anterior
+
+function bucle(tiempoActual) {
+  // Cuánto tiempo pasó desde la vuelta anterior, en segundos
+  let segundos = (tiempoActual - tiempoAnterior) / 1000;
+  tiempoAnterior = tiempoActual;
+
+  // Si el juego estuvo en pausa (por ejemplo, cambiaste de pestaña),
+  // no dejamos que la pelota dé un salto enorme
+  if (segundos > 0.05) {
+    segundos = 0.05;
+  }
+
+  moverPelota(segundos);
+  dibujar();
+
+  requestAnimationFrame(bucle); // pide al navegador la siguiente vuelta
+}
+
+requestAnimationFrame(bucle); // ¡arranca el juego!
