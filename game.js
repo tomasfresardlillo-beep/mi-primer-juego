@@ -189,17 +189,12 @@ function moverJugador(segundos) {
   limitarPaleta(jugador);
 }
 
-// Devuelve la pelota al centro y la lanza hacia el otro lado
-function reiniciarPelota() {
+// Devuelve la pelota al centro y la lanza.
+// "direccion" es -1 para lanzarla hacia mí (izquierda) y 1 hacia la computadora (derecha).
+function reiniciarPelota(direccion) {
   pelota.x = ANCHO / 2;
   pelota.y = ALTO / 2;
-
-  // Si iba hacia la derecha, ahora sale hacia la izquierda, y al revés
-  if (pelota.velocidadX > 0) {
-    pelota.velocidadX = -300;
-  } else {
-    pelota.velocidadX = 300;
-  }
+  pelota.velocidadX = direccion * 300;
 
   // Elige al azar si sale hacia arriba o hacia abajo
   if (Math.random() < 0.5) {
@@ -270,10 +265,18 @@ function moverPelota(segundos) {
     rebotarEnPaleta(computadora, -1);                   // la mandamos a la izquierda
   }
 
-  // Si sale por la izquierda o por la derecha, vuelve al centro
-  // (en el paso 7 esto también sumará un punto)
-  if (pelota.x + pelota.radio < 0 || pelota.x - pelota.radio > ANCHO) {
-    reiniciarPelota();
+  // Si sale por la izquierda: punto para la computadora,
+  // y la pelota sale hacia mí, porque perdí el punto
+  if (pelota.x + pelota.radio < 0) {
+    computadora.puntos = computadora.puntos + 1;
+    reiniciarPelota(-1);
+  }
+
+  // Si sale por la derecha: punto para mí,
+  // y la pelota sale hacia la computadora
+  if (pelota.x - pelota.radio > ANCHO) {
+    jugador.puntos = jugador.puntos + 1;
+    reiniciarPelota(1);
   }
 }
 

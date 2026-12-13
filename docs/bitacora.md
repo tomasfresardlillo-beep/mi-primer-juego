@@ -26,3 +26,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   La paleta no se sale de la cancha.
 - Paso 6 del plan: la pelota rebota en las dos paletas. Si pega en el centro sale derecha,
   y si pega en una punta sale inclinada (hasta 60 grados). La rapidez no cambia.
+- Paso 7 del plan: el juego cuenta puntos. Si la pelota sale por la izquierda gana la
+  computadora, y si sale por la derecha gano yo. La pelota vuelve al centro y saca hacia
+  el que perdió el punto.
