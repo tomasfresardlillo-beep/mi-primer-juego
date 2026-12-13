@@ -64,3 +64,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   - Punto de la computadora: una máquina que se apaga, con un zumbido que cae.
   Grabé los sonidos en silencio con el navegador para medirlos: ninguno satura y tienen
   un volumen parejo.
+- Nuevo: botón para silenciar el sonido (🔊 / 🔇), arriba al centro de la cancha. También
+  funciona con la tecla M. El juego recuerda la elección con `localStorage` (una "libreta"
+  del navegador que no se borra al cerrar la página). Si el navegador no deja usar esa
+  libreta, el botón funciona igual, solo que no se recuerda.

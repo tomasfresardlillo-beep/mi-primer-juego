@@ -28,7 +28,7 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - El primero que llega a 7 puntos gana el partido.
 - Sonidos futuristas al rebotar y al ganar un punto: láser en las paletas, burbuja en el techo y el suelo, "carga" al ganar un punto y "apagón" al perderlo.
 - La pelota se acelera un poco con cada golpe.
+- Un botón (o la tecla M) para silenciar el sonido. El juego recuerda la elección.
 
 ## Ideas para más adelante
-- Un botón para silenciar el sonido.
 - Publicar el juego con GitHub Pages para jugarlo en el celular.

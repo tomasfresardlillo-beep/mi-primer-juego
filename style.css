@@ -98,6 +98,33 @@ body {
   outline: none;
 }
 
+/* ---------- Botón de sonido ---------- */
+/* Redondo, arriba y al centro de la cancha, entre los dos puntajes */
+
+#boton-sonido {
+  position: absolute;
+  top: 1.5cqw;
+  left: 50%;
+  transform: translateX(-50%); /* lo corre a la izquierda la mitad de su ancho, para centrarlo */
+  width: 6.5cqw;
+  height: 6.5cqw;
+  padding: 0;
+  font-size: 3.2cqw;
+  line-height: 1;
+  background-color: rgba(11, 16, 51, 0.7);         /* azul oscuro, un poco transparente */
+  border: 0.25cqw solid rgba(61, 242, 255, 0.5);  /* borde celeste suave */
+  border-radius: 50%;                             /* 50% = redondo */
+  cursor: pointer;
+}
+
+/* Al pasar el mouse o elegirlo con el teclado, el borde brilla */
+#boton-sonido:hover,
+#boton-sonido:focus-visible {
+  border-color: #3df2ff;
+  box-shadow: 0 0 1.5cqw #3df2ff;
+  outline: none;
+}
+
 /* ---------- Aviso de "gira tu celular" ---------- */
 
 /* Normalmente el aviso está escondido */

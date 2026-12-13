@@ -295,6 +295,69 @@ cancha.addEventListener("pointermove", function (evento) {
 // jugador toca o aprieta algo, por eso empieza apagado (null = vacío)
 let audio = null;
 
+// localStorage es una "libreta" del navegador que no se borra al cerrar la página,
+// así el juego recuerda si lo dejaste en silencio la última vez.
+// Algunos navegadores no dejan usarla (por ejemplo, si bloqueas las cookies) y dan error;
+// "try / catch" significa "intenta esto, y si falla, haz esto otro en vez de romper el juego".
+
+function leerDeLaLibreta(nombre) {
+  try {
+    return localStorage.getItem(nombre);
+  } catch (error) {
+    return null; // no se pudo leer: hacemos como si no hubiera nada anotado
+  }
+}
+
+function anotarEnLaLibreta(nombre, valor) {
+  try {
+    localStorage.setItem(nombre, valor);
+  } catch (error) {
+    // no se pudo anotar: el silencio funciona igual, solo que no se recordará
+  }
+}
+
+// ¿El sonido está silenciado?
+let silencio = leerDeLaLibreta("silencio") === "si";
+
+const botonSonido = document.getElementById("boton-sonido");
+
+// Pone en el botón el dibujo que corresponde: 🔊 con sonido, 🔇 en silencio
+function actualizarBotonSonido() {
+  if (silencio) {
+    botonSonido.textContent = "🔇";
+    botonSonido.setAttribute("aria-label", "Activar sonido"); // para lectores de pantalla
+  } else {
+    botonSonido.textContent = "🔊";
+    botonSonido.setAttribute("aria-label", "Silenciar sonido");
+  }
+}
+
+// Si había sonido lo silencia, y si estaba en silencio lo activa
+function cambiarSilencio() {
+  silencio = !silencio; // "!" da vuelta el valor: true pasa a false y false a true
+  if (silencio) {
+    anotarEnLaLibreta("silencio", "si"); // lo anotamos en la libreta del navegador
+  } else {
+    anotarEnLaLibreta("silencio", "no");
+  }
+  actualizarBotonSonido();
+}
+
+// Al hacer clic o tocar el botón
+botonSonido.addEventListener("click", function () {
+  cambiarSilencio();
+  botonSonido.blur(); // le quitamos la "atención" al botón, para que la barra espaciadora no lo vuelva a apretar
+});
+
+// Al apretar la tecla M (de "mudo")
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "m" || evento.key === "M") {
+    cambiarSilencio();
+  }
+});
+
+actualizarBotonSonido(); // al abrir el juego, mostramos el dibujo correcto
+
 // Prende el equipo de sonido (se llama al apretar un botón del menú)
 function prepararSonido() {
   if (audio === null) {
@@ -315,8 +378,8 @@ function prepararSonido() {
 // - espera: cuántos segundos esperar antes de tocarlo (para juntar varios sonidos)
 // - volumen: entre 0 (mudo) y 1 (muy fuerte)
 function tocarSonido(ficha) {
-  if (audio === null) {
-    return; // si el sonido no está prendido, no hacemos nada
+  if (audio === null || silencio) {
+    return; // si el sonido no está prendido o está silenciado, no hacemos nada
   }
 
   const inicio = audio.currentTime + ficha.espera;
