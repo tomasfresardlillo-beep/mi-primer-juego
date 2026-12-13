@@ -30,5 +30,13 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - La pelota se acelera un poco con cada golpe.
 - Un botón (o la tecla M) para silenciar el sonido. El juego recuerda la elección.
 
+## Lo que me gustó
+- La estética futurista, tanto en los colores (el estilo neón) como en los sonidos.
+- Tener la opción de elegir entre varias dificultades.
+
+## Lo que no me gustó
+- Solo se puede jugar contra la computadora.
+
 ## Ideas para más adelante
-- 
+- Agregar música de fondo, para que no haya únicamente efectos de sonido.
+- Poder activar y desactivar la música y los efectos de sonido por separado.
