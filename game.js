@@ -193,11 +193,52 @@ function moverJugador(segundos) {
 function reiniciarPelota() {
   pelota.x = ANCHO / 2;
   pelota.y = ALTO / 2;
-  pelota.velocidadX = -pelota.velocidadX; // cambia de lado
+
+  // Si iba hacia la derecha, ahora sale hacia la izquierda, y al revés
+  if (pelota.velocidadX > 0) {
+    pelota.velocidadX = -300;
+  } else {
+    pelota.velocidadX = 300;
+  }
+
   // Elige al azar si sale hacia arriba o hacia abajo
   if (Math.random() < 0.5) {
-    pelota.velocidadY = -pelota.velocidadY;
+    pelota.velocidadY = -180;
+  } else {
+    pelota.velocidadY = 180;
   }
+}
+
+// Revisa si la pelota está tocando una paleta
+function tocaPaleta(paleta) {
+  return (
+    pelota.x - pelota.radio < paleta.x + ANCHO_PALETA && // el lado izquierdo de la pelota pasó el lado derecho de la paleta
+    pelota.x + pelota.radio > paleta.x &&                // el lado derecho de la pelota pasó el lado izquierdo de la paleta
+    pelota.y + pelota.radio > paleta.y &&                // la pelota no está más arriba que la paleta
+    pelota.y - pelota.radio < paleta.y + ALTO_PALETA     // la pelota no está más abajo que la paleta
+  );
+}
+
+// Hace rebotar la pelota en una paleta.
+// "direccion" es 1 para mandarla a la derecha y -1 para mandarla a la izquierda.
+function rebotarEnPaleta(paleta, direccion) {
+  // ¿Dónde pegó la pelota? -1 = punta de arriba, 0 = centro, 1 = punta de abajo
+  const centroPaleta = paleta.y + ALTO_PALETA / 2;
+  let impacto = (pelota.y - centroPaleta) / (ALTO_PALETA / 2);
+  if (impacto < -1) {
+    impacto = -1;
+  }
+  if (impacto > 1) {
+    impacto = 1;
+  }
+
+  // El ángulo de salida: 0 en el centro, hasta 60 grados en las puntas
+  const angulo = impacto * (Math.PI / 3); // Math.PI / 3 son 60 grados
+
+  // La rapidez total de la pelota no cambia, solo su dirección
+  const rapidez = Math.hypot(pelota.velocidadX, pelota.velocidadY);
+  pelota.velocidadX = direccion * rapidez * Math.cos(angulo);
+  pelota.velocidadY = rapidez * Math.sin(angulo);
 }
 
 // Mueve la pelota un poquito. "segundos" es el tiempo desde la vuelta anterior.
@@ -215,6 +256,18 @@ function moverPelota(segundos) {
   if (pelota.y + pelota.radio > ALTO) {
     pelota.y = ALTO - pelota.radio;
     pelota.velocidadY = -Math.abs(pelota.velocidadY); // ahora va hacia arriba
+  }
+
+  // Rebote en mi paleta (solo si la pelota viene hacia la izquierda)
+  if (pelota.velocidadX < 0 && tocaPaleta(jugador)) {
+    pelota.x = jugador.x + ANCHO_PALETA + pelota.radio; // la dejamos justo delante de la paleta
+    rebotarEnPaleta(jugador, 1);                        // y la mandamos a la derecha
+  }
+
+  // Rebote en la paleta de la computadora (solo si la pelota viene hacia la derecha)
+  if (pelota.velocidadX > 0 && tocaPaleta(computadora)) {
+    pelota.x = computadora.x - pelota.radio;
+    rebotarEnPaleta(computadora, -1);                   // la mandamos a la izquierda
   }
 
   // Si sale por la izquierda o por la derecha, vuelve al centro

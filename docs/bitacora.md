@@ -24,3 +24,5 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 5 del plan: ya puedo mover mi paleta con las flechas ↑ ↓ en el computador y
   arrastrando el dedo en el celular (también funciona arrastrando con el mouse).
   La paleta no se sale de la cancha.
+- Paso 6 del plan: la pelota rebota en las dos paletas. Si pega en el centro sale derecha,
+  y si pega en una punta sale inclinada (hasta 60 grados). La rapidez no cambia.
