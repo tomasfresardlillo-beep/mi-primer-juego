@@ -41,3 +41,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 9, parte 3: la pelota deja una estela amarilla. El juego recuerda sus últimas 12
   posiciones y dibuja en cada una un círculo cada vez más chico y transparente.
   La estela se borra cuando la pelota vuelve al centro después de un punto.
+- Paso 9, parte 4: si la pantalla está en vertical, se esconde la cancha y aparece el aviso
+  "Gira tu celular para jugar", con un celular que se acuesta. Mientras tanto el juego
+  queda en pausa. Con esto terminé los 9 pasos del plan: ¡el juego está completo!

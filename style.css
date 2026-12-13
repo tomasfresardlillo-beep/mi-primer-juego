@@ -24,3 +24,42 @@ body {
   user-select: none;   /* no se selecciona nada al tocar */
   -webkit-user-select: none; /* lo mismo, para Safari del iPhone */
 }
+
+/* ---------- Aviso de "gira tu celular" ---------- */
+
+/* Normalmente el aviso está escondido */
+#aviso-girar {
+  display: none;
+  flex-direction: column; /* el ícono arriba y el texto abajo */
+  align-items: center;
+  text-align: center;
+  color: #3df2ff; /* celeste, como mi paleta */
+  text-shadow: 0 0 12px rgba(61, 242, 255, 0.6); /* brillo de neón */
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  font-size: 24px;
+  padding: 24px;
+}
+
+/* El ícono del celular, grande y girando */
+.icono-celular {
+  font-size: 72px;
+  animation: girar 2s ease-in-out infinite;
+}
+
+/* La animación: el celular se acuesta y vuelve a pararse */
+@keyframes girar {
+  0%, 20%   { transform: rotate(0deg); }
+  50%, 70%  { transform: rotate(-90deg); }
+  100%      { transform: rotate(0deg); }
+}
+
+/* Si la pantalla es más alta que ancha (celular en vertical):
+   escondemos la cancha y mostramos el aviso */
+@media (orientation: portrait) {
+  #cancha {
+    display: none;
+  }
+  #aviso-girar {
+    display: flex;
+  }
+}

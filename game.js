@@ -413,8 +413,11 @@ function bucle(tiempoActual) {
     segundos = 0.05;
   }
 
-  // Las cosas solo se mueven si el juego empezó; dibujar, siempre
-  if (jugando) {
+  // ¿La pantalla está en vertical? (la misma pregunta que hace style.css)
+  const pantallaVertical = window.matchMedia("(orientation: portrait)").matches;
+
+  // Las cosas solo se mueven si el juego empezó y la pantalla está de lado; dibujar, siempre
+  if (jugando && !pantallaVertical) {
     moverJugador(segundos);
     moverComputadora(segundos);
     moverPelota(segundos);
