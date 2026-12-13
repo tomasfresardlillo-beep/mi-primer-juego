@@ -29,3 +29,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 7 del plan: el juego cuenta puntos. Si la pelota sale por la izquierda gana la
   computadora, y si sale por la derecha gano yo. La pelota vuelve al centro y saca hacia
   el que perdió el punto.
+- Paso 8 del plan: la computadora mueve su paleta. Sigue la pelota, pero se mueve más lento
+  que yo, solo reacciona cuando la pelota pasa la mitad y apunta con un error al azar.
+  La primera versión devolvía casi el 100% de las pelotas; la ajusté y ahora devuelve
+  cerca de 3 de cada 4 (y menos con tiros inclinados).

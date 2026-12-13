@@ -40,6 +40,12 @@ const computadora = {
   puntos: 0
 };
 
+// Cómo juega la computadora (para que no sea perfecta)
+const VELOCIDAD_COMPUTADORA = 200; // su paleta se mueve más lento que la mía
+const ERROR_COMPUTADORA = 55;      // cuánto puede equivocarse al apuntar (hacia arriba o abajo)
+const LINEA_REACCION = ANCHO * 0.5; // solo reacciona cuando la pelota pasa esta línea (la mitad)
+let errorPunteria = 0;             // el error que tiene en esta jugada
+
 // La pelota, en el centro de la cancha
 const pelota = {
   x: ANCHO / 2,
@@ -178,6 +184,38 @@ function limitarPaleta(paleta) {
   }
 }
 
+// Elige al azar un nuevo error de puntería para la computadora
+function nuevoErrorComputadora() {
+  // Math.random() da un número entre 0 y 1; así lo convertimos en uno entre -55 y 55
+  errorPunteria = (Math.random() * 2 - 1) * ERROR_COMPUTADORA;
+}
+
+// Mueve la paleta de la computadora
+function moverComputadora(segundos) {
+  // ¿Hacia qué altura quiere llevar el centro de su paleta?
+  let objetivo = ALTO / 2; // si la pelota se aleja, vuelve al centro a esperar
+
+  // Si la pelota viene hacia ella y ya pasó la línea de reacción, la sigue (con su error)
+  if (pelota.velocidadX > 0 && pelota.x > LINEA_REACCION) {
+    objetivo = pelota.y + errorPunteria;
+  }
+
+  // Avanza hacia el objetivo, pero nunca más rápido que su velocidad máxima
+  const centro = computadora.y + ALTO_PALETA / 2;
+  const distancia = objetivo - centro;          // positiva = tiene que bajar, negativa = subir
+  const pasoMaximo = VELOCIDAD_COMPUTADORA * segundos;
+
+  if (distancia > pasoMaximo) {
+    computadora.y = computadora.y + pasoMaximo;  // baja todo lo que puede
+  } else if (distancia < -pasoMaximo) {
+    computadora.y = computadora.y - pasoMaximo;  // sube todo lo que puede
+  } else {
+    computadora.y = computadora.y + distancia;   // está cerca: llega justo al objetivo
+  }
+
+  limitarPaleta(computadora);
+}
+
 // Mueve mi paleta si hay una flecha apretada
 function moverJugador(segundos) {
   if (teclas.arriba) {
@@ -195,6 +233,7 @@ function reiniciarPelota(direccion) {
   pelota.x = ANCHO / 2;
   pelota.y = ALTO / 2;
   pelota.velocidadX = direccion * 300;
+  nuevoErrorComputadora();
 
   // Elige al azar si sale hacia arriba o hacia abajo
   if (Math.random() < 0.5) {
@@ -257,6 +296,7 @@ function moverPelota(segundos) {
   if (pelota.velocidadX < 0 && tocaPaleta(jugador)) {
     pelota.x = jugador.x + ANCHO_PALETA + pelota.radio; // la dejamos justo delante de la paleta
     rebotarEnPaleta(jugador, 1);                        // y la mandamos a la derecha
+    nuevoErrorComputadora(); // la computadora apunta distinto en cada jugada
   }
 
   // Rebote en la paleta de la computadora (solo si la pelota viene hacia la derecha)
@@ -297,6 +337,7 @@ function bucle(tiempoActual) {
   }
 
   moverJugador(segundos);
+  moverComputadora(segundos);
   moverPelota(segundos);
   dibujar();
 
