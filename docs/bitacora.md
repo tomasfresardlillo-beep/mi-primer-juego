@@ -13,3 +13,5 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   https://github.com/tomasfresardlillo-beep/mi-primer-juego
 - Elegí el juego: **Rebote Neón**, un juego de paletas y pelota contra la computadora.
 - Paso 1 del plan: anoté en `docs/ideas.md` el estilo visual, los jugadores y las reglas.
+- Paso 2 del plan: creé la cancha. Es un `canvas` (área de dibujo) de 800 x 450 con fondo
+  azul oscuro, que se agranda o achica para caber en la pantalla sin deformarse.
