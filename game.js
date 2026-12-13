@@ -175,6 +175,7 @@ const menu = document.getElementById("menu");
 // Empieza un partido nuevo con la dificultad elegida ("facil", "normal" o "dificil")
 function empezar(nombreDificultad) {
   dificultad = DIFICULTADES[nombreDificultad];
+  prepararSonido(); // aprovechamos el clic del jugador para prender el sonido
   console.log("Dificultad elegida:", nombreDificultad);
 
   // Todo vuelve a cero
@@ -286,6 +287,72 @@ cancha.addEventListener("pointermove", function (evento) {
     moverPaletaConDedo(evento);
   }
 });
+
+// ---------- Sonidos ----------
+// No usamos archivos: creamos los sonidos con código, con la "Web Audio API" del navegador.
+
+// El "equipo de sonido". Los navegadores solo dejan prenderlo después de que el
+// jugador toca o aprieta algo, por eso empieza apagado (null = vacío)
+let audio = null;
+
+// Prende el equipo de sonido (se llama al apretar un botón del menú)
+function prepararSonido() {
+  if (audio === null) {
+    // webkitAudioContext es el nombre antiguo, para iPhones viejos
+    const EquipoDeSonido = window.AudioContext || window.webkitAudioContext;
+    audio = new EquipoDeSonido();
+  }
+  audio.resume(); // por si el navegador lo había pausado
+}
+
+// Toca una nota.
+// - frecuencia: qué tan aguda es (más alto = más agudo; 440 es la nota La)
+// - duracion: cuántos segundos dura
+// - espera: cuántos segundos esperar antes de tocarla (para hacer melodías)
+// - volumen: entre 0 (mudo) y 1 (muy fuerte)
+function tocarNota(frecuencia, duracion, espera, volumen) {
+  if (audio === null) {
+    return; // si el sonido no está prendido, no hacemos nada
+  }
+
+  const inicio = audio.currentTime + espera;
+
+  // El oscilador "vibra" y produce el sonido; el tipo "square" suena a videojuego antiguo
+  const oscilador = audio.createOscillator();
+  oscilador.type = "square";
+  oscilador.frequency.value = frecuencia;
+
+  // La perilla de volumen: empieza en "volumen" y se apaga suavemente hasta casi 0
+  const perillaVolumen = audio.createGain();
+  perillaVolumen.gain.setValueAtTime(volumen, inicio);
+  perillaVolumen.gain.exponentialRampToValueAtTime(0.001, inicio + duracion);
+
+  // Conectamos: oscilador → perilla de volumen → parlantes
+  oscilador.connect(perillaVolumen);
+  perillaVolumen.connect(audio.destination);
+
+  oscilador.start(inicio);
+  oscilador.stop(inicio + duracion);
+}
+
+// Los sonidos del juego
+function sonidoPaleta() {
+  tocarNota(660, 0.08, 0, 0.12);    // "bip" corto
+}
+
+function sonidoPared() {
+  tocarNota(330, 0.06, 0, 0.06);    // "bip" más grave y más suave
+}
+
+function sonidoPuntoMio() {
+  tocarNota(523, 0.12, 0, 0.12);    // tu...
+  tocarNota(784, 0.2, 0.12, 0.12);  // ...tiii (sube: ¡bien!)
+}
+
+function sonidoPuntoComputadora() {
+  tocarNota(784, 0.12, 0, 0.12);    // tiii...
+  tocarNota(392, 0.25, 0.12, 0.12); // ...tu (baja: ¡oh, no!)
+}
 
 // ---------- Movimiento ----------
 
@@ -412,18 +479,21 @@ function moverPelota(segundos) {
   if (pelota.y - pelota.radio < 0) {
     pelota.y = pelota.radio;                       // la dejamos justo en el borde
     pelota.velocidadY = Math.abs(pelota.velocidadY); // ahora va hacia abajo
+    sonidoPared();
   }
 
   // Rebote en el borde de abajo
   if (pelota.y + pelota.radio > ALTO) {
     pelota.y = ALTO - pelota.radio;
     pelota.velocidadY = -Math.abs(pelota.velocidadY); // ahora va hacia arriba
+    sonidoPared();
   }
 
   // Rebote en mi paleta (solo si la pelota viene hacia la izquierda)
   if (pelota.velocidadX < 0 && tocaPaleta(jugador)) {
     pelota.x = jugador.x + ANCHO_PALETA + pelota.radio; // la dejamos justo delante de la paleta
     rebotarEnPaleta(jugador, 1);                        // y la mandamos a la derecha
+    sonidoPaleta();
     nuevoErrorComputadora(); // la computadora apunta distinto en cada jugada
   }
 
@@ -431,12 +501,14 @@ function moverPelota(segundos) {
   if (pelota.velocidadX > 0 && tocaPaleta(computadora)) {
     pelota.x = computadora.x - pelota.radio;
     rebotarEnPaleta(computadora, -1);                   // la mandamos a la izquierda
+    sonidoPaleta();
   }
 
   // Si sale por la izquierda: punto para la computadora,
   // y la pelota sale hacia mí, porque perdí el punto
   if (pelota.x + pelota.radio < 0) {
     computadora.puntos = computadora.puntos + 1;
+    sonidoPuntoComputadora();
     reiniciarPelota(-1);
     revisarFinDelPartido();
   }
@@ -445,6 +517,7 @@ function moverPelota(segundos) {
   // y la pelota sale hacia la computadora
   if (pelota.x - pelota.radio > ANCHO) {
     jugador.puntos = jugador.puntos + 1;
+    sonidoPuntoMio();
     reiniciarPelota(1);
     revisarFinDelPartido();
   }

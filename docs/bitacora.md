@@ -52,3 +52,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Nuevo: el primero que llega a 7 puntos gana el partido. El juego se detiene y vuelve el
   menú con "¡Ganaste!" (celeste) o "Perdiste" (rosado), el resultado final y los botones
   de dificultad para jugar de nuevo.
+- Nuevo: sonidos hechos con código (Web Audio API), sin archivos. "Bip" al rebotar en una
+  paleta, "bip" más grave en el techo y el suelo, dos notas que suben cuando gano un punto
+  y dos que bajan cuando lo gana la computadora. El sonido se prende al elegir la dificultad,
+  porque los navegadores no dejan sonar nada antes de que el jugador toque algo.
