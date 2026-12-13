@@ -49,6 +49,11 @@ let errorPunteria = 0;             // el error que tiene en esta jugada
 // ¿El juego está andando? Empieza en pausa, esperando al jugador
 let jugando = false;
 
+// La pelota se acelera con cada golpe de paleta
+const ACELERACION = 1.05;    // cada golpe la hace un 5% más rápida
+const RAPIDEZ_MAXIMA = 550;  // nunca más rápida que esto, para que no atraviese las paletas
+                             // (al empezar cada punto, la rapidez es 350)
+
 // La pelota, en el centro de la cancha
 const pelota = {
   x: ANCHO / 2,
@@ -310,8 +315,11 @@ function rebotarEnPaleta(paleta, direccion) {
   // El ángulo de salida: 0 en el centro, hasta 60 grados en las puntas
   const angulo = impacto * (Math.PI / 3); // Math.PI / 3 son 60 grados
 
-  // La rapidez total de la pelota no cambia, solo su dirección
-  const rapidez = Math.hypot(pelota.velocidadX, pelota.velocidadY);
+  // La rapidez de la pelota sube un poquito con cada golpe, hasta un máximo
+  let rapidez = Math.hypot(pelota.velocidadX, pelota.velocidadY) * ACELERACION;
+  if (rapidez > RAPIDEZ_MAXIMA) {
+    rapidez = RAPIDEZ_MAXIMA;
+  }
   pelota.velocidadX = direccion * rapidez * Math.cos(angulo);
   pelota.velocidadY = rapidez * Math.sin(angulo);
 }

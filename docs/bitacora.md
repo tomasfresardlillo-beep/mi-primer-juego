@@ -35,3 +35,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   cerca de 3 de cada 4 (y menos con tiros inclinados).
 - Paso 9, parte 1: el juego empieza en pausa, con el título "Rebote Neón" y el mensaje
   "Toca o presiona una tecla para empezar". Nada se mueve hasta tocar o apretar una tecla.
+- Paso 9, parte 2: la pelota se acelera un 5% con cada golpe de paleta, desde 350 hasta un
+  máximo de 550, y vuelve a 350 después de cada punto. Probé que a la rapidez máxima
+  nunca atraviesa una paleta, ni siquiera en aparatos lentos.
