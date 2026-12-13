@@ -56,6 +56,9 @@ let errorPunteria = 0;                // el error que tiene en esta jugada
 // ¿El juego está andando? Empieza en pausa, esperando al jugador
 let jugando = false;
 
+// ¿El partido está en pausa? (solo puede estarlo si estamos jugando)
+let enPausa = false;
+
 // El primero que llega a estos puntos gana el partido
 const PUNTOS_PARA_GANAR = 7;
 
@@ -162,8 +165,8 @@ function dibujar() {
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota();
 
-  // Si estamos en el menú, oscurecemos la cancha
-  if (!jugando) {
+  // Si estamos en el menú o en pausa, oscurecemos la cancha
+  if (!jugando || enPausa) {
     dibujarVelo();
   }
 }
@@ -183,7 +186,8 @@ function empezar(nombreDificultad) {
   computadora.puntos = 0;
   reiniciarPelota(1);
 
-  menu.style.display = "none"; // escondemos el menú
+  menu.style.display = "none";       // escondemos el menú
+  botonPausa.style.display = "flex"; // y mostramos el botón de pausa
   jugando = true;
 }
 
@@ -203,6 +207,7 @@ function revisarFinDelPartido() {
 // "gane" es true si gané yo y false si ganó la computadora.
 function terminarPartido(gane) {
   jugando = false;
+  botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
   // El título dice si gané o perdí, con el color del ganador
   let color;
@@ -233,6 +238,77 @@ document.getElementById("boton-normal").addEventListener("click", function () {
 });
 document.getElementById("boton-dificil").addEventListener("click", function () {
   empezar("dificil");
+});
+
+// ---------- Pausa y menú de opciones ----------
+
+const menuPausa = document.getElementById("menu-pausa");
+const botonPausa = document.getElementById("boton-pausa");
+
+// Congela el partido y muestra el menú de opciones
+function pausar() {
+  if (!jugando || enPausa) {
+    return; // solo se puede pausar durante un partido, y si no está ya en pausa
+  }
+  enPausa = true;
+  menuPausa.style.display = "flex";  // mostramos el menú de pausa
+  botonPausa.style.display = "none"; // escondemos el botón ⏸ (ya estamos en pausa)
+  document.getElementById("boton-continuar").focus(); // con Enter se sigue jugando
+}
+
+// Sigue el partido justo donde quedó
+function continuar() {
+  enPausa = false;
+  menuPausa.style.display = "none";
+  botonPausa.style.display = "flex";
+  document.activeElement.blur(); // ningún botón queda "seleccionado"
+}
+
+// Deja el partido y vuelve a la pantalla de dificultades
+function volverAlInicio() {
+  enPausa = false;
+  jugando = false;
+  menuPausa.style.display = "none";
+  botonPausa.style.display = "none";
+
+  // La cancha vuelve a como estaba al abrir el juego
+  jugador.puntos = 0;
+  computadora.puntos = 0;
+  reiniciarPelota(1);
+
+  // El menú de inicio vuelve a su texto original (por si decía "¡Ganaste!" o "Perdiste")
+  menuTitulo.textContent = "Rebote Neón";
+  menuTitulo.style.color = "";      // "" = vuelve al color que dice style.css
+  menuTitulo.style.textShadow = "";
+  menuTexto.textContent = "Elige la dificultad";
+  menu.style.display = "";
+  document.getElementById("boton-normal").focus();
+}
+
+// Los botones
+botonPausa.addEventListener("click", pausar);
+document.getElementById("boton-continuar").addEventListener("click", continuar);
+document.getElementById("boton-salir").addEventListener("click", volverAlInicio);
+document.getElementById("boton-efectos").addEventListener("click", function () {
+  cambiarSilencio(); // el mismo interruptor que el botón 🔊
+});
+
+// Las teclas Esc y P ponen pausa, y si ya está en pausa, siguen jugando
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "Escape" || evento.key === "p" || evento.key === "P") {
+    if (enPausa) {
+      continuar();
+    } else {
+      pausar();
+    }
+  }
+});
+
+// Si cambias de pestaña, minimizas el navegador o te llaman al celular, se pone pausa sola
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) {
+    pausar();
+  }
 });
 
 // ---------- Controles: teclado (computador) ----------
@@ -320,15 +396,18 @@ function anotarEnLaLibreta(nombre, valor) {
 let silencio = leerDeLaLibreta("silencio") === "si";
 
 const botonSonido = document.getElementById("boton-sonido");
+const botonEfectos = document.getElementById("boton-efectos"); // el del menú de pausa
 
-// Pone en el botón el dibujo que corresponde: 🔊 con sonido, 🔇 en silencio
+// Pone en los botones lo que corresponde: 🔊 / "Sí" con sonido, 🔇 / "No" en silencio
 function actualizarBotonSonido() {
   if (silencio) {
     botonSonido.textContent = "🔇";
     botonSonido.setAttribute("aria-label", "Activar sonido"); // para lectores de pantalla
+    botonEfectos.textContent = "Efectos de sonido: No";
   } else {
     botonSonido.textContent = "🔊";
     botonSonido.setAttribute("aria-label", "Silenciar sonido");
+    botonEfectos.textContent = "Efectos de sonido: Sí";
   }
 }
 
@@ -633,8 +712,15 @@ function bucle(tiempoActual) {
   // ¿La pantalla está en vertical? (la misma pregunta que hace style.css)
   const pantallaVertical = window.matchMedia("(orientation: portrait)").matches;
 
-  // Las cosas solo se mueven si el juego empezó y la pantalla está de lado; dibujar, siempre
-  if (jugando && !pantallaVertical) {
+  // Si giras el celular a vertical en medio de un partido, se pone pausa sola:
+  // así, al volver a ponerlo de lado, ves el menú de pausa y sigues cuando estés listo
+  if (pantallaVertical) {
+    pausar();
+  }
+
+  // Las cosas solo se mueven si hay un partido, no está en pausa y la pantalla está de lado;
+  // dibujar, siempre
+  if (jugando && !enPausa && !pantallaVertical) {
     moverJugador(segundos);
     moverComputadora(segundos);
     moverPelota(segundos);

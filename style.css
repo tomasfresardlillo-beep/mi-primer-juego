@@ -37,7 +37,8 @@ body {
 /* ---------- Menú de inicio ---------- */
 /* Los tamaños van en "cqw" para que el menú crezca y se achique junto con la cancha */
 
-#menu {
+/* "capa" es lo que comparten los dos menús (el de inicio y el de pausa) */
+.capa {
   position: absolute;
   inset: 0;               /* cubre toda la cancha */
   display: flex;
@@ -52,14 +53,15 @@ body {
   -webkit-user-select: none;
 }
 
-#menu h1 {
+.capa h1,
+.capa h2 {
   margin: 0;
   font-size: 8cqw;
   color: #3df2ff;
   text-shadow: 0 0 2.5cqw #3df2ff; /* brillo de neón */
 }
 
-#menu p {
+.capa p {
   margin: 0;
   font-size: 3cqw;
 }
@@ -89,6 +91,28 @@ body {
 #boton-normal  { --color: #ffe14d; } /* amarillo */
 #boton-dificil { --color: #ff4fa3; } /* rosado */
 
+/* ---------- Menú de pausa ---------- */
+
+/* Escondido al principio: game.js lo muestra al poner pausa */
+#menu-pausa {
+  display: none;
+}
+
+/* En el menú de pausa, los botones van uno debajo del otro y todos del mismo ancho */
+.botones.vertical {
+  flex-direction: column;
+  gap: 1.5cqw;
+}
+
+.botones.vertical button {
+  min-width: 34cqw;
+}
+
+/* El color de cada opción */
+#boton-continuar { --color: #ffe14d; } /* amarillo */
+#boton-efectos   { --color: #3df2ff; } /* celeste */
+#boton-salir     { --color: #ff4fa3; } /* rosado */
+
 /* Al pasar el mouse o elegir con el teclado, el botón se "enciende" */
 .botones button:hover,
 .botones button:focus-visible {
@@ -98,14 +122,22 @@ body {
   outline: none;
 }
 
-/* ---------- Botón de sonido ---------- */
-/* Redondo, arriba y al centro de la cancha, entre los dos puntajes */
+/* ---------- Botones redondos de arriba (pausa y sonido) ---------- */
+/* Arriba y al centro de la cancha, entre los dos puntajes */
 
-#boton-sonido {
+#botones-arriba {
   position: absolute;
   top: 1.5cqw;
   left: 50%;
   transform: translateX(-50%); /* lo corre a la izquierda la mitad de su ancho, para centrarlo */
+  display: flex;
+  gap: 1.5cqw;                 /* espacio entre los dos botones */
+}
+
+.boton-redondo {
+  display: flex;               /* para centrar el dibujo dentro del botón */
+  align-items: center;
+  justify-content: center;
   width: 6.5cqw;
   height: 6.5cqw;
   padding: 0;
@@ -117,9 +149,14 @@ body {
   cursor: pointer;
 }
 
+/* El botón de pausa solo aparece durante un partido: game.js lo muestra y lo esconde */
+#boton-pausa {
+  display: none;
+}
+
 /* Al pasar el mouse o elegirlo con el teclado, el borde brilla */
-#boton-sonido:hover,
-#boton-sonido:focus-visible {
+.boton-redondo:hover,
+.boton-redondo:focus-visible {
   border-color: #3df2ff;
   box-shadow: 0 0 1.5cqw #3df2ff;
   outline: none;

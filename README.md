@@ -24,6 +24,7 @@ Funciona en computador y en celular. En el celular, ponlo de lado (horizontal) p
 |---|---|---|
 | Mover mi paleta | Flechas ↑ y ↓ (o arrastrar con el mouse) | Arrastrar el dedo sobre la cancha |
 | Elegir dificultad | Clic, o `Tab` y `Enter` | Tocar el botón |
+| Pausa y menú de opciones | Tecla `Esc` o `P`, o botón ⏸️ | Tocar el botón ⏸️ |
 | Silenciar o activar el sonido | Tecla `M` o botón 🔊 | Tocar el botón 🔊 |
 
 ## Consejos

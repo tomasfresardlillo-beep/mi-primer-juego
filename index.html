@@ -12,8 +12,8 @@
     <!-- La cancha: un área de dibujo donde irá todo el juego -->
     <canvas id="cancha" width="800" height="450"></canvas>
 
-    <!-- El menú de inicio, encima de la cancha -->
-    <div id="menu">
+    <!-- El menú de inicio, encima de la cancha ("capa" = algo que va encima de la cancha) -->
+    <div id="menu" class="capa">
       <h1 id="menu-titulo">Rebote Neón</h1>
       <p id="menu-texto">Elige la dificultad</p>
       <div class="botones">
@@ -23,8 +23,23 @@
       </div>
     </div>
 
-    <!-- Botón para silenciar o activar el sonido (también con la tecla M) -->
-    <button id="boton-sonido" title="Silenciar o activar el sonido (tecla M)" aria-label="Silenciar sonido">🔊</button>
+    <!-- El menú de opciones, que aparece al poner pausa (escondido al principio) -->
+    <div id="menu-pausa" class="capa">
+      <h2>Pausa</h2>
+      <div class="botones vertical">
+        <button id="boton-continuar">Continuar</button>
+        <button id="boton-efectos">Efectos de sonido: Sí</button>
+        <button id="boton-salir">Volver al inicio</button>
+      </div>
+    </div>
+
+    <!-- Los botones redondos de arriba, al centro de la cancha -->
+    <div id="botones-arriba">
+      <!-- Pausa (también con Esc o P). Solo se ve durante un partido -->
+      <button id="boton-pausa" class="boton-redondo" title="Pausa (tecla Esc o P)" aria-label="Pausa">⏸️</button>
+      <!-- Silenciar o activar el sonido (también con la tecla M) -->
+      <button id="boton-sonido" class="boton-redondo" title="Silenciar o activar el sonido (tecla M)" aria-label="Silenciar sonido">🔊</button>
+    </div>
   </div>
 
   <!-- Aviso que solo aparece si el celular está en vertical (lo controla style.css) -->

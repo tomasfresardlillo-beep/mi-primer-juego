@@ -78,3 +78,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Agregué al `README.md` el enlace del juego en Vercel:
   https://mi-primer-juego-sigma.vercel.app/
   Ahora es el enlace principal, y el de GitHub Pages quedó como segunda opción.
+- Nuevo (idea de Cote): botón de pausa ⏸ junto al 🔊, que solo aparece durante un partido.
+  También funciona con las teclas Esc y P. Abre un menú de opciones con "Continuar",
+  "Efectos de sonido: Sí/No" y "Volver al inicio". El juego también se pone en pausa solo
+  si cambias de pestaña o si pones el celular en vertical en medio de un partido.
