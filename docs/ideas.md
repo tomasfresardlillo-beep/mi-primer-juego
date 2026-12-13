@@ -26,7 +26,7 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - La computadora sigue la pelota, pero no es perfecta: tiene una velocidad máxima y reacciona un poco tarde, así que se le puede ganar.
 - Al empezar elijo la dificultad: Fácil, Normal o Difícil. Cambia la velocidad de reacción y la precisión de la computadora.
 - El primero que llega a 7 puntos gana el partido.
-- Sonidos electrónicos al rebotar y al ganar un punto.
+- Sonidos futuristas al rebotar y al ganar un punto: láser en las paletas, burbuja en el techo y el suelo, "carga" al ganar un punto y "apagón" al perderlo.
 - La pelota se acelera un poco con cada golpe.
 
 ## Ideas para más adelante

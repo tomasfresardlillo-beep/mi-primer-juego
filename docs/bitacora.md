@@ -56,3 +56,11 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   paleta, "bip" más grave en el techo y el suelo, dos notas que suben cuando gano un punto
   y dos que bajan cuando lo gana la computadora. El sonido se prende al elegir la dificultad,
   porque los navegadores no dejan sonar nada antes de que el jugador toque algo.
+- Cambié los sonidos por unos más futuristas, que combinan con el estilo neón. Ahora la nota
+  se desliza (sube o baja) en vez de quedarse fija, y algunos tienen eco:
+  - Paleta: un disparo láser "piu" que cae de agudo a grave.
+  - Techo y suelo: una burbuja electrónica "blup" que sube.
+  - Punto mío: algo que se "carga" y sube, como al agarrar un poder.
+  - Punto de la computadora: una máquina que se apaga, con un zumbido que cae.
+  Grabé los sonidos en silencio con el navegador para medirlos: ninguno satura y tienen
+  un volumen parejo.

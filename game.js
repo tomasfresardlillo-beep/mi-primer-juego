@@ -305,53 +305,81 @@ function prepararSonido() {
   audio.resume(); // por si el navegador lo había pausado
 }
 
-// Toca una nota.
-// - frecuencia: qué tan aguda es (más alto = más agudo; 440 es la nota La)
+// Toca un sonido que se desliza de una nota a otra (así suenan los láseres de ciencia ficción).
+// Recibe una "ficha" con estos datos:
+// - tipo: la forma de la onda, que cambia el "color" del sonido:
+//     "sine" = suave y limpio, "triangle" = un poco más brillante, "sawtooth" = áspero, como zumbido
+// - desde: la nota con que empieza (más alto = más agudo; 440 es la nota La)
+// - hasta: la nota con que termina (si es más alta que "desde", el sonido sube; si no, baja)
 // - duracion: cuántos segundos dura
-// - espera: cuántos segundos esperar antes de tocarla (para hacer melodías)
+// - espera: cuántos segundos esperar antes de tocarlo (para juntar varios sonidos)
 // - volumen: entre 0 (mudo) y 1 (muy fuerte)
-function tocarNota(frecuencia, duracion, espera, volumen) {
+function tocarSonido(ficha) {
   if (audio === null) {
     return; // si el sonido no está prendido, no hacemos nada
   }
 
-  const inicio = audio.currentTime + espera;
+  const inicio = audio.currentTime + ficha.espera;
+  const fin = inicio + ficha.duracion;
 
-  // El oscilador "vibra" y produce el sonido; el tipo "square" suena a videojuego antiguo
+  // El oscilador "vibra" y produce el sonido
   const oscilador = audio.createOscillator();
-  oscilador.type = "square";
-  oscilador.frequency.value = frecuencia;
+  oscilador.type = ficha.tipo;
 
-  // La perilla de volumen: empieza en "volumen" y se apaga suavemente hasta casi 0
+  // La nota se desliza desde "desde" hasta "hasta" durante el sonido
+  oscilador.frequency.setValueAtTime(ficha.desde, inicio);
+  oscilador.frequency.exponentialRampToValueAtTime(ficha.hasta, fin);
+
+  // La perilla de volumen: sube muy rápido (para que no "chasquee") y se apaga suavemente
   const perillaVolumen = audio.createGain();
-  perillaVolumen.gain.setValueAtTime(volumen, inicio);
-  perillaVolumen.gain.exponentialRampToValueAtTime(0.001, inicio + duracion);
+  perillaVolumen.gain.setValueAtTime(0.001, inicio);
+  perillaVolumen.gain.exponentialRampToValueAtTime(ficha.volumen, inicio + 0.01);
+  perillaVolumen.gain.exponentialRampToValueAtTime(0.001, fin);
 
   // Conectamos: oscilador → perilla de volumen → parlantes
   oscilador.connect(perillaVolumen);
   perillaVolumen.connect(audio.destination);
 
   oscilador.start(inicio);
-  oscilador.stop(inicio + duracion);
+  oscilador.stop(fin);
 }
 
-// Los sonidos del juego
+// Toca un sonido y después su eco: el mismo sonido, un poquito más tarde y más bajito.
+// El eco da la sensación de estar en un lugar grande, como una nave espacial.
+function tocarConEco(ficha) {
+  tocarSonido(ficha);
+  tocarSonido({
+    tipo: ficha.tipo,
+    desde: ficha.desde,
+    hasta: ficha.hasta,
+    duracion: ficha.duracion,
+    espera: ficha.espera + 0.09, // 9 centésimas de segundo después
+    volumen: ficha.volumen * 0.3 // con menos de un tercio del volumen
+  });
+}
+
+// ---- Los sonidos del juego ----
+
+// Rebote en una paleta: un disparo láser "piu", que cae de agudo a grave
 function sonidoPaleta() {
-  tocarNota(660, 0.08, 0, 0.12);    // "bip" corto
+  tocarConEco({ tipo: "triangle", desde: 1500, hasta: 300, duracion: 0.12, espera: 0, volumen: 0.2 });
 }
 
+// Rebote en el techo o el suelo: una burbuja electrónica "blup", corta y suave, que sube
 function sonidoPared() {
-  tocarNota(330, 0.06, 0, 0.06);    // "bip" más grave y más suave
+  tocarSonido({ tipo: "sine", desde: 250, hasta: 700, duracion: 0.07, espera: 0, volumen: 0.15 });
 }
 
+// Gano un punto: algo que se "carga", sube y brilla (como cuando agarras un poder)
 function sonidoPuntoMio() {
-  tocarNota(523, 0.12, 0, 0.12);    // tu...
-  tocarNota(784, 0.2, 0.12, 0.12);  // ...tiii (sube: ¡bien!)
+  tocarConEco({ tipo: "sine", desde: 300, hasta: 1200, duracion: 0.25, espera: 0, volumen: 0.18 });
+  tocarConEco({ tipo: "triangle", desde: 900, hasta: 2400, duracion: 0.2, espera: 0.15, volumen: 0.1 });
 }
 
+// La computadora gana un punto: una máquina que se apaga, con un zumbido que cae
 function sonidoPuntoComputadora() {
-  tocarNota(784, 0.12, 0, 0.12);    // tiii...
-  tocarNota(392, 0.25, 0.12, 0.12); // ...tu (baja: ¡oh, no!)
+  tocarSonido({ tipo: "sawtooth", desde: 500, hasta: 60, duracion: 0.5, espera: 0, volumen: 0.09 });
+  tocarSonido({ tipo: "sine", desde: 250, hasta: 40, duracion: 0.5, espera: 0, volumen: 0.12 });
 }
 
 // ---------- Movimiento ----------
