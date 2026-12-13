@@ -3,13 +3,30 @@
 Aquí guardo cualquier idea, aunque parezca pequeña.
 
 ## Tipo de juego
-- 
+- **Rebote Neón**: un juego de paletas y pelota para dos jugadores (yo contra la computadora).
+- Debe funcionar en computador y en celular (en el celular se juega mejor de lado, en horizontal).
+
+## Estilo visual
+- Fondo azul muy oscuro, como de noche.
+- Mi paleta: celeste brillante. Paleta de la computadora: rosada. Las dos con un brillo de neón.
+- Pelota redonda y amarilla, con una pequeña estela cuando se mueve.
+- Una línea suave y transparente en el centro de la cancha.
+- Puntajes arriba, con números grandes y letra redondeada, cada uno del color de su jugador.
 
 ## Personajes
-- 
+- **Yo**: controlo la paleta de la izquierda.
+- **La computadora**: controla la paleta de la derecha.
 
 ## Mecánicas (qué puede hacer el jugador)
-- 
+- En el computador muevo mi paleta con las flechas ↑ y ↓.
+- En el celular muevo mi paleta arrastrando el dedo.
+- La pelota rebota en las paletas y en los bordes de arriba y abajo.
+- Si la pelota pega en la punta de una paleta, sale más inclinada que si pega en el centro.
+- Si la pelota pasa por un lado, el otro jugador gana un punto y la pelota vuelve al centro.
+- La computadora sigue la pelota, pero no es perfecta: tiene una velocidad máxima y reacciona un poco tarde, así que se le puede ganar.
 
 ## Ideas para más adelante
-- 
+- Mensaje de inicio: "Toca o presiona una tecla para empezar".
+- La pelota se acelera un poco con cada golpe.
+- Sonidos al rebotar y al ganar un punto.
+- Un puntaje para ganar la partida (por ejemplo, el primero en llegar a 7).

@@ -11,3 +11,5 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Hice el primer commit: "Estructura inicial del proyecto".
 - Creé el repositorio público en GitHub y subí el primer commit:
   https://github.com/tomasfresardlillo-beep/mi-primer-juego
+- Elegí el juego: **Rebote Neón**, un juego de paletas y pelota contra la computadora.
+- Paso 1 del plan: anoté en `docs/ideas.md` el estilo visual, los jugadores y las reglas.
