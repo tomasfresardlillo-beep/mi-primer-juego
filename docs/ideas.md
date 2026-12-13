@@ -25,8 +25,8 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - Si la pelota pasa por un lado, el otro jugador gana un punto y la pelota vuelve al centro.
 - La computadora sigue la pelota, pero no es perfecta: tiene una velocidad máxima y reacciona un poco tarde, así que se le puede ganar.
 - Al empezar elijo la dificultad: Fácil, Normal o Difícil. Cambia la velocidad de reacción y la precisión de la computadora.
+- El primero que llega a 7 puntos gana el partido.
 
 ## Ideas para más adelante
 - La pelota se acelera un poco con cada golpe.
 - Sonidos al rebotar y al ganar un punto.
-- Un puntaje para ganar la partida (por ejemplo, el primero en llegar a 7).

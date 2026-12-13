@@ -56,6 +56,9 @@ let errorPunteria = 0;                // el error que tiene en esta jugada
 // ¿El juego está andando? Empieza en pausa, esperando al jugador
 let jugando = false;
 
+// El primero que llega a estos puntos gana el partido
+const PUNTOS_PARA_GANAR = 7;
+
 // La pelota se acelera con cada golpe de paleta
 const ACELERACION = 1.05;    // cada golpe la hace un 5% más rápida
 const RAPIDEZ_MAXIMA = 550;  // nunca más rápida que esto, para que no atraviese las paletas
@@ -181,6 +184,43 @@ function empezar(nombreDificultad) {
 
   menu.style.display = "none"; // escondemos el menú
   jugando = true;
+}
+
+const menuTitulo = document.getElementById("menu-titulo");
+const menuTexto = document.getElementById("menu-texto");
+
+// Revisa si alguien llegó a los puntos para ganar
+function revisarFinDelPartido() {
+  if (jugador.puntos >= PUNTOS_PARA_GANAR) {
+    terminarPartido(true);  // gané yo
+  } else if (computadora.puntos >= PUNTOS_PARA_GANAR) {
+    terminarPartido(false); // ganó la computadora
+  }
+}
+
+// Detiene el juego y muestra el menú con el resultado.
+// "gane" es true si gané yo y false si ganó la computadora.
+function terminarPartido(gane) {
+  jugando = false;
+
+  // El título dice si gané o perdí, con el color del ganador
+  let color;
+  if (gane) {
+    menuTitulo.textContent = "¡Ganaste!";
+    color = COLOR_JUGADOR;
+  } else {
+    menuTitulo.textContent = "Perdiste";
+    color = COLOR_COMPUTADORA;
+  }
+  menuTitulo.style.color = color;
+  menuTitulo.style.textShadow = "0 0 2.5cqw " + color; // brillo de neón del mismo color
+
+  // El resultado final y la invitación a jugar de nuevo
+  menuTexto.textContent = "Resultado: " + jugador.puntos + " - " + computadora.puntos +
+    ". Elige la dificultad para jugar de nuevo";
+
+  menu.style.display = ""; // volvemos a mostrar el menú
+  document.getElementById("boton-normal").focus(); // con Enter se juega de nuevo en Normal
 }
 
 // Cada botón empieza el partido con su dificultad
@@ -398,6 +438,7 @@ function moverPelota(segundos) {
   if (pelota.x + pelota.radio < 0) {
     computadora.puntos = computadora.puntos + 1;
     reiniciarPelota(-1);
+    revisarFinDelPartido();
   }
 
   // Si sale por la derecha: punto para mí,
@@ -405,6 +446,7 @@ function moverPelota(segundos) {
   if (pelota.x - pelota.radio > ANCHO) {
     jugador.puntos = jugador.puntos + 1;
     reiniciarPelota(1);
+    revisarFinDelPartido();
   }
 }
 

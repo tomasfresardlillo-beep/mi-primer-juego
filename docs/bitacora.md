@@ -49,3 +49,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   velocidad de reacción de la computadora (qué tan rápido mueve su paleta y cuándo empieza
   a seguir la pelota) y su precisión (cuánto se equivoca al apuntar). En pruebas, la
   computadora devuelve 45% de las pelotas en Fácil, 70% en Normal y 88% en Difícil.
+- Nuevo: el primero que llega a 7 puntos gana el partido. El juego se detiene y vuelve el
+  menú con "¡Ganaste!" (celeste) o "Perdiste" (rosado), el resultado final y los botones
+  de dificultad para jugar de nuevo.
