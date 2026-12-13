@@ -33,3 +33,5 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   que yo, solo reacciona cuando la pelota pasa la mitad y apunta con un error al azar.
   La primera versión devolvía casi el 100% de las pelotas; la ajusté y ahora devuelve
   cerca de 3 de cada 4 (y menos con tiros inclinados).
+- Paso 9, parte 1: el juego empieza en pausa, con el título "Rebote Neón" y el mensaje
+  "Toca o presiona una tecla para empezar". Nada se mueve hasta tocar o apretar una tecla.

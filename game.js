@@ -46,6 +46,9 @@ const ERROR_COMPUTADORA = 55;      // cuánto puede equivocarse al apuntar (haci
 const LINEA_REACCION = ANCHO * 0.5; // solo reacciona cuando la pelota pasa esta línea (la mitad)
 let errorPunteria = 0;             // el error que tiene en esta jugada
 
+// ¿El juego está andando? Empieza en pausa, esperando al jugador
+let jugando = false;
+
 // La pelota, en el centro de la cancha
 const pelota = {
   x: ANCHO / 2,
@@ -109,6 +112,29 @@ function dibujarPuntajes() {
   pincel.fillText(computadora.puntos, (ANCHO * 3) / 4, 24); // a la derecha
 }
 
+// Dibuja el mensaje de inicio, encima de todo
+function dibujarMensajeInicio() {
+  // Un velo oscuro y transparente sobre la cancha, para que el texto se lea bien
+  pincel.fillStyle = "rgba(3, 5, 13, 0.6)";
+  pincel.fillRect(0, 0, ANCHO, ALTO);
+
+  pincel.textAlign = "center";
+  pincel.textBaseline = "middle";
+
+  // El nombre del juego, con brillo celeste
+  pincel.font = "bold 64px 'Trebuchet MS', Arial, sans-serif";
+  pincel.fillStyle = COLOR_JUGADOR;
+  pincel.shadowColor = COLOR_JUGADOR;
+  pincel.shadowBlur = 20;
+  pincel.fillText("Rebote Neón", ANCHO / 2, ALTO / 2 - 55); // un poco arriba de la pelota
+  pincel.shadowBlur = 0;
+
+  // La instrucción, en blanco
+  pincel.font = "24px 'Trebuchet MS', Arial, sans-serif";
+  pincel.fillStyle = "#ffffff";
+  pincel.fillText("Toca o presiona una tecla para empezar", ANCHO / 2, ALTO / 2 + 50); // un poco abajo
+}
+
 // Dibuja todo el juego, en orden: lo primero queda atrás
 function dibujar() {
   dibujarFondo();
@@ -117,7 +143,22 @@ function dibujar() {
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, COLOR_COMPUTADORA);
   dibujarPelota();
+
+  // Si todavía no empieza, mostramos el mensaje encima
+  if (!jugando) {
+    dibujarMensajeInicio();
+  }
 }
+
+// ---------- Empezar el juego ----------
+
+function empezar() {
+  jugando = true;
+}
+
+// Cualquier tecla o un toque en la cancha empieza el juego
+document.addEventListener("keydown", empezar);
+cancha.addEventListener("pointerdown", empezar);
 
 // ---------- Controles: teclado (computador) ----------
 
@@ -336,9 +377,12 @@ function bucle(tiempoActual) {
     segundos = 0.05;
   }
 
-  moverJugador(segundos);
-  moverComputadora(segundos);
-  moverPelota(segundos);
+  // Las cosas solo se mueven si el juego empezó; dibujar, siempre
+  if (jugando) {
+    moverJugador(segundos);
+    moverComputadora(segundos);
+    moverPelota(segundos);
+  }
   dibujar();
 
   requestAnimationFrame(bucle); // pide al navegador la siguiente vuelta
