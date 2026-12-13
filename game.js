@@ -24,6 +24,7 @@ const COLOR_PELOTA = "#ffe14d";      // amarillo
 
 const ANCHO_PALETA = 12;
 const ALTO_PALETA = 80;
+const VELOCIDAD_PALETA = 420; // cuántos puntos se mueve mi paleta en 1 segundo con las flechas
 
 // Mi paleta, a la izquierda y centrada de arriba a abajo
 const jugador = {
@@ -112,7 +113,81 @@ function dibujar() {
   dibujarPelota();
 }
 
+// ---------- Controles: teclado (computador) ----------
+
+// Recordamos qué flechas están apretadas en este momento
+const teclas = {
+  arriba: false,
+  abajo: false
+};
+
+// Cuando se aprieta una tecla
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "ArrowUp") {
+    teclas.arriba = true;
+    evento.preventDefault(); // evita que la página se desplace
+  }
+  if (evento.key === "ArrowDown") {
+    teclas.abajo = true;
+    evento.preventDefault();
+  }
+});
+
+// Cuando se suelta una tecla
+document.addEventListener("keyup", function (evento) {
+  if (evento.key === "ArrowUp") {
+    teclas.arriba = false;
+  }
+  if (evento.key === "ArrowDown") {
+    teclas.abajo = false;
+  }
+});
+
+// ---------- Controles: dedo (celular) ----------
+// "pointer" sirve para el dedo en el celular y también para el mouse.
+
+// Pone el centro de mi paleta a la altura del dedo
+function moverPaletaConDedo(evento) {
+  // La cancha se ve más grande o más chica que 800 x 450,
+  // así que convertimos la altura del dedo a medidas de la cancha
+  const rectangulo = cancha.getBoundingClientRect();
+  const yDedo = (evento.clientY - rectangulo.top) * (ALTO / rectangulo.height);
+  jugador.y = yDedo - ALTO_PALETA / 2;
+  limitarPaleta(jugador);
+}
+
+// Al tocar la cancha, la paleta salta a la altura del dedo
+cancha.addEventListener("pointerdown", moverPaletaConDedo);
+
+// Al arrastrar el dedo, la paleta lo sigue
+cancha.addEventListener("pointermove", function (evento) {
+  if (evento.buttons > 0) { // solo si el dedo (o el botón del mouse) está apretado
+    moverPaletaConDedo(evento);
+  }
+});
+
 // ---------- Movimiento ----------
+
+// Evita que una paleta se salga de la cancha por arriba o por abajo
+function limitarPaleta(paleta) {
+  if (paleta.y < 0) {
+    paleta.y = 0;
+  }
+  if (paleta.y > ALTO - ALTO_PALETA) {
+    paleta.y = ALTO - ALTO_PALETA;
+  }
+}
+
+// Mueve mi paleta si hay una flecha apretada
+function moverJugador(segundos) {
+  if (teclas.arriba) {
+    jugador.y = jugador.y - VELOCIDAD_PALETA * segundos;
+  }
+  if (teclas.abajo) {
+    jugador.y = jugador.y + VELOCIDAD_PALETA * segundos;
+  }
+  limitarPaleta(jugador);
+}
 
 // Devuelve la pelota al centro y la lanza hacia el otro lado
 function reiniciarPelota() {
@@ -165,6 +240,7 @@ function bucle(tiempoActual) {
     segundos = 0.05;
   }
 
+  moverJugador(segundos);
   moverPelota(segundos);
   dibujar();
 

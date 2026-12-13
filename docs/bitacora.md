@@ -21,3 +21,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 4 del plan: creé el bucle del juego (se repite unas 60 veces por segundo). La pelota
   se mueve, rebota en los bordes de arriba y abajo, y si sale por un lado vuelve al centro.
   Por ahora atraviesa las paletas.
+- Paso 5 del plan: ya puedo mover mi paleta con las flechas ↑ ↓ en el computador y
+  arrastrando el dedo en el celular (también funciona arrastrando con el mouse).
+  La paleta no se sale de la cancha.

@@ -20,4 +20,7 @@ body {
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   box-shadow: 0 0 24px rgba(0, 200, 255, 0.25); /* brillo celeste suave */
+  touch-action: none;  /* al arrastrar el dedo, la página no se mueve ni hace zoom */
+  user-select: none;   /* no se selecciona nada al tocar */
+  -webkit-user-select: none; /* lo mismo, para Safari del iPhone */
 }
