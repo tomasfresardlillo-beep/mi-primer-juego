@@ -72,3 +72,9 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   cualquier computador o celular con este enlace:
   https://tomasfresardlillo-beep.github.io/mi-primer-juego/
   Cada vez que suba cambios a `main`, la página se actualiza sola en uno o dos minutos.
+- Actualicé el `README.md`: ahora tiene el nombre del juego, el enlace para jugar, cómo se
+  juega, una tabla con los controles de computador y celular, consejos y el estado
+  "Terminado y publicado".
+- Agregué al `README.md` el enlace del juego en Vercel:
+  https://mi-primer-juego-sigma.vercel.app/
+  Ahora es el enlace principal, y el de GitHub Pages quedó como segunda opción.
