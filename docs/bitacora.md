@@ -68,3 +68,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   funciona con la tecla M. El juego recuerda la elección con `localStorage` (una "libreta"
   del navegador que no se borra al cerrar la página). Si el navegador no deja usar esa
   libreta, el botón funciona igual, solo que no se recuerda.
+- Publiqué el juego con GitHub Pages, desde la rama `main`. Ahora se puede jugar desde
+  cualquier computador o celular con este enlace:
+  https://tomasfresardlillo-beep.github.io/mi-primer-juego/
+  Cada vez que suba cambios a `main`, la página se actualiza sola en uno o dos minutos.

@@ -31,4 +31,4 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - Un botón (o la tecla M) para silenciar el sonido. El juego recuerda la elección.
 
 ## Ideas para más adelante
-- Publicar el juego con GitHub Pages para jugarlo en el celular.
+- 
