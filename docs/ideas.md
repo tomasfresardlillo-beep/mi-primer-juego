@@ -37,6 +37,13 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 ## Lo que no me gustó
 - Solo se puede jugar contra la computadora.
 
+## Opiniones
+Lo que dijeron otras personas que probaron el juego.
+
+- **Mi papá:** le gustó el juego.
+- **Cote:** le gustó el juego, el tema de la música, etc. Pero le gustaría un menú de opciones, por ejemplo con un botón de pausa.
+- **Francisca:** el juego está muy bueno, pero le falta música de fondo.
+
 ## Ideas para más adelante
 - Agregar música de fondo, para que no haya únicamente efectos de sonido.
 - Poder activar y desactivar la música y los efectos de sonido por separado.
