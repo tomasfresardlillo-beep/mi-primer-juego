@@ -9,3 +9,5 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 ## 2026-12-13
 - Inicié Git en la carpeta, con la rama principal llamada `main`.
 - Hice el primer commit: "Estructura inicial del proyecto".
+- Creé el repositorio público en GitHub y subí el primer commit:
+  https://github.com/tomasfresardlillo-beep/mi-primer-juego
