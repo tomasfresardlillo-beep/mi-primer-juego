@@ -7,8 +7,22 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- La cancha: un área de dibujo donde irá todo el juego -->
-  <canvas id="cancha" width="800" height="450"></canvas>
+  <!-- El contenedor junta la cancha y el menú, para poner el menú encima de la cancha -->
+  <div id="contenedor">
+    <!-- La cancha: un área de dibujo donde irá todo el juego -->
+    <canvas id="cancha" width="800" height="450"></canvas>
+
+    <!-- El menú de inicio, encima de la cancha -->
+    <div id="menu">
+      <h1>Rebote Neón</h1>
+      <p>Elige la dificultad</p>
+      <div class="botones">
+        <button id="boton-facil">Fácil</button>
+        <button id="boton-normal" autofocus>Normal</button>
+        <button id="boton-dificil">Difícil</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Aviso que solo aparece si el celular está en vertical (lo controla style.css) -->
   <div id="aviso-girar">

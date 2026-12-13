@@ -40,11 +40,18 @@ const computadora = {
   puntos: 0
 };
 
-// Cómo juega la computadora (para que no sea perfecta)
-const VELOCIDAD_COMPUTADORA = 200; // su paleta se mueve más lento que la mía
-const ERROR_COMPUTADORA = 55;      // cuánto puede equivocarse al apuntar (hacia arriba o abajo)
-const LINEA_REACCION = ANCHO * 0.5; // solo reacciona cuando la pelota pasa esta línea (la mitad)
-let errorPunteria = 0;             // el error que tiene en esta jugada
+// Cómo juega la computadora en cada dificultad (para que no sea perfecta):
+// - velocidad: qué tan rápido mueve su paleta (la mía se mueve a 420)
+// - lineaReaccion: empieza a seguir la pelota cuando pasa esta línea
+//   (más cerca de ella = reacciona más tarde)
+// - error: cuánto puede equivocarse al apuntar, hacia arriba o abajo (más grande = menos precisa)
+const DIFICULTADES = {
+  facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70 },
+  normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55 },
+  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35 }
+};
+let dificultad = DIFICULTADES.normal; // la dificultad elegida en el menú
+let errorPunteria = 0;                // el error que tiene en esta jugada
 
 // ¿El juego está andando? Empieza en pausa, esperando al jugador
 let jugando = false;
@@ -135,27 +142,11 @@ function dibujarPuntajes() {
   pincel.fillText(computadora.puntos, (ANCHO * 3) / 4, 24); // a la derecha
 }
 
-// Dibuja el mensaje de inicio, encima de todo
-function dibujarMensajeInicio() {
-  // Un velo oscuro y transparente sobre la cancha, para que el texto se lea bien
-  pincel.fillStyle = "rgba(3, 5, 13, 0.6)";
+// Un velo oscuro y transparente sobre la cancha, para que el menú se lea bien
+// (el menú en sí son botones de HTML, puestos encima de la cancha)
+function dibujarVelo() {
+  pincel.fillStyle = "rgba(3, 5, 13, 0.7)";
   pincel.fillRect(0, 0, ANCHO, ALTO);
-
-  pincel.textAlign = "center";
-  pincel.textBaseline = "middle";
-
-  // El nombre del juego, con brillo celeste
-  pincel.font = "bold 64px 'Trebuchet MS', Arial, sans-serif";
-  pincel.fillStyle = COLOR_JUGADOR;
-  pincel.shadowColor = COLOR_JUGADOR;
-  pincel.shadowBlur = 20;
-  pincel.fillText("Rebote Neón", ANCHO / 2, ALTO / 2 - 55); // un poco arriba de la pelota
-  pincel.shadowBlur = 0;
-
-  // La instrucción, en blanco
-  pincel.font = "24px 'Trebuchet MS', Arial, sans-serif";
-  pincel.fillStyle = "#ffffff";
-  pincel.fillText("Toca o presiona una tecla para empezar", ANCHO / 2, ALTO / 2 + 50); // un poco abajo
 }
 
 // Dibuja todo el juego, en orden: lo primero queda atrás
@@ -168,21 +159,40 @@ function dibujar() {
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota();
 
-  // Si todavía no empieza, mostramos el mensaje encima
+  // Si estamos en el menú, oscurecemos la cancha
   if (!jugando) {
-    dibujarMensajeInicio();
+    dibujarVelo();
   }
 }
 
-// ---------- Empezar el juego ----------
+// ---------- Menú y dificultad ----------
 
-function empezar() {
+const menu = document.getElementById("menu");
+
+// Empieza un partido nuevo con la dificultad elegida ("facil", "normal" o "dificil")
+function empezar(nombreDificultad) {
+  dificultad = DIFICULTADES[nombreDificultad];
+  console.log("Dificultad elegida:", nombreDificultad);
+
+  // Todo vuelve a cero
+  jugador.puntos = 0;
+  computadora.puntos = 0;
+  reiniciarPelota(1);
+
+  menu.style.display = "none"; // escondemos el menú
   jugando = true;
 }
 
-// Cualquier tecla o un toque en la cancha empieza el juego
-document.addEventListener("keydown", empezar);
-cancha.addEventListener("pointerdown", empezar);
+// Cada botón empieza el partido con su dificultad
+document.getElementById("boton-facil").addEventListener("click", function () {
+  empezar("facil");
+});
+document.getElementById("boton-normal").addEventListener("click", function () {
+  empezar("normal");
+});
+document.getElementById("boton-dificil").addEventListener("click", function () {
+  empezar("dificil");
+});
 
 // ---------- Controles: teclado (computador) ----------
 
@@ -251,8 +261,9 @@ function limitarPaleta(paleta) {
 
 // Elige al azar un nuevo error de puntería para la computadora
 function nuevoErrorComputadora() {
-  // Math.random() da un número entre 0 y 1; así lo convertimos en uno entre -55 y 55
-  errorPunteria = (Math.random() * 2 - 1) * ERROR_COMPUTADORA;
+  // Math.random() da un número entre 0 y 1; así lo convertimos en uno
+  // entre -error y +error (por ejemplo, entre -55 y 55 en normal)
+  errorPunteria = (Math.random() * 2 - 1) * dificultad.error;
 }
 
 // Mueve la paleta de la computadora
@@ -261,14 +272,14 @@ function moverComputadora(segundos) {
   let objetivo = ALTO / 2; // si la pelota se aleja, vuelve al centro a esperar
 
   // Si la pelota viene hacia ella y ya pasó la línea de reacción, la sigue (con su error)
-  if (pelota.velocidadX > 0 && pelota.x > LINEA_REACCION) {
+  if (pelota.velocidadX > 0 && pelota.x > dificultad.lineaReaccion) {
     objetivo = pelota.y + errorPunteria;
   }
 
   // Avanza hacia el objetivo, pero nunca más rápido que su velocidad máxima
   const centro = computadora.y + ALTO_PALETA / 2;
   const distancia = objetivo - centro;          // positiva = tiene que bajar, negativa = subir
-  const pasoMaximo = VELOCIDAD_COMPUTADORA * segundos;
+  const pasoMaximo = dificultad.velocidad * segundos;
 
   if (distancia > pasoMaximo) {
     computadora.y = computadora.y + pasoMaximo;  // baja todo lo que puede

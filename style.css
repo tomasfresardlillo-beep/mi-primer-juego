@@ -13,16 +13,89 @@ body {
 }
 
 /* La cancha mide siempre 800 x 450 por dentro (forma 16:9).
-   Aquí la estiramos para que llene la pantalla sin deformarse. */
-#cancha {
+   El contenedor (cancha + menú) se estira para llenar la pantalla sin deformarse. */
+#contenedor {
+  position: relative; /* para poder poner el menú encima de la cancha */
   width: min(100vw, 100vh * 16 / 9);
   width: min(100vw, 100dvh * 16 / 9);
   aspect-ratio: 16 / 9;
+  container-type: inline-size; /* permite medir letras en "cqw": 1cqw = 1% del ancho de la cancha */
+}
+
+/* La cancha ocupa todo el contenedor */
+#cancha {
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 8px;
   box-shadow: 0 0 24px rgba(0, 200, 255, 0.25); /* brillo celeste suave */
   touch-action: none;  /* al arrastrar el dedo, la página no se mueve ni hace zoom */
   user-select: none;   /* no se selecciona nada al tocar */
   -webkit-user-select: none; /* lo mismo, para Safari del iPhone */
+}
+
+/* ---------- Menú de inicio ---------- */
+/* Los tamaños van en "cqw" para que el menú crezca y se achique junto con la cancha */
+
+#menu {
+  position: absolute;
+  inset: 0;               /* cubre toda la cancha */
+  display: flex;
+  flex-direction: column; /* el título arriba, después el texto y los botones */
+  align-items: center;
+  justify-content: center;
+  gap: 2.5cqw;            /* espacio entre cada cosa */
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  color: #ffffff;
+  text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#menu h1 {
+  margin: 0;
+  font-size: 8cqw;
+  color: #3df2ff;
+  text-shadow: 0 0 2.5cqw #3df2ff; /* brillo de neón */
+}
+
+#menu p {
+  margin: 0;
+  font-size: 3cqw;
+}
+
+/* Los tres botones, uno al lado del otro */
+.botones {
+  display: flex;
+  gap: 2.5cqw;
+}
+
+/* Cada botón usa su propio color, guardado en la variable --color */
+.botones button {
+  font-family: inherit;
+  font-size: 3cqw;
+  font-weight: bold;
+  min-width: 16cqw;
+  padding: 1.2cqw 2.5cqw;
+  color: var(--color);
+  background-color: transparent;
+  border: 0.35cqw solid var(--color);
+  border-radius: 1.5cqw;
+  cursor: pointer;
+}
+
+/* El color de cada dificultad */
+#boton-facil   { --color: #3df2ff; } /* celeste */
+#boton-normal  { --color: #ffe14d; } /* amarillo */
+#boton-dificil { --color: #ff4fa3; } /* rosado */
+
+/* Al pasar el mouse o elegir con el teclado, el botón se "enciende" */
+.botones button:hover,
+.botones button:focus-visible {
+  background-color: var(--color);
+  color: #0b1033; /* texto oscuro, para que se lea sobre el color */
+  box-shadow: 0 0 2cqw var(--color);
+  outline: none;
 }
 
 /* ---------- Aviso de "gira tu celular" ---------- */
@@ -56,7 +129,7 @@ body {
 /* Si la pantalla es más alta que ancha (celular en vertical):
    escondemos la cancha y mostramos el aviso */
 @media (orientation: portrait) {
-  #cancha {
+  #contenedor {
     display: none;
   }
   #aviso-girar {

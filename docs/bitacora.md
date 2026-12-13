@@ -44,3 +44,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 9, parte 4: si la pantalla está en vertical, se esconde la cancha y aparece el aviso
   "Gira tu celular para jugar", con un celular que se acuesta. Mientras tanto el juego
   queda en pausa. Con esto terminé los 9 pasos del plan: ¡el juego está completo!
+- Nuevo: pantalla de inicio con 3 dificultades (Fácil, Normal, Difícil). Son botones de HTML
+  encima de la cancha, que funcionan con mouse, dedo y teclado. Cada dificultad cambia la
+  velocidad de reacción de la computadora (qué tan rápido mueve su paleta y cuándo empieza
+  a seguir la pelota) y su precisión (cuánto se equivoca al apuntar). En pruebas, la
+  computadora devuelve 45% de las pelotas en Fácil, 70% en Normal y 88% en Difícil.
