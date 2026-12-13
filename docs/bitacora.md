@@ -15,3 +15,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 1 del plan: anoté en `docs/ideas.md` el estilo visual, los jugadores y las reglas.
 - Paso 2 del plan: creé la cancha. Es un `canvas` (área de dibujo) de 800 x 450 con fondo
   azul oscuro, que se agranda o achica para caber en la pantalla sin deformarse.
+- Paso 3 del plan: dibujé todo quieto: mi paleta celeste, la paleta rosada de la computadora,
+  la pelota amarilla, la línea suave del centro y los puntajes en 0. Las paletas y la pelota
+  tienen brillo de neón.
