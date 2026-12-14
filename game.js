@@ -39,6 +39,7 @@ const VELOCIDAD_DEDO = 1400;  // qué tan rápido sigue la paleta al dedo o al m
 // - efecto: el efecto de burbuja que tiene ahora ("ancha", "lenta", etc.), o null si no tiene
 // - tiempoEfecto: cuántos segundos le quedan a ese efecto
 // - destinoDedo: la altura a la que la lleva el dedo (o null si nadie la está tocando)
+// - muralla: true si tiene una muralla detrás (de una burbuja verde)
 
 // Mi paleta, a la izquierda y centrada de arriba a abajo
 const jugador = {
@@ -48,7 +49,8 @@ const jugador = {
   alto: ALTO_PALETA,
   efecto: null,
   tiempoEfecto: 0,
-  destinoDedo: null
+  destinoDedo: null,
+  muralla: false
 };
 
 // La paleta de la computadora, a la derecha
@@ -59,7 +61,8 @@ const computadora = {
   alto: ALTO_PALETA,
   efecto: null,
   tiempoEfecto: 0,
-  destinoDedo: null
+  destinoDedo: null,
+  muralla: false
 };
 
 // Cómo juega la computadora en cada dificultad (para que no sea perfecta):
@@ -185,6 +188,7 @@ function dibujar() {
   dibujarLineaCentro();
   dibujarPuntajes();
   dibujarEfectos();  // el efecto de cada paleta, debajo de su puntaje
+  dibujarMurallas();
   dibujarBurbujas(); // las burbujas van antes, para que queden detrás de las paletas y la pelota
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, colorDerecha);
@@ -254,8 +258,8 @@ function terminarPartido(gane) {
   jugando = false;
   burbujas = [];   // sin partido, no quedan burbujas en la cancha
   reventones = [];
-  quitarEfecto(jugador);     // las paletas vuelven a ser normales
-  quitarEfecto(computadora);
+  dejarPaletaNormal(jugador);     // las paletas vuelven a ser normales
+  dejarPaletaNormal(computadora);
   detenerMusica();
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
@@ -340,8 +344,8 @@ function volverAlInicio() {
   jugando = false;
   burbujas = [];
   reventones = [];
-  quitarEfecto(jugador);     // las paletas vuelven a ser normales
-  quitarEfecto(computadora);
+  dejarPaletaNormal(jugador);     // las paletas vuelven a ser normales
+  dejarPaletaNormal(computadora);
   detenerMusica();
   menuPausa.style.display = "none";
   botonPausa.style.display = "none";
@@ -715,6 +719,12 @@ function sonidoPuntoComputadora() {
 function sonidoPoder() {
   tocarConEco({ tipo: "sine", desde: 700, hasta: 1800, duracion: 0.15, espera: 0, volumen: 0.15 });
   tocarConEco({ tipo: "sine", desde: 1100, hasta: 2800, duracion: 0.15, espera: 0.1, volumen: 0.12 });
+}
+
+// Cuando se rompe una muralla: un "crash" grave con un chispazo agudo encima
+function sonidoMurallaRota() {
+  tocarSonido({ tipo: "square", desde: 300, hasta: 50, duracion: 0.3, espera: 0, volumen: 0.08 });
+  tocarConEco({ tipo: "triangle", desde: 2500, hasta: 600, duracion: 0.12, espera: 0, volumen: 0.12 });
 }
 
 // Al agarrar una burbuja roja (desventaja): un zumbido que baja, como algo que se descompone
@@ -1180,6 +1190,21 @@ function moverPelota(segundos) {
     sonidoPaleta();
   }
 
+  // Rebote en mi muralla (si tengo una): la pelota vuelve y la muralla se rompe
+  if (jugador.muralla && pelota.velocidadX < 0 && pelota.x - pelota.radio < X_MURALLA_IZQUIERDA) {
+    pelota.x = X_MURALLA_IZQUIERDA + pelota.radio;
+    pelota.velocidadX = Math.abs(pelota.velocidadX); // rebota como en una pared
+    romperMuralla(jugador, X_MURALLA_IZQUIERDA);
+    nuevoErrorComputadora();
+  }
+
+  // Rebote en la muralla de la derecha (la computadora o Rojo)
+  if (computadora.muralla && pelota.velocidadX > 0 && pelota.x + pelota.radio > X_MURALLA_DERECHA) {
+    pelota.x = X_MURALLA_DERECHA - pelota.radio;
+    pelota.velocidadX = -Math.abs(pelota.velocidadX);
+    romperMuralla(computadora, X_MURALLA_DERECHA);
+  }
+
   // Si sale por la izquierda: punto para la derecha (la computadora o Rojo),
   // y la pelota sale hacia la izquierda, porque Celeste perdió el punto
   if (pelota.x + pelota.radio < 0) {
@@ -1238,8 +1263,8 @@ let ladoProximaBurbuja = 1; // 1 = sale por la izquierda (va a la derecha); -1 =
 function reiniciarBurbujas() {
   burbujas = [];
   reventones = [];
-  quitarEfecto(jugador);      // las dos paletas empiezan normales
-  quitarEfecto(computadora);
+  dejarPaletaNormal(jugador);      // las dos paletas empiezan normales
+  dejarPaletaNormal(computadora);
   relojBurbujas = 0;
   if (Math.random() < 0.5) { // como tirar una moneda
     ladoProximaBurbuja = 1;
@@ -1341,8 +1366,55 @@ const SEGUNDOS_EFECTO = 10;  // cuánto dura cada efecto
 const ALTO_ANCHA = 120;      // paleta ancha: 1,5 veces el alto normal (80)
 const ALTO_CHICA = 50;       // paleta chica: un poco más de la mitad
 
-// Los efectos que ya funcionan (pelota x2 y muralla vienen en los próximos pasos)
+// Los efectos con tiempo (pelota x2 viene en el próximo paso; la muralla va aparte, más abajo)
 const EFECTOS_LISTOS = ["ancha", "chica", "rapida", "lenta"];
+
+// La muralla: una barrera detrás de la paleta, que cubre todo el alto de la cancha.
+// No tiene límite de tiempo: dura hasta que la pelota rebota en ella una vez.
+// Va aparte de los otros efectos: puedes tener, por ejemplo, la paleta ancha y la muralla.
+const X_MURALLA_IZQUIERDA = 10;          // un poco detrás de mi paleta (que está en x = 24)
+const X_MURALLA_DERECHA = ANCHO - 10;    // un poco detrás de la paleta de la derecha
+// (Cada paleta tiene "muralla": true si tiene una, false si no)
+
+// La pelota chocó con una muralla: se rompe, suena y deja un reventón
+function romperMuralla(paleta, x) {
+  paleta.muralla = false;
+  sonidoMurallaRota();
+  reventones.push({ x: x, y: pelota.y, color: COLOR_PODER, tiempo: 0 });
+}
+
+// Deja una paleta completamente normal: sin efecto y sin muralla
+function dejarPaletaNormal(paleta) {
+  quitarEfecto(paleta);
+  paleta.muralla = false;
+}
+
+// Dibuja las murallas que estén puestas: una línea verde brillante de arriba a abajo
+function dibujarMurallas() {
+  const paletas = [jugador, computadora];
+  const posicionesX = [X_MURALLA_IZQUIERDA, X_MURALLA_DERECHA];
+  for (let i = 0; i < paletas.length; i++) {
+    if (!paletas[i].muralla) {
+      continue;
+    }
+    const x = posicionesX[i];
+    // Un resplandor suave alrededor...
+    pincel.fillStyle = COLOR_PODER;
+    pincel.globalAlpha = 0.15;
+    pincel.fillRect(x - 6, 0, 12, ALTO);
+    pincel.globalAlpha = 1;
+    // ...y la línea brillante al medio
+    pincel.strokeStyle = COLOR_PODER;
+    pincel.lineWidth = 3;
+    pincel.shadowColor = COLOR_PODER;
+    pincel.shadowBlur = 15;
+    pincel.beginPath();
+    pincel.moveTo(x, 0);
+    pincel.lineTo(x, ALTO);
+    pincel.stroke();
+    pincel.shadowBlur = 0;
+  }
+}
 
 // Qué tan rápido se mueve una paleta según su efecto: 1 = normal
 function multiplicadorVelocidad(paleta) {
@@ -1365,6 +1437,10 @@ function cambiarAlto(paleta, altoNuevo) {
 
 // Le da un efecto a una paleta. Si ya tenía uno, el nuevo lo reemplaza
 function aplicarEfecto(paleta, nombre) {
+  if (nombre === "muralla") {
+    paleta.muralla = true; // la muralla va aparte: no reemplaza al efecto que ya tenía
+    return;
+  }
   if (!EFECTOS_LISTOS.includes(nombre)) {
     return; // este efecto todavía no está programado
   }
@@ -1418,6 +1494,16 @@ function dibujarEfectos() {
   pincel.textBaseline = "top";
   for (let i = 0; i < paletas.length; i++) {
     const paleta = paletas[i];
+
+    // Si tiene muralla, lo escribimos un poco más abajo
+    if (paleta.muralla) {
+      pincel.fillStyle = COLOR_PODER;
+      pincel.shadowColor = COLOR_PODER;
+      pincel.shadowBlur = 10;
+      pincel.fillText("Muralla", posicionesX[i], 124);
+      pincel.shadowBlur = 0;
+    }
+
     if (paleta.efecto === null) {
       continue; // "continue" = salta a la siguiente paleta
     }

@@ -152,3 +152,9 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   Rojo. Para que "rápida" y "lenta" funcionen también con el dedo, ahora la paleta sigue al
   dedo con una velocidad máxima (normalmente casi al instante). Pelota x2 y muralla todavía
   no hacen nada: vienen en los pasos 5 y 6.
+- Paso 5: la **muralla**. Una línea verde brillante detrás de la paleta, de arriba a abajo,
+  que aguanta un solo rebote y después se rompe (con un "crash" y un anillo verde). No tiene
+  límite de tiempo (lo decidimos juntos). Va aparte de los otros efectos: se puede tener la
+  paleta ancha y la muralla a la vez, y una burbuja roja no la quita. Si agarras otra muralla
+  teniendo una, no se acumulan. Probé que funcione aunque la pelota vaya a toda velocidad y
+  el juego vaya a tirones.
