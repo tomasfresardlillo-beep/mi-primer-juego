@@ -95,3 +95,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 4 del modo 2 jugadores: al llegar a 7 aparece "¡Ganó Celeste!" o "¡Ganó Rojo!" con el
   color del ganador, y el botón "2 jugadores" queda listo para la revancha (con Enter).
   En 2 jugadores, los dos usan el sonido de "carga" al ganar un punto.
+- Paso 5 del modo 2 jugadores: actualicé el `README.md` con los dos modos de juego y tablas
+  de controles separadas (contra la computadora, 2 jugadores, y lo que sirve en los dos).
+  Con esto el modo 2 jugadores quedó terminado.

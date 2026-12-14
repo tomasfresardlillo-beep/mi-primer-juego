@@ -1,6 +1,6 @@
 # Rebote Neón
 
-Un juego de paletas y pelota con estilo neón: tú contra la computadora.
+Un juego de paletas y pelota con estilo neón: contra la computadora o de a dos en el mismo aparato.
 Está hecho con HTML, CSS y JavaScript puro (sin frameworks ni instalaciones).
 Lo creé mientras aprendía *vibe coding*: es mi primer juego.
 
@@ -13,22 +13,42 @@ También está publicado en GitHub Pages: https://tomasfresardlillo-beep.github.
 Funciona en computador y en celular. En el celular, ponlo de lado (horizontal) para jugar.
 
 ## Cómo se juega
-1. Elige la dificultad: **Fácil**, **Normal** o **Difícil**.
-2. Tú controlas la paleta **celeste** (izquierda); la computadora controla la **rosada** (derecha).
-3. Si la pelota pasa por el lado de la computadora, ganas un punto. Si pasa por tu lado, el punto es para ella.
-4. **El primero en llegar a 7 puntos gana el partido.**
+En el menú de inicio eliges cómo jugar:
+
+- **Contra la computadora:** elige la dificultad (**Fácil**, **Normal** o **Difícil**). Tú eres la paleta **celeste** (izquierda) y la computadora la **rosada** (derecha).
+- **2 jugadores:** dos personas en el mismo computador, celular o tablet. **Celeste** (izquierda) contra **Rojo** (derecha, en rojo neón).
+
+En los dos modos:
+1. Si la pelota pasa por el lado del rival, ganas un punto.
+2. **El primero en llegar a 7 puntos gana el partido.**
 
 ## Controles
 
+### Contra la computadora
+
 | Acción | En el computador | En el celular |
 |---|---|---|
-| Mover mi paleta | Flechas ↑ y ↓ (o arrastrar con el mouse) | Arrastrar el dedo sobre la cancha |
-| Elegir dificultad | Clic, o `Tab` y `Enter` | Tocar el botón |
+| Mover mi paleta | Flechas ↑ y ↓, o `W` y `S` (o arrastrar con el mouse) | Arrastrar el dedo sobre la cancha |
+
+### 2 jugadores
+
+| Jugador | En el computador | En el celular o tablet |
+|---|---|---|
+| **Celeste** (izquierda) | `W` (arriba) y `S` (abajo) | Arrastrar el dedo en la **mitad izquierda** |
+| **Rojo** (derecha) | Flechas ↑ y ↓ | Arrastrar el dedo en la **mitad derecha** |
+
+En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espacio para los dedos.
+
+### En los dos modos
+
+| Acción | En el computador | En el celular |
+|---|---|---|
+| Elegir cómo jugar | Clic, o `Tab` y `Enter` | Tocar el botón |
 | Pausa y menú de opciones | Tecla `Esc` o `P`, o botón ⏸️ | Tocar el botón ⏸️ |
 | Silenciar o activar el sonido | Tecla `M` o botón 🔊 | Tocar el botón 🔊 |
 
 ## Consejos
-- **Pégale con las puntas de tu paleta:** la pelota sale más inclinada y a la computadora le cuesta más alcanzarla.
+- **Pégale con las puntas de tu paleta:** la pelota sale más inclinada y a tu rival le cuesta más alcanzarla.
 - **La pelota se acelera con cada golpe**, así que los peloteos largos se ponen difíciles para los dos.
 - La computadora no es perfecta: se mueve más lento que tú, reacciona tarde y a veces apunta mal. En Difícil se equivoca menos.
 
@@ -42,7 +62,7 @@ Funciona en computador y en celular. En el celular, ponlo de lado (horizontal) p
 mi-primer-juego/
 ├── index.html      → La página del juego (cancha, menú y botones)
 ├── style.css       → Los estilos (colores, tamaños, brillo neón)
-├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora y sonidos)
+├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora, 2 jugadores y sonidos)
 ├── assets/
 │   ├── img/        → Imágenes (vacía: todo se dibuja con código)
 │   └── sound/      → Sonidos (vacía: los sonidos se crean con código)
