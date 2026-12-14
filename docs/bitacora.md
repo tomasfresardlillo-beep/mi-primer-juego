@@ -180,3 +180,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   en 3 columnas, controles abajo en 2) y moví "Volver" a la esquina: ahora cabe todo.
 - Aclaración: lo de la computadora con desventajas ya funcionaba en las 4 dificultades, no
   solo en Imposible. Anoté una idea nueva: poder apagar los poderes desde el menú.
+- Punto 4 listo: botón verde "Poderes: Sí/No" en el menú de inicio (al lado de "2 jugadores")
+  y en el de pausa. Con los poderes apagados no salen burbujas, y las que había y los efectos
+  desaparecen. El juego lo recuerda. Con 5 botones, el título "Pausa" quedaba debajo de los
+  botones redondos: achiqué un poco el menú de pausa para que quepa.
+  Con esto quedaron hechos los 4 puntos de la vuelta "burbujas más claras y ayuda".

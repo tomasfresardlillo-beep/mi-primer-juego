@@ -1337,6 +1337,9 @@ function crearBurbuja() {
 function moverBurbujas(segundos) {
   actualizarEfectos(segundos); // los efectos activos van perdiendo tiempo
   relojBurbujas = relojBurbujas + segundos;
+  if (relojBurbujas >= SEGUNDOS_ENTRE_BURBUJAS && sinPoderes) {
+    relojBurbujas = 0; // con los poderes apagados no sale ninguna burbuja
+  }
   if (relojBurbujas >= SEGUNDOS_ENTRE_BURBUJAS) {
     relojBurbujas = relojBurbujas - SEGUNDOS_ENTRE_BURBUJAS;
     crearBurbuja();
@@ -1829,6 +1832,46 @@ function dibujarBurbujas() {
     pincel.globalAlpha = 1;
   }
 }
+
+// ---------- Prender o apagar los poderes ----------
+// Con los poderes apagados no salen burbujas. Se elige con "Poderes: Sí/No" en el menú de
+// inicio o en el de pausa, y el juego lo recuerda en la libreta (como la música).
+
+let sinPoderes = leerDeLaLibreta("poderes") === "no";
+
+const botonPoderes = document.getElementById("boton-poderes");             // menú de inicio
+const botonPoderesPausa = document.getElementById("boton-poderes-pausa");  // menú de pausa
+
+// Pone "Sí" o "No" en los dos botones
+function actualizarBotonPoderes() {
+  let texto = "Poderes: Sí";
+  if (sinPoderes) {
+    texto = "Poderes: No";
+  }
+  botonPoderes.textContent = texto;
+  botonPoderesPausa.textContent = texto;
+}
+
+// Prende o apaga los poderes
+function cambiarPoderes() {
+  sinPoderes = !sinPoderes;
+  if (sinPoderes) {
+    anotarEnLaLibreta("poderes", "no");
+    // Si había una burbuja cruzando o un efecto puesto, desaparecen
+    // (si ya hay una segunda pelota en la cancha, esa sigue: es una pelota, no un efecto)
+    burbujas = [];
+    dejarPaletaNormal(jugador);
+    dejarPaletaNormal(computadora);
+  } else {
+    anotarEnLaLibreta("poderes", "si");
+  }
+  relojBurbujas = 0; // al volver a prenderlos, la próxima burbuja sale en 10 segundos
+  actualizarBotonPoderes();
+}
+
+botonPoderes.addEventListener("click", cambiarPoderes);
+botonPoderesPausa.addEventListener("click", cambiarPoderes);
+actualizarBotonPoderes(); // al abrir el juego, mostramos lo que estaba elegido
 
 // ---------- Pantalla de información (botón ℹ️) ----------
 // Explica las burbujas y los controles. Si se abre en medio de un partido, el juego se pausa.

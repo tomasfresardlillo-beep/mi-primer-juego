@@ -90,8 +90,11 @@ la marco con ✅ y anoto cómo quedó.
    de controles en el computador (contra la computadora, Celeste y Rojo, con la tecla para
    la pelota x2); y cómo se juega en el celular (arrastrar, doble toque y cada uno en su
    mitad). Si se abre en un partido, el juego se pausa. "✕ Volver" (o Esc) te deja donde estabas.
-4. ⬜ **No se pueden apagar los poderes.** Quiero una opción en el menú para activar o
+4. ✅ **No se pueden apagar los poderes.** Quiero una opción en el menú para activar o
    desactivar los poderes (las burbujas), por si quiero jugar sin ellos.
+   **Cómo quedó:** un botón verde "Poderes: Sí/No" en el menú de inicio (al lado de
+   "2 jugadores") y en el menú de pausa. Con los poderes apagados no salen burbujas, y si
+   había una cruzando o un efecto puesto, desaparecen. El juego recuerda la elección.
 
 ## Ideas para más adelante
 - ✅ (hecho) Agregar música de fondo, para que no haya únicamente efectos de sonido.

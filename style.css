@@ -92,10 +92,11 @@ body {
 #boton-dificil { --color: #ff4fa3; } /* rosado */
 #boton-imposible { --color: #b46bff; } /* morado */
 #boton-dos     { --color: #ff2a3a; } /* rojo neón */
+#boton-poderes { --color: #39ff6a; } /* verde, como las burbujas de poderes */
 
 /* Las dos filas del menú de inicio miden lo mismo, y sus botones se reparten ese ancho
    ("flex: 1" = cada botón toma una parte igual). Así "2 jugadores" queda tan ancho
-   como los cuatro de arriba juntos */
+   como los cuatro de arriba juntos (y si hay dos botones, cada uno toma la mitad) */
 #menu .botones {
   width: 84cqw;
 }
@@ -237,6 +238,8 @@ kbd {
 
 /* Escondido al principio: game.js lo muestra al poner pausa */
 #menu-pausa {
+  padding-top: 7cqw;  /* un poco más abajo, para no quedar debajo de los botones redondos */
+  gap: 1.5cqw;
   display: none;
 }
 
@@ -253,6 +256,7 @@ kbd {
 /* El color de cada opción */
 #boton-continuar { --color: #ffe14d; } /* amarillo */
 #boton-musica    { --color: #b46bff; } /* morado */
+#boton-poderes-pausa { --color: #39ff6a; } /* verde */
 #boton-efectos   { --color: #3df2ff; } /* celeste */
 #boton-salir     { --color: #ff4fa3; } /* rosado */
 
@@ -359,4 +363,18 @@ kbd {
   #aviso-girar {
     display: flex;
   }
+}
+
+/* En el menú de pausa hay 5 botones: el título y los botones van un poco más chicos para que quepan */
+#menu-pausa h2 {
+  font-size: 5.5cqw;
+}
+
+#menu-pausa .botones.vertical {
+  gap: 1cqw;
+}
+
+#menu-pausa .botones.vertical button {
+  padding: 0.9cqw 2.5cqw;
+  font-size: 2.6cqw;
 }

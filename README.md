@@ -38,6 +38,7 @@ Cada 10 segundos, una burbuja cruza la cancha (una vez desde la derecha, otra de
 
 Debajo de cada puntaje se ve qué tiene cada paleta. Si agarras una burbuja de 10 segundos teniendo otra, la nueva reemplaza a la anterior.
 Con dos pelotas en la cancha, las dos valen punto: la que sale desaparece y se sigue jugando con la otra.
+¿Prefieres jugar sin burbujas? Elige **"Poderes: No"** en el menú de inicio o en el de pausa (el juego lo recuerda).
 
 ## Controles
 
