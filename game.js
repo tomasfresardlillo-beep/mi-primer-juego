@@ -383,25 +383,58 @@ document.addEventListener("keyup", function (evento) {
 // ---------- Controles: dedo (celular) ----------
 // "pointer" sirve para el dedo en el celular y también para el mouse.
 
-// Pone el centro de mi paleta a la altura del dedo
-function moverPaletaConDedo(evento) {
+// Cada dedo que toca la pantalla tiene su propio número (el navegador lo llama "pointerId").
+// En esta libreta anotamos qué paleta mueve cada dedo. Así, si dos personas tocan
+// al mismo tiempo, cada dedo mueve su propia paleta y no se confunden.
+const dedos = {};
+
+// Decide qué paleta mueve un dedo, según dónde tocó
+function paletaDondeTocaste(evento) {
+  if (modo !== "dos") {
+    return jugador; // contra la computadora, toda la pantalla mueve la paleta celeste
+  }
+  // En 2 jugadores: la mitad izquierda es de Celeste y la derecha de Rojo
+  const rectangulo = cancha.getBoundingClientRect();
+  const xDedo = evento.clientX - rectangulo.left;
+  if (xDedo < rectangulo.width / 2) {
+    return jugador;
+  } else {
+    return computadora;
+  }
+}
+
+// Pone el centro de una paleta a la altura del dedo
+function moverPaletaConDedo(paleta, evento) {
   // La cancha se ve más grande o más chica que 800 x 450,
   // así que convertimos la altura del dedo a medidas de la cancha
   const rectangulo = cancha.getBoundingClientRect();
   const yDedo = (evento.clientY - rectangulo.top) * (ALTO / rectangulo.height);
-  jugador.y = yDedo - ALTO_PALETA / 2;
-  limitarPaleta(jugador);
+  paleta.y = yDedo - ALTO_PALETA / 2;
+  limitarPaleta(paleta);
 }
 
-// Al tocar la cancha, la paleta salta a la altura del dedo
-cancha.addEventListener("pointerdown", moverPaletaConDedo);
+// Al tocar la cancha: anotamos qué paleta mueve este dedo, y la paleta salta a su altura
+cancha.addEventListener("pointerdown", function (evento) {
+  const paleta = paletaDondeTocaste(evento);
+  dedos[evento.pointerId] = paleta;
+  cancha.setPointerCapture(evento.pointerId); // seguimos al dedo aunque salga de la cancha
+  moverPaletaConDedo(paleta, evento);
+});
 
-// Al arrastrar el dedo, la paleta lo sigue
+// Al arrastrar: la paleta de ese dedo lo sigue (aunque el dedo cruce al otro lado)
 cancha.addEventListener("pointermove", function (evento) {
-  if (evento.buttons > 0) { // solo si el dedo (o el botón del mouse) está apretado
-    moverPaletaConDedo(evento);
+  const paleta = dedos[evento.pointerId];
+  if (paleta) { // solo si ese dedo (o el botón del mouse) está apretado
+    moverPaletaConDedo(paleta, evento);
   }
 });
+
+// Al levantar el dedo: lo borramos de la libreta
+function soltarDedo(evento) {
+  delete dedos[evento.pointerId];
+}
+cancha.addEventListener("pointerup", soltarDedo);
+cancha.addEventListener("pointercancel", soltarDedo); // por ejemplo, si llega una llamada
 
 // ---------- Sonidos ----------
 // No usamos archivos: creamos los sonidos con código, con la "Web Audio API" del navegador.

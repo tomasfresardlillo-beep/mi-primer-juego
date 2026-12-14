@@ -87,3 +87,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   (derecha) usa las flechas; la computadora deja de jugar y la paleta de la derecha pasa a
   ser rojo neón. Contra la computadora, ahora también se puede jugar con W y S.
   Falta: los controles táctiles de a dos, y los mensajes y sonidos del final.
+- Paso 3 del modo 2 jugadores: controles táctiles de a dos. En 2 jugadores, el dedo que toca
+  la mitad izquierda mueve a Celeste y el de la mitad derecha a Rojo, los dos al mismo tiempo.
+  Cada dedo tiene su propio número; el juego anota qué paleta mueve cada uno, así que sigue
+  moviendo la misma aunque cruce al otro lado. Contra la computadora, toda la pantalla
+  sigue moviendo la paleta celeste.
