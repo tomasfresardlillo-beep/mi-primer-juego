@@ -195,3 +195,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   Pelotas, Tableros y Jugador 2, y una tarjeta por skin (dibujo, nombre, rareza y botón para
   comprar, usar o "en uso"). Las compras y las skins puestas se guardan en la libreta. Por
   ahora solo están listas las gratis; las demás dicen "🔒 Pronto" hasta que las dibujemos.
+- Paso 3, primera parte: la paleta ya se dibuja con la skin elegida (también la de Rojo en
+  2 jugadores; la de la computadora sigue rosada). Listas para comprar: Dorada, Matrix, Hielo
+  y Arcoíris, todas animadas. Las muestras de la tienda usan la misma receta que la cancha,
+  así que se ven igual, y también se mueven.

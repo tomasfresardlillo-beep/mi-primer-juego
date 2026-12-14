@@ -140,6 +140,9 @@ son ideas mías.
    (apagado si no alcanza), "Usar" o "✔ En uso". En "Jugador 2" se eligen, sin pagar, las
    paletas ya compradas. Las skins que todavía no están dibujadas dicen "🔒 Pronto" y un "?".
 3. ⬜ **Skins de paleta.**
+   **Va en:** la paleta ya usa la skin elegida (también la de Rojo en 2 jugadores). Listas:
+   Dorada (con un brillo que la recorre), Matrix (0 y 1 que caen), Hielo (escarcha que titila) y
+   Arcoíris (los colores se mueven). Faltan Electricidad, Galaxia y Lava.
 4. ⬜ **Skins de pelota.**
 5. ⬜ **Skins de tablero.**
 6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.

@@ -134,7 +134,7 @@ function dibujarLineaCentro() {
   pincel.stroke();
 }
 
-// Dibuja una paleta con brillo de neón
+// Dibuja una paleta con brillo de neón, de un solo color (la de la computadora)
 function dibujarPaleta(paleta, color) {
   pincel.fillStyle = color;
   pincel.shadowColor = color; // el brillo es del mismo color
@@ -143,6 +143,108 @@ function dibujarPaleta(paleta, color) {
   pincel.roundRect(paleta.x, paleta.y, ANCHO_PALETA, paleta.alto, 6); // esquinas redondeadas
   pincel.fill();
   pincel.shadowBlur = 0;      // apagamos el brillo para lo siguiente
+}
+
+// ---------- Skins de paleta ----------
+// Dibuja una paleta parada con la skin "idSkin", en el rectángulo (x, y, ancho, alto).
+// "lapiz" es dónde se dibuja: la cancha, o el dibujito de muestra de la tienda.
+// "tiempo" son los segundos que pasaron desde que se abrió el juego: sirve para las animaciones.
+function dibujarSkinPaleta(lapiz, idSkin, x, y, ancho, alto, tiempo) {
+  lapiz.save(); // guardamos cómo estaba el lápiz, para dejarlo igual al final
+
+  // La forma de la paleta: un rectángulo con las esquinas redondeadas
+  lapiz.beginPath();
+  lapiz.roundRect(x, y, ancho, alto, 6);
+
+  if (idSkin === "dorada") {
+    // Dorada: un degradado de dorado claro a oscuro, y un brillo blanco que la recorre
+    const degradado = lapiz.createLinearGradient(x, 0, x + ancho, 0);
+    degradado.addColorStop(0, "#fff3b0");
+    degradado.addColorStop(0.5, "#ffcf3d");
+    degradado.addColorStop(1, "#c88a00");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#ffcf3d";
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.clip(); // desde aquí, lo que dibujemos queda solo dentro de la paleta
+    // El brillo baja por la paleta y vuelve a empezar cada 2 segundos
+    const brilloY = y - 20 + ((tiempo % 2) / 2) * (alto + 40);
+    lapiz.fillStyle = "rgba(255, 255, 255, 0.7)";
+    lapiz.fillRect(x, brilloY, ancho, 8);
+
+  } else if (idSkin === "matrix") {
+    // Matrix: verde oscuro con borde verde, y numeritos (0 y 1) que caen por dentro
+    lapiz.fillStyle = "#002b0e";
+    lapiz.shadowColor = "#39ff6a";
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.strokeStyle = "#39ff6a";
+    lapiz.lineWidth = 2;
+    lapiz.stroke();
+    lapiz.clip();
+    lapiz.font = "bold " + Math.round(ancho * 0.85) + "px monospace";
+    lapiz.textAlign = "center";
+    lapiz.textBaseline = "top";
+    const separacion = ancho;                          // cada numerito ocupa un cuadradito
+    const bajada = (tiempo * 40) % separacion;         // cuánto bajaron (40 por segundo)
+    const vueltas = Math.floor((tiempo * 40) / separacion);
+    for (let i = -1; i * separacion < alto; i++) {
+      const numero = (i - vueltas) * 7;                // cada fila tiene su "número de fila" fijo
+      // ¿0 o 1? Depende de la fila, así cada numerito mantiene su valor mientras baja
+      lapiz.fillStyle = "rgba(57, 255, 106, " + (0.35 + (Math.abs(numero) % 5) * 0.15) + ")";
+      lapiz.fillText(Math.abs(numero) % 3 === 0 ? "1" : "0", x + ancho / 2, y + i * separacion + bajada);
+    }
+
+  } else if (idSkin === "hielo") {
+    // Hielo: azul clarito, con brillitos de escarcha que se prenden y se apagan
+    const degradado = lapiz.createLinearGradient(x, 0, x + ancho, 0);
+    degradado.addColorStop(0, "#f0fdff");
+    degradado.addColorStop(1, "#6fd3ff");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#8fe3ff";
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.clip();
+    for (let i = 0; i < 6; i++) {
+      // Cada brillito tiene su lugar fijo y titila a su propio ritmo
+      const brilloX = x + ancho * (0.25 + ((i * 37) % 50) / 100);
+      const brilloY = y + alto * ((i * 0.17 + 0.08) % 1);
+      lapiz.globalAlpha = 0.5 + 0.5 * Math.sin(tiempo * 4 + i * 2);
+      lapiz.fillStyle = "#ffffff";
+      lapiz.beginPath();
+      lapiz.arc(brilloX, brilloY, Math.max(1.5, ancho * 0.15), 0, Math.PI * 2);
+      lapiz.fill();
+    }
+
+  } else if (idSkin === "arcoiris") {
+    // Arcoíris: los colores del arcoíris recorren la paleta todo el rato.
+    // "hsl" es una forma de escribir colores: el primer número (0 a 360) es el color del arcoíris.
+    const giro = tiempo * 120; // cuánto avanzaron los colores
+    const degradado = lapiz.createLinearGradient(0, y, 0, y + alto);
+    for (let i = 0; i <= 6; i++) {
+      degradado.addColorStop(i / 6, "hsl(" + ((giro + i * 60) % 360) + ", 100%, 60%)");
+    }
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "hsl(" + (giro % 360) + ", 100%, 60%)";
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+
+  } else {
+    // Las de un solo color: Celeste (la de siempre) y Rojo (la del jugador 2)
+    let color = COLOR_JUGADOR;
+    if (idSkin === "rojo") {
+      color = COLOR_ROJO;
+    }
+    lapiz.fillStyle = color;
+    lapiz.shadowColor = color;
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+  }
+
+  lapiz.restore(); // dejamos el lápiz como estaba
 }
 
 // Dibuja la estela: círculos amarillos que se achican y se apagan
@@ -198,8 +300,15 @@ function dibujar() {
   dibujarEfectos();  // el efecto de cada paleta, debajo de su puntaje
   dibujarMurallas();
   dibujarBurbujas(); // las burbujas van antes, para que queden detrás de las paletas y la pelota
-  dibujarPaleta(jugador, COLOR_JUGADOR);
-  dibujarPaleta(computadora, colorDerecha);
+  // Las paletas: la celeste con tu skin; la de la derecha, con la skin del jugador 2 si es Rojo,
+  // o rosada de siempre si es la computadora
+  const tiempo = performance.now() / 1000; // en segundos, para las animaciones de las skins
+  dibujarSkinPaleta(pincel, skinPuesta.paleta, jugador.x, jugador.y, ANCHO_PALETA, jugador.alto, tiempo);
+  if (modo === "dos") {
+    dibujarSkinPaleta(pincel, skinPuesta.paleta2, computadora.x, computadora.y, ANCHO_PALETA, computadora.alto, tiempo);
+  } else {
+    dibujarPaleta(computadora, colorDerecha);
+  }
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota(pelota);
   if (pelotaExtra !== null) {
@@ -2042,10 +2151,10 @@ const RAREZAS = {
 const SKINS = {
   paleta: [
     { id: "celeste",      nombre: "Celeste",      rareza: "gratis",     precio: 0,   lista: true },
-    { id: "dorada",       nombre: "Dorada",       rareza: "comun",      precio: 50,  lista: false },
-    { id: "matrix",       nombre: "Matrix",       rareza: "comun",      precio: 75,  lista: false },
-    { id: "hielo",        nombre: "Hielo",        rareza: "rara",       precio: 120, lista: false },
-    { id: "arcoiris",     nombre: "Arcoíris",     rareza: "rara",       precio: 200, lista: false },
+    { id: "dorada",       nombre: "Dorada",       rareza: "comun",      precio: 50,  lista: true },
+    { id: "matrix",       nombre: "Matrix",       rareza: "comun",      precio: 75,  lista: true },
+    { id: "hielo",        nombre: "Hielo",        rareza: "rara",       precio: 120, lista: true },
+    { id: "arcoiris",     nombre: "Arcoíris",     rareza: "rara",       precio: 200, lista: true },
     { id: "electricidad", nombre: "Electricidad", rareza: "epica",      precio: 350, lista: false },
     { id: "galaxia",      nombre: "Galaxia",      rareza: "epica",      precio: 450, lista: false },
     { id: "lava",         nombre: "Lava",         rareza: "legendaria", precio: 600, lista: false }
@@ -2167,17 +2276,11 @@ function dibujarMuestra(lapiz, pestana, skin) {
   }
 
   if (pestana === "paleta" || pestana === "paleta2") {
-    // Una paleta acostada, con brillo
-    let color = COLOR_JUGADOR;
-    if (skin.id === "rojo") {
-      color = COLOR_ROJO;
-    }
-    lapiz.fillStyle = color;
-    lapiz.shadowColor = color;
-    lapiz.shadowBlur = 15;
-    lapiz.beginPath();
-    lapiz.roundRect(40, 33, 120, 14, 6);
-    lapiz.fill();
+    // La paleta acostada: giramos el lápiz un cuarto de vuelta y la dibujamos parada,
+    // con la misma receta que en la cancha (así se ve igual que cuando juegas)
+    lapiz.translate(100, 40);       // al centro del dibujito
+    lapiz.rotate(-Math.PI / 2);     // un cuarto de vuelta
+    dibujarSkinPaleta(lapiz, skin.id, -8, -65, 16, 130, performance.now() / 1000);
   } else if (pestana === "pelota") {
     // La pelota con un poquito de estela
     lapiz.fillStyle = COLOR_PELOTA;
@@ -2216,6 +2319,14 @@ const menuTienda = document.getElementById("menu-tienda");
 const tiendaSkins = document.getElementById("tienda-skins");
 const tiendaPestanas = document.querySelectorAll("#tienda-pestanas button");
 let pestanaElegida = "paleta";
+let muestras = []; // los dibujitos de las tarjetas que se ven, para animarlos
+
+// Vuelve a dibujar las muestras (se llama en cada vuelta del bucle, con la tienda abierta)
+function animarMuestras() {
+  muestras.forEach(function (muestra) {
+    dibujarMuestra(muestra.lapiz, pestanaElegida, muestra.skin);
+  });
+}
 
 // Arma las tarjetas de la pestaña elegida
 function mostrarTienda() {
@@ -2236,6 +2347,7 @@ function mostrarTienda() {
   }
 
   tiendaSkins.innerHTML = ""; // borramos las tarjetas de antes
+  muestras = [];
   lista.forEach(function (skin) {
     const tarjeta = document.createElement("div");
     tarjeta.className = "tarjeta-skin";
@@ -2244,7 +2356,9 @@ function mostrarTienda() {
     const dibujito = document.createElement("canvas");
     dibujito.width = 240;
     dibujito.height = 80;
-    dibujarMuestra(dibujito.getContext("2d"), pestanaElegida, skin);
+    const lapizMuestra = dibujito.getContext("2d");
+    dibujarMuestra(lapizMuestra, pestanaElegida, skin);
+    muestras.push({ lapiz: lapizMuestra, skin: skin });
 
     const nombre = document.createElement("div");
     nombre.className = "nombre-skin";
@@ -2366,6 +2480,9 @@ function bucle(tiempoActual) {
     moverBurbujas(segundos);
   }
   dibujar();
+  if (tiendaAbierta()) {
+    animarMuestras(); // las skins de la tienda se mueven
+  }
 
   requestAnimationFrame(bucle); // pide al navegador la siguiente vuelta
 }
