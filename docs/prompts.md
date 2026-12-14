@@ -41,3 +41,41 @@ específica, puedo pedir lo mismo pero de una sola función (por ejemplo, `mover
 nombres reales de las ideas (game loop, delta time, AABB) y relación con lo que se ve en el
 colegio (física y trigonometría). La IA propuso un reto: cambiar `ERROR_COMPUTADORA` a `5`
 y ver qué tan difícil se pone el juego.
+
+## 2026-12-13 — Música de fondo
+Esta consulta fue una conversación de varios prompts, uno detrás de otro:
+
+**Prompt 1:** ahora hagamos la música de fondo
+**Resultado:** La IA hizo una canción *synthwave* (electrónica de los años 80) con código, sin
+archivos de música: bombo, platillo, bajo y arpegio, en 4 compases que se repiten. Suena durante
+los partidos y se calla en pausa y al terminar.
+
+**Prompt 2:** quiero que la musica sea más misteriosa
+**Resultado:** La hizo más lenta, con acordes más oscuros, un "colchón" de acordes largos y eco.
+
+**Prompt 3:** no me gusto, es misterioso pero te da una sensacion a antiguedad a algo clasico como
+si estuvieras en una pelicula de sherlock homes quiero algo misterioso pero a la vez con esta vibra
+futurista, algo más parecido a star wars
+**Resultado:** La cambió por una música de película espacial, original (no copiada de ninguna
+película): sintetizadores "anchos" con un filtro que se abre, bajo pulsante como motor, arpegio con
+sonido de computador, tambores con eco y un "whoosh" que sube. Me gustó: "la música está perfecta".
+
+**Prompt 4:** ahora seria interesante que aumente la intensidad de la musica en relacion con la
+velocidad de la pelota
+**Resultado:** La música calcula una "intensidad" de 0 a 1 según la rapidez de la pelota. Con más
+intensidad se suman platillos rápidos, más bombo y una "alarma"; al marcar un punto se calma.
+
+**Prompt 5:** Sí, haz el commit sin subirlo y sigue con el botón 🎵
+**Resultado:** Botones separados para la música (🎵, tecla M) y los efectos (🔊, tecla E), también
+en el menú de pausa. Después lo subimos a GitHub.
+
+**Notas:**
+- Cuando algo no me gusta, sirve mucho decir **por qué** y dar un ejemplo de lo que sí quiero
+  ("suena a Sherlock Holmes, quiero algo como Star Wars"). Con eso la IA entendió qué cambiar:
+  las notas tipo cajita de música y los acordes de música clásica.
+- La IA no puede escuchar la música: la "grabó" en silencio y midió el volumen con números
+  (que no sature y que no haya silencios raros). Pero si suena bonita o no, solo lo puedo decir yo.
+- La IA no copia música de películas, porque tiene derechos de autor; hace música original
+  con el mismo estilo.
+- Ir de a poco funcionó: primero la música, después ajustar el estilo, después la intensidad
+  y al final los botones.
