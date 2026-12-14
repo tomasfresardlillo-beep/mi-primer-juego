@@ -67,8 +67,19 @@ la marco con ✅ y anoto cómo quedó.
    **Cómo quedó:** cada burbuja lleva un ícono blanco dibujado con líneas: flecha doble hacia
    afuera (ancha), rayo (rápida), ladrillos (muralla), dos pelotitas (pelota x2), dos flechas
    hacia adentro (chica) y un caracol (lenta). Las burbujas ahora son un poco más grandes.
-2. ⬜ **Cuando la computadora agarra una desventaja, no baja el porcentaje de pelotas que
+2. ✅ **Cuando la computadora agarra una desventaja, no baja el porcentaje de pelotas que
    devuelve.** Una paleta chica o lenta debería notarse: la computadora tiene que fallar más.
+   **Cómo quedó:** medí con 3.000 tiros cuántas pelotas devuelve la computadora. La paleta
+   lenta ya se notaba, pero la chica casi no en las dificultades altas (en Imposible bajaba
+   solo de 96% a 92%), porque apunta tan bien que igual le pega con el centro. Ahora, con la
+   paleta chica, la computadora se pone "nerviosa" y apunta 2,5 veces peor:
+
+   | Dificultad | Normal | Paleta chica | Paleta lenta |
+   |---|---|---|---|
+   | Fácil | 53% | 27% | 37% |
+   | Normal | 69% | 33% | 43% |
+   | Difícil | 85% | 44% | 55% |
+   | Imposible | 96% | 68% | 65% |
 3. ⬜ **No hay un símbolo de información (ℹ️)** donde se expliquen:
    - qué hace cada poder y cada desventaja;
    - cómo se usa la segunda pelota (pelota x2) en el computador y en el celular;

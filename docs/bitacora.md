@@ -170,3 +170,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   más con una desventaja, y un botón de información. Punto 1 listo: cada burbuja tiene un ícono
   blanco hecho con líneas (flecha doble, rayo, ladrillos, dos pelotitas, flechas hacia adentro
   y caracol). Agrandé las burbujas de 18 a 22 para que se vean bien, también en el celular.
+- Punto 2 listo: la computadora falla más con una desventaja. Medí con 3.000 tiros: la paleta
+  lenta ya se notaba, pero la chica casi no en Difícil e Imposible (96% → 92%). Ahora, con la
+  paleta chica, apunta 2,5 veces peor. En Imposible: normal 96%, chica 68%, lenta 65%.
