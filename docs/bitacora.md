@@ -158,3 +158,11 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   paleta ancha y la muralla a la vez, y una burbuja roja no la quita. Si agarras otra muralla
   teniendo una, no se acumulan. Probé que funcione aunque la pelota vaya a toda velocidad y
   el juego vaya a tirones.
+- Paso 6 (el último de las ideas nuevas): la **pelota x2**. Con la burbuja verde guardas una
+  segunda pelota y la tiras cuando quieras: barra espaciadora (Celeste), Enter (Rojo) o doble
+  toque en el celular. Sale desde el centro de tu paleta hacia el rival. La computadora la tira
+  apenas la agarra. Con dos pelotas, las dos valen punto: la que sale desaparece y se sigue con
+  la otra. Para esto tuve que cambiar el código para que mover, rebotar y dibujar funcionen con
+  cualquier pelota, no solo con una; y la computadora vigila la pelota que viene más cerca.
+  Probé un partido de 4 minutos al azar lleno de pelotas x2 y murallas: sin errores.
+  Actualicé el README (sección de burbujas y controles nuevos), ideas y prompts.

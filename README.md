@@ -23,6 +23,22 @@ En los dos modos:
 2. **El primero en llegar a 7 puntos gana el partido.**
 3. Durante el partido suena una música espacial que **se intensifica mientras más rápido va la pelota**.
 
+## Burbujas de poderes y desventajas
+Cada 10 segundos, una burbuja cruza la cancha (una vez desde la derecha, otra desde la izquierda).
+**Tócala con tu paleta para agarrarla.** La computadora también puede agarrarlas. La pelota las atraviesa.
+
+| Burbuja | Qué hace | Cuánto dura |
+|---|---|---|
+| 🟢 Paleta ancha | Tu paleta crece | 10 segundos |
+| 🟢 Paleta rápida | Tu paleta se mueve más rápido | 10 segundos |
+| 🟢 Muralla | Una barrera detrás de tu paleta que salva **un** punto | Hasta que la pelota choque con ella |
+| 🟢 Pelota x2 | Guardas una segunda pelota y la tiras cuando quieras | Hasta que la tires |
+| 🔴 Paleta chica | Tu paleta se achica | 10 segundos |
+| 🔴 Paleta lenta | Tu paleta se mueve más lento | 10 segundos |
+
+Debajo de cada puntaje se ve qué tiene cada paleta. Si agarras una burbuja de 10 segundos teniendo otra, la nueva reemplaza a la anterior.
+Con dos pelotas en la cancha, las dos valen punto: la que sale desaparece y se sigue jugando con la otra.
+
 ## Controles
 
 ### Contra la computadora
@@ -30,13 +46,14 @@ En los dos modos:
 | Acción | En el computador | En el celular |
 |---|---|---|
 | Mover mi paleta | Flechas ↑ y ↓, o `W` y `S` (o arrastrar con el mouse) | Arrastrar el dedo sobre la cancha |
+| Tirar la pelota x2 | Barra espaciadora (o doble clic) | Doble toque en la cancha |
 
 ### 2 jugadores
 
-| Jugador | En el computador | En el celular o tablet |
-|---|---|---|
-| **Celeste** (izquierda) | `W` (arriba) y `S` (abajo) | Arrastrar el dedo en la **mitad izquierda** |
-| **Rojo** (derecha) | Flechas ↑ y ↓ | Arrastrar el dedo en la **mitad derecha** |
+| Jugador | Mover en el computador | Tirar pelota x2 | En el celular o tablet |
+|---|---|---|---|
+| **Celeste** (izquierda) | `W` (arriba) y `S` (abajo) | Barra espaciadora | Arrastrar el dedo en la **mitad izquierda**; doble toque para tirar |
+| **Rojo** (derecha) | Flechas ↑ y ↓ | `Enter` | Arrastrar el dedo en la **mitad derecha**; doble toque para tirar |
 
 En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espacio para los dedos.
 
@@ -52,6 +69,7 @@ En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espa
 La música y los efectos también se pueden cambiar desde el menú de pausa, y el juego recuerda lo que elegiste.
 
 ## Consejos
+- **Guarda la pelota x2 para el momento justo:** por ejemplo, tírala cuando la otra pelota va hacia tu rival, así tiene que cuidar dos a la vez.
 - **Pégale con las puntas de tu paleta:** la pelota sale más inclinada y a tu rival le cuesta más alcanzarla.
 - **La pelota se acelera con cada golpe**, así que los peloteos largos se ponen difíciles para los dos.
 - La computadora no es perfecta: se mueve más lento que tú, reacciona tarde y a veces apunta mal. En Difícil se equivoca menos, y en Imposible devuelve 95 de cada 100 pelotas: ¡suerte!
@@ -66,7 +84,7 @@ La música y los efectos también se pueden cambiar desde el menú de pausa, y e
 mi-primer-juego/
 ├── index.html      → La página del juego (cancha, menú y botones)
 ├── style.css       → Los estilos (colores, tamaños, brillo neón)
-├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora, 2 jugadores, sonidos y música)
+├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora, 2 jugadores, burbujas, sonidos y música)
 ├── assets/
 │   ├── img/        → Imágenes (vacía: todo se dibuja con código)
 │   └── sound/      → Sonidos (vacía: los sonidos y la música se crean con código)

@@ -32,6 +32,7 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - Música de fondo espacial, hecha con código, que se intensifica mientras más rápido va la pelota. Idea mía y de Francisca.
 - Botones separados para la música (🎵 o tecla M) y los efectos de sonido (🔊 o tecla E). El juego recuerda la elección.
 - Botón de pausa (o las teclas Esc y P) con un menú de opciones: Continuar, Música, Efectos de sonido y Volver al inicio. Idea de Cote.
+- Burbujas verdes (poderes) y rojas (desventajas) que cruzan la cancha cada 10 segundos: paleta ancha, rápida, chica y lenta (10 segundos), muralla (salva un punto) y pelota x2 (la tiras con la barra espaciadora, Enter o doble toque). La computadora también las agarra.
 
 ## Lo que me gustó
 - La estética futurista, tanto en los colores (el estilo neón) como en los sonidos.

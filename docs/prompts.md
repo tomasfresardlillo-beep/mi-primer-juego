@@ -85,7 +85,7 @@ en el menú de pausa. Después lo subimos a GitHub.
 ### Nueva dificultad: Imposible
 - ✅ (hecho) Una cuarta dificultad llamada **Imposible**, donde la computadora tenga **95% de precisión**.
 
-### Burbujas de poderes y desventajas
+### Burbujas de poderes y desventajas ✅ (hecho)
 **Cómo aparecen:**
 - Burbujas que cruzan el tablero de derecha a izquierda y de izquierda a derecha, a **alturas al azar**.
 - La primera burbuja aparece por la derecha o por la izquierda, también **al azar**. Después se van **intercalando**: una por la derecha, otra por la izquierda, y así.

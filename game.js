@@ -40,6 +40,7 @@ const VELOCIDAD_DEDO = 1400;  // qué tan rápido sigue la paleta al dedo o al m
 // - tiempoEfecto: cuántos segundos le quedan a ese efecto
 // - destinoDedo: la altura a la que la lleva el dedo (o null si nadie la está tocando)
 // - muralla: true si tiene una muralla detrás (de una burbuja verde)
+// - pelotaGuardada: true si tiene una pelota extra guardada para tirar (de una burbuja verde)
 
 // Mi paleta, a la izquierda y centrada de arriba a abajo
 const jugador = {
@@ -50,7 +51,8 @@ const jugador = {
   efecto: null,
   tiempoEfecto: 0,
   destinoDedo: null,
-  muralla: false
+  muralla: false,
+  pelotaGuardada: false
 };
 
 // La paleta de la computadora, a la derecha
@@ -62,7 +64,8 @@ const computadora = {
   efecto: null,
   tiempoEfecto: 0,
   destinoDedo: null,
-  muralla: false
+  muralla: false,
+  pelotaGuardada: false
 };
 
 // Cómo juega la computadora en cada dificultad (para que no sea perfecta):
@@ -99,7 +102,8 @@ let estela = [];
 const LARGO_ESTELA = 12; // cuántas posiciones recordamos
 
 // La pelota, en el centro de la cancha
-const pelota = {
+// (Es "let" y no "const" porque con el poder "pelota x2" puede cambiar por otra pelota)
+let pelota = {
   x: ANCHO / 2,
   y: ALTO / 2,
   radio: 8,
@@ -107,6 +111,9 @@ const pelota = {
   velocidadX: 300, // positiva = hacia la derecha, negativa = hacia la izquierda
   velocidadY: 180  // positiva = hacia abajo, negativa = hacia arriba
 };
+
+// La segunda pelota del poder "pelota x2": null si no hay ninguna en la cancha
+let pelotaExtra = null;
 
 // ---------- Funciones para dibujar ----------
 
@@ -151,13 +158,13 @@ function dibujarEstela() {
   pincel.globalAlpha = 1; // volvemos a dibujar sin transparencia
 }
 
-// Dibuja la pelota redonda
-function dibujarPelota() {
+// Dibuja una pelota redonda ("bola" es cuál: la principal o la extra)
+function dibujarPelota(bola) {
   pincel.fillStyle = COLOR_PELOTA;
   pincel.shadowColor = COLOR_PELOTA;
   pincel.shadowBlur = 20;
   pincel.beginPath();
-  pincel.arc(pelota.x, pelota.y, pelota.radio, 0, Math.PI * 2); // un círculo completo
+  pincel.arc(bola.x, bola.y, bola.radio, 0, Math.PI * 2); // un círculo completo
   pincel.fill();
   pincel.shadowBlur = 0;
 }
@@ -193,7 +200,10 @@ function dibujar() {
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, colorDerecha);
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
-  dibujarPelota();
+  dibujarPelota(pelota);
+  if (pelotaExtra !== null) {
+    dibujarPelota(pelotaExtra); // la segunda pelota, si hay una en la cancha
+  }
 
   // Si estamos en el menú o en pausa, oscurecemos la cancha
   if (!jugando || enPausa) {
@@ -257,6 +267,7 @@ function revisarFinDelPartido() {
 function terminarPartido(gane) {
   jugando = false;
   burbujas = [];   // sin partido, no quedan burbujas en la cancha
+  pelotaExtra = null;
   reventones = [];
   dejarPaletaNormal(jugador);     // las paletas vuelven a ser normales
   dejarPaletaNormal(computadora);
@@ -343,6 +354,7 @@ function volverAlInicio() {
   enPausa = false;
   jugando = false;
   burbujas = [];
+  pelotaExtra = null;
   reventones = [];
   dejarPaletaNormal(jugador);     // las paletas vuelven a ser normales
   dejarPaletaNormal(computadora);
@@ -497,6 +509,7 @@ cancha.addEventListener("pointerdown", function (evento) {
   dedos[evento.pointerId] = paleta;
   cancha.setPointerCapture(evento.pointerId); // seguimos al dedo aunque salga de la cancha
   moverPaletaConDedo(paleta, evento);
+  revisarDobleToque(paleta); // ¿fue un doble toque? Entonces tira la pelota guardada
 });
 
 // Al arrastrar: la paleta de ese dedo lo sigue (aunque el dedo cruce al otro lado)
@@ -1047,9 +1060,17 @@ function moverComputadora(segundos) {
   // ¿Hacia qué altura quiere llevar el centro de su paleta?
   let objetivo = ALTO / 2; // si la pelota se aleja, vuelve al centro a esperar
 
+  // Si hay dos pelotas, vigila la que viene hacia ella y está más cerca
+  let vigilada = pelota;
+  if (pelotaExtra !== null && pelotaExtra.velocidadX > 0) {
+    if (pelota.velocidadX <= 0 || pelotaExtra.x > pelota.x) {
+      vigilada = pelotaExtra;
+    }
+  }
+
   // Si la pelota viene hacia ella y ya pasó la línea de reacción, la sigue (con su error)
-  if (pelota.velocidadX > 0 && pelota.x > dificultad.lineaReaccion) {
-    objetivo = pelota.y + errorPunteria;
+  if (vigilada.velocidadX > 0 && vigilada.x > dificultad.lineaReaccion) {
+    objetivo = vigilada.y + errorPunteria;
   }
 
   // Avanza hacia el objetivo, pero nunca más rápido que su velocidad máxima
@@ -1122,21 +1143,21 @@ function reiniciarPelota(direccion) {
 }
 
 // Revisa si la pelota está tocando una paleta
-function tocaPaleta(paleta) {
+function tocaPaleta(paleta, bola) {
   return (
-    pelota.x - pelota.radio < paleta.x + ANCHO_PALETA && // el lado izquierdo de la pelota pasó el lado derecho de la paleta
-    pelota.x + pelota.radio > paleta.x &&                // el lado derecho de la pelota pasó el lado izquierdo de la paleta
-    pelota.y + pelota.radio > paleta.y &&                // la pelota no está más arriba que la paleta
-    pelota.y - pelota.radio < paleta.y + paleta.alto     // la pelota no está más abajo que la paleta
+    bola.x - bola.radio < paleta.x + ANCHO_PALETA && // el lado izquierdo de la pelota pasó el lado derecho de la paleta
+    bola.x + bola.radio > paleta.x &&                // el lado derecho de la pelota pasó el lado izquierdo de la paleta
+    bola.y + bola.radio > paleta.y &&                // la pelota no está más arriba que la paleta
+    bola.y - bola.radio < paleta.y + paleta.alto     // la pelota no está más abajo que la paleta
   );
 }
 
 // Hace rebotar la pelota en una paleta.
 // "direccion" es 1 para mandarla a la derecha y -1 para mandarla a la izquierda.
-function rebotarEnPaleta(paleta, direccion) {
+function rebotarEnPaleta(paleta, direccion, bola) {
   // ¿Dónde pegó la pelota? -1 = punta de arriba, 0 = centro, 1 = punta de abajo
   const centroPaleta = paleta.y + paleta.alto / 2;
-  let impacto = (pelota.y - centroPaleta) / (paleta.alto / 2);
+  let impacto = (bola.y - centroPaleta) / (paleta.alto / 2);
   if (impacto < -1) {
     impacto = -1;
   }
@@ -1148,84 +1169,98 @@ function rebotarEnPaleta(paleta, direccion) {
   const angulo = impacto * (Math.PI / 3); // Math.PI / 3 son 60 grados
 
   // La rapidez de la pelota sube un poquito con cada golpe, hasta un máximo
-  let rapidez = Math.hypot(pelota.velocidadX, pelota.velocidadY) * ACELERACION;
+  let rapidez = Math.hypot(bola.velocidadX, bola.velocidadY) * ACELERACION;
   if (rapidez > RAPIDEZ_MAXIMA) {
     rapidez = RAPIDEZ_MAXIMA;
   }
-  pelota.velocidadX = direccion * rapidez * Math.cos(angulo);
-  pelota.velocidadY = rapidez * Math.sin(angulo);
+  bola.velocidadX = direccion * rapidez * Math.cos(angulo);
+  bola.velocidadY = rapidez * Math.sin(angulo);
 }
 
 // Mueve la pelota un poquito. "segundos" es el tiempo desde la vuelta anterior.
-function moverPelota(segundos) {
-  pelota.x = pelota.x + pelota.velocidadX * segundos;
-  pelota.y = pelota.y + pelota.velocidadY * segundos;
+function moverPelota(bola, segundos) {
+  bola.x = bola.x + bola.velocidadX * segundos;
+  bola.y = bola.y + bola.velocidadY * segundos;
 
   // Rebote en el borde de arriba
-  if (pelota.y - pelota.radio < 0) {
-    pelota.y = pelota.radio;                       // la dejamos justo en el borde
-    pelota.velocidadY = Math.abs(pelota.velocidadY); // ahora va hacia abajo
+  if (bola.y - bola.radio < 0) {
+    bola.y = bola.radio;                       // la dejamos justo en el borde
+    bola.velocidadY = Math.abs(bola.velocidadY); // ahora va hacia abajo
     sonidoPared();
   }
 
   // Rebote en el borde de abajo
-  if (pelota.y + pelota.radio > ALTO) {
-    pelota.y = ALTO - pelota.radio;
-    pelota.velocidadY = -Math.abs(pelota.velocidadY); // ahora va hacia arriba
+  if (bola.y + bola.radio > ALTO) {
+    bola.y = ALTO - bola.radio;
+    bola.velocidadY = -Math.abs(bola.velocidadY); // ahora va hacia arriba
     sonidoPared();
   }
 
   // Rebote en mi paleta (solo si la pelota viene hacia la izquierda)
-  if (pelota.velocidadX < 0 && tocaPaleta(jugador)) {
-    pelota.x = jugador.x + ANCHO_PALETA + pelota.radio; // la dejamos justo delante de la paleta
-    rebotarEnPaleta(jugador, 1);                        // y la mandamos a la derecha
+  if (bola.velocidadX < 0 && tocaPaleta(jugador, bola)) {
+    bola.x = jugador.x + ANCHO_PALETA + bola.radio; // la dejamos justo delante de la paleta
+    rebotarEnPaleta(jugador, 1, bola);                      // y la mandamos a la derecha
     sonidoPaleta();
     nuevoErrorComputadora(); // la computadora apunta distinto en cada jugada
   }
 
   // Rebote en la paleta de la computadora (solo si la pelota viene hacia la derecha)
-  if (pelota.velocidadX > 0 && tocaPaleta(computadora)) {
-    pelota.x = computadora.x - pelota.radio;
-    rebotarEnPaleta(computadora, -1);                   // la mandamos a la izquierda
+  if (bola.velocidadX > 0 && tocaPaleta(computadora, bola)) {
+    bola.x = computadora.x - bola.radio;
+    rebotarEnPaleta(computadora, -1, bola);                  // la mandamos a la izquierda
     sonidoPaleta();
   }
 
   // Rebote en mi muralla (si tengo una): la pelota vuelve y la muralla se rompe
-  if (jugador.muralla && pelota.velocidadX < 0 && pelota.x - pelota.radio < X_MURALLA_IZQUIERDA) {
-    pelota.x = X_MURALLA_IZQUIERDA + pelota.radio;
-    pelota.velocidadX = Math.abs(pelota.velocidadX); // rebota como en una pared
-    romperMuralla(jugador, X_MURALLA_IZQUIERDA);
+  if (jugador.muralla && bola.velocidadX < 0 && bola.x - bola.radio < X_MURALLA_IZQUIERDA) {
+    bola.x = X_MURALLA_IZQUIERDA + bola.radio;
+    bola.velocidadX = Math.abs(bola.velocidadX); // rebota como en una pared
+    romperMuralla(jugador, X_MURALLA_IZQUIERDA, bola.y);
     nuevoErrorComputadora();
   }
 
   // Rebote en la muralla de la derecha (la computadora o Rojo)
-  if (computadora.muralla && pelota.velocidadX > 0 && pelota.x + pelota.radio > X_MURALLA_DERECHA) {
-    pelota.x = X_MURALLA_DERECHA - pelota.radio;
-    pelota.velocidadX = -Math.abs(pelota.velocidadX);
-    romperMuralla(computadora, X_MURALLA_DERECHA);
+  if (computadora.muralla && bola.velocidadX > 0 && bola.x + bola.radio > X_MURALLA_DERECHA) {
+    bola.x = X_MURALLA_DERECHA - bola.radio;
+    bola.velocidadX = -Math.abs(bola.velocidadX);
+    romperMuralla(computadora, X_MURALLA_DERECHA, bola.y);
   }
 
   // Si sale por la izquierda: punto para la derecha (la computadora o Rojo),
   // y la pelota sale hacia la izquierda, porque Celeste perdió el punto
-  if (pelota.x + pelota.radio < 0) {
+  if (bola.x + bola.radio < 0) {
     computadora.puntos = computadora.puntos + 1;
     if (modo === "dos") {
       sonidoPuntoMio();          // en 2 jugadores siempre gana alguien: suena la "carga"
     } else {
       sonidoPuntoComputadora();  // contra la computadora, perder suena a "apagón"
     }
-    reiniciarPelota(-1);
-    revisarFinDelPartido();
+    despuesDelPunto(bola, -1);
   }
 
   // Si sale por la derecha: punto para mí,
   // y la pelota sale hacia la computadora
-  if (pelota.x - pelota.radio > ANCHO) {
+  if (bola.x - bola.radio > ANCHO) {
     jugador.puntos = jugador.puntos + 1;
     sonidoPuntoMio();
-    reiniciarPelota(1);
-    revisarFinDelPartido();
+    despuesDelPunto(bola, 1);
   }
+}
+
+// Qué pasa con las pelotas después de un punto. Si había dos pelotas en la cancha,
+// la que salió desaparece y el juego sigue con la otra. Si era la única, vuelve al centro.
+// "direccion" es hacia dónde sale la pelota nueva (-1 = izquierda, 1 = derecha).
+function despuesDelPunto(bola, direccion) {
+  if (bola === pelotaExtra) {
+    pelotaExtra = null;      // salió la pelota extra: desaparece, y sigue la principal
+  } else if (pelotaExtra !== null) {
+    pelota = pelotaExtra;    // salió la principal: la extra pasa a ser la principal
+    pelotaExtra = null;
+    estela = [];
+  } else {
+    reiniciarPelota(direccion); // era la única pelota: vuelve al centro
+  }
+  revisarFinDelPartido();
 }
 
 // ---------- Burbujas ----------
@@ -1244,7 +1279,7 @@ const COLOR_PODER = "#39ff6a";      // verde neón
 const COLOR_DESVENTAJA = "#ff3b3b"; // rojo neón
 
 // Todo lo que puede traer una burbuja. Cada uno tiene la misma probabilidad de salir.
-// (Lo que hace cada uno lo programamos en los pasos siguientes.)
+// (La muralla y la pelota x2 van aparte de los efectos con tiempo: ver más abajo.)
 const EFECTOS = [
   { nombre: "pelotaDoble", esPoder: true },   // tirar una segunda pelota
   { nombre: "ancha",       esPoder: true },   // paleta más ancha
@@ -1262,6 +1297,7 @@ let ladoProximaBurbuja = 1; // 1 = sale por la izquierda (va a la derecha); -1 =
 // Deja todo listo para un partido nuevo: sin burbujas y con el primer lado al azar
 function reiniciarBurbujas() {
   burbujas = [];
+  pelotaExtra = null;
   reventones = [];
   dejarPaletaNormal(jugador);      // las dos paletas empiezan normales
   dejarPaletaNormal(computadora);
@@ -1366,7 +1402,7 @@ const SEGUNDOS_EFECTO = 10;  // cuánto dura cada efecto
 const ALTO_ANCHA = 120;      // paleta ancha: 1,5 veces el alto normal (80)
 const ALTO_CHICA = 50;       // paleta chica: un poco más de la mitad
 
-// Los efectos con tiempo (pelota x2 viene en el próximo paso; la muralla va aparte, más abajo)
+// Los efectos que duran 10 segundos (la muralla y la pelota x2 van aparte, más abajo)
 const EFECTOS_LISTOS = ["ancha", "chica", "rapida", "lenta"];
 
 // La muralla: una barrera detrás de la paleta, que cubre todo el alto de la cancha.
@@ -1377,16 +1413,80 @@ const X_MURALLA_DERECHA = ANCHO - 10;    // un poco detrás de la paleta de la d
 // (Cada paleta tiene "muralla": true si tiene una, false si no)
 
 // La pelota chocó con una muralla: se rompe, suena y deja un reventón
-function romperMuralla(paleta, x) {
+function romperMuralla(paleta, x, y) {
   paleta.muralla = false;
   sonidoMurallaRota();
-  reventones.push({ x: x, y: pelota.y, color: COLOR_PODER, tiempo: 0 });
+  reventones.push({ x: x, y: y, color: COLOR_PODER, tiempo: 0 });
 }
 
-// Deja una paleta completamente normal: sin efecto y sin muralla
+// Deja una paleta completamente normal: sin efecto, sin muralla y sin pelota guardada
 function dejarPaletaNormal(paleta) {
   quitarEfecto(paleta);
   paleta.muralla = false;
+  paleta.pelotaGuardada = false;
+}
+
+// ---------- Pelota x2 ----------
+// Con una burbuja de "pelota x2" guardas una segunda pelota, y la tiras cuando quieras:
+// Celeste con la barra espaciadora, Rojo con Enter, y en el celular con doble toque.
+// Sale desde el centro de tu paleta hacia el rival. Solo puede haber una pelota extra a la vez.
+// (Cada paleta tiene "pelotaGuardada": true si tiene una guardada, false si no)
+
+// Tira la pelota guardada de una paleta, si tiene una y no hay otra pelota extra en la cancha
+function lanzarPelotaExtra(paleta) {
+  if (!jugando || enPausa || !paleta.pelotaGuardada || pelotaExtra !== null) {
+    return;
+  }
+  paleta.pelotaGuardada = false;
+
+  // Hacia dónde sale: si es mi paleta (izquierda), hacia la derecha; si no, hacia la izquierda
+  let direccion = 1;
+  let x = paleta.x + ANCHO_PALETA + pelota.radio + 1; // justo delante de mi paleta
+  if (paleta === computadora) {
+    direccion = -1;
+    x = paleta.x - pelota.radio - 1;                   // justo delante de la paleta derecha
+  }
+
+  // Sale con la rapidez inicial, un poquito inclinada al azar (hasta 20 grados)
+  const angulo = (Math.random() * 2 - 1) * (Math.PI / 9); // Math.PI / 9 son 20 grados
+  pelotaExtra = {
+    x: x,
+    y: paleta.y + paleta.alto / 2,                    // desde el centro de la paleta
+    radio: pelota.radio,
+    velocidadX: direccion * RAPIDEZ_INICIAL * Math.cos(angulo),
+    velocidadY: RAPIDEZ_INICIAL * Math.sin(angulo)
+  };
+  sonidoPaleta();
+  nuevoErrorComputadora();
+}
+
+// Teclas para tirar la pelota guardada: espacio (Celeste) y Enter (Rojo, en 2 jugadores)
+document.addEventListener("keydown", function (evento) {
+  if (!jugando || enPausa) {
+    return; // en el menú, el espacio y el Enter siguen sirviendo para apretar botones
+  }
+  if (evento.key === " ") {
+    evento.preventDefault(); // que el espacio no apriete ningún botón ni mueva la página
+    lanzarPelotaExtra(jugador);
+  }
+  if (evento.key === "Enter" && modo === "dos") {
+    evento.preventDefault();
+    lanzarPelotaExtra(computadora);
+  }
+});
+
+// Doble toque en el celular (o doble clic): dos toques seguidos en menos de 0,3 segundos.
+// Anotamos cuándo fue el último toque de cada paleta.
+const ultimoToque = new Map(); // un Map es como un objeto, pero sus "llaves" pueden ser las paletas
+function revisarDobleToque(paleta) {
+  const ahora = performance.now();
+  const anterior = ultimoToque.get(paleta);
+  if (anterior !== undefined && ahora - anterior < 300) {
+    lanzarPelotaExtra(paleta);
+    ultimoToque.delete(paleta); // así un tercer toque no cuenta como otro doble toque
+  } else {
+    ultimoToque.set(paleta, ahora);
+  }
 }
 
 // Dibuja las murallas que estén puestas: una línea verde brillante de arriba a abajo
@@ -1439,6 +1539,10 @@ function cambiarAlto(paleta, altoNuevo) {
 function aplicarEfecto(paleta, nombre) {
   if (nombre === "muralla") {
     paleta.muralla = true; // la muralla va aparte: no reemplaza al efecto que ya tenía
+    return;
+  }
+  if (nombre === "pelotaDoble") {
+    paleta.pelotaGuardada = true; // también va aparte: la guardas hasta que la tires
     return;
   }
   if (!EFECTOS_LISTOS.includes(nombre)) {
@@ -1494,31 +1598,49 @@ function dibujarEfectos() {
   pincel.textBaseline = "top";
   for (let i = 0; i < paletas.length; i++) {
     const paleta = paletas[i];
+    // Juntamos en una lista las líneas que hay que escribir para esta paleta
+    const lineas = [];
 
-    // Si tiene muralla, lo escribimos un poco más abajo
+    if (paleta.efecto !== null) {
+      let color = COLOR_DESVENTAJA;
+      if (paleta.efecto === "ancha" || paleta.efecto === "rapida") {
+        color = COLOR_PODER;
+      }
+      // Math.ceil redondea hacia arriba: 9,2 segundos se muestra como 10
+      lineas.push({ texto: NOMBRES_EFECTOS[paleta.efecto] + " · " + Math.ceil(paleta.tiempoEfecto), color: color });
+    }
     if (paleta.muralla) {
-      pincel.fillStyle = COLOR_PODER;
-      pincel.shadowColor = COLOR_PODER;
+      lineas.push({ texto: "Muralla", color: COLOR_PODER });
+    }
+    if (paleta.pelotaGuardada) {
+      lineas.push({ texto: textoPelotaGuardada(paleta), color: COLOR_PODER });
+    }
+
+    // Las escribimos una debajo de la otra, separadas por 24 puntos
+    for (let j = 0; j < lineas.length; j++) {
+      pincel.fillStyle = lineas[j].color;
+      pincel.shadowColor = lineas[j].color;
       pincel.shadowBlur = 10;
-      pincel.fillText("Muralla", posicionesX[i], 124);
+      pincel.fillText(lineas[j].texto, posicionesX[i], 100 + j * 24);
       pincel.shadowBlur = 0;
     }
-
-    if (paleta.efecto === null) {
-      continue; // "continue" = salta a la siguiente paleta
-    }
-    let color = COLOR_DESVENTAJA;
-    if (paleta.efecto === "ancha" || paleta.efecto === "rapida") {
-      color = COLOR_PODER;
-    }
-    // Math.ceil redondea hacia arriba: 9,2 segundos se muestra como 10
-    const texto = NOMBRES_EFECTOS[paleta.efecto] + " · " + Math.ceil(paleta.tiempoEfecto);
-    pincel.fillStyle = color;
-    pincel.shadowColor = color;
-    pincel.shadowBlur = 10;
-    pincel.fillText(texto, posicionesX[i], 100);
-    pincel.shadowBlur = 0;
   }
+}
+
+// Qué dice la línea de la pelota guardada: cómo tirarla, según quién la tiene y el aparato
+function textoPelotaGuardada(paleta) {
+  // "(pointer: coarse)" pregunta si la pantalla se usa con el dedo (celular o tablet)
+  const conDedo = window.matchMedia("(pointer: coarse)").matches;
+  if (paleta === computadora && modo !== "dos") {
+    return "Pelota x2";              // la computadora la tira sola
+  }
+  if (conDedo) {
+    return "Pelota x2: doble toque";
+  }
+  if (paleta === jugador) {
+    return "Pelota x2: Espacio";
+  }
+  return "Pelota x2: Enter";
 }
 
 // El color de una burbuja: verde si trae un poder, rojo si trae una desventaja
@@ -1609,8 +1731,15 @@ function bucle(tiempoActual) {
       moverJugadorRojo(segundos);
     } else {
       moverComputadora(segundos);
+      // La computadora tira su pelota guardada apenas puede
+      if (computadora.pelotaGuardada) {
+        lanzarPelotaExtra(computadora);
+      }
     }
-    moverPelota(segundos);
+    moverPelota(pelota, segundos);
+    if (pelotaExtra !== null) {
+      moverPelota(pelotaExtra, segundos); // la segunda pelota, si hay una
+    }
     guardarEstela();
     moverBurbujas(segundos);
   }
