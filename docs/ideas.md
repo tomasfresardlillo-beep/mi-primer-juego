@@ -80,10 +80,18 @@ la marco con ✅ y anoto cómo quedó.
    | Normal | 69% | 33% | 43% |
    | Difícil | 85% | 44% | 55% |
    | Imposible | 96% | 68% | 65% |
-3. ⬜ **No hay un símbolo de información (ℹ️)** donde se expliquen:
+   Funciona igual en las 4 dificultades (Fácil, Normal, Difícil e Imposible), no solo en Imposible.
+3. ✅ **No hay un símbolo de información (ℹ️)** donde se expliquen:
    - qué hace cada poder y cada desventaja;
    - cómo se usa la segunda pelota (pelota x2) en el computador y en el celular;
    - cómo se usa todo en el modo de 2 jugadores.
+   **Cómo quedó:** un botón redondo ℹ️ arriba, junto a ⏸️ 🎵 🔊 (o la tecla `I`), abre la
+   pantalla "Cómo se juega" con: las 6 burbujas con su mismo dibujo y qué hacen; una tabla
+   de controles en el computador (contra la computadora, Celeste y Rojo, con la tecla para
+   la pelota x2); y cómo se juega en el celular (arrastrar, doble toque y cada uno en su
+   mitad). Si se abre en un partido, el juego se pausa. "✕ Volver" (o Esc) te deja donde estabas.
+4. ⬜ **No se pueden apagar los poderes.** Quiero una opción en el menú para activar o
+   desactivar los poderes (las burbujas), por si quiero jugar sin ellos.
 
 ## Ideas para más adelante
 - ✅ (hecho) Agregar música de fondo, para que no haya únicamente efectos de sonido.

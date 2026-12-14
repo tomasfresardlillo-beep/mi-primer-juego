@@ -173,3 +173,10 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Punto 2 listo: la computadora falla más con una desventaja. Medí con 3.000 tiros: la paleta
   lenta ya se notaba, pero la chica casi no en Difícil e Imposible (96% → 92%). Ahora, con la
   paleta chica, apunta 2,5 veces peor. En Imposible: normal 96%, chica 68%, lenta 65%.
+- Punto 3 listo: el botón ℹ️ (o la tecla I) abre la pantalla "Cómo se juega", con las 6
+  burbujas (con el mismo dibujo que en la cancha), los controles en el computador y en el
+  celular, y el modo 2 jugadores. Pausa el partido, y "✕ Volver" (o Esc) te deja donde estabas.
+  La primera versión no cabía en la pantalla y había que bajar; la reordené (burbujas arriba
+  en 3 columnas, controles abajo en 2) y moví "Volver" a la esquina: ahora cabe todo.
+- Aclaración: lo de la computadora con desventajas ya funcionaba en las 4 dificultades, no
+  solo en Imposible. Anoté una idea nueva: poder apagar los poderes desde el menú.

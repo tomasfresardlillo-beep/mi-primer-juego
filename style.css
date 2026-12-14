@@ -103,6 +103,136 @@ body {
   flex: 1;
 }
 
+/* ---------- Pantalla de información (botón ℹ️) ---------- */
+
+#menu-info {
+  display: none;                          /* escondida: game.js la muestra */
+  z-index: 2;                             /* encima de todo, también de los botones redondos */
+  background-color: rgba(3, 5, 13, 0.95); /* fondo casi negro, para leer bien */
+  border-radius: 8px;
+  justify-content: flex-start;            /* empieza desde arriba (no centrada) */
+  gap: 1cqw;
+  padding: 1.5cqw 3cqw;
+  overflow-y: auto;                       /* si no cabe todo, se puede bajar con el dedo o la rueda */
+}
+
+#menu-info h2 {
+  font-size: 4cqw;
+}
+
+#menu-info h3 {
+  margin: 0 0 1cqw 0;
+  font-size: 2.4cqw;
+  color: #ffe14d; /* amarillo, como la pelota */
+}
+
+#menu-info p,
+#menu-info td,
+#menu-info th {
+  font-size: 1.9cqw;
+  line-height: 1.35;
+}
+
+#menu-info p {
+  margin: 0 0 1cqw 0;
+}
+
+#menu-info .info-chica {
+  font-size: 1.6cqw;
+  color: #b8c4e0; /* gris celestito, para lo menos importante */
+}
+
+/* El bloque de las burbujas, a todo el ancho, con el texto alineado a la izquierda */
+.info-bloque {
+  width: 100%;
+  text-align: left;
+}
+
+/* Las 6 burbujas en una grilla de 3 columnas (2 filas) */
+#info-burbujas {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr; /* 3 columnas iguales ("fr" = una parte del espacio) */
+  gap: 0.6cqw 2cqw;                   /* espacio entre filas y entre columnas */
+  margin-bottom: 0.8cqw;
+}
+
+/* Las dos columnas de abajo, una al lado de la otra */
+.info-columnas {
+  display: flex;
+  gap: 3cqw;
+  width: 100%;
+  text-align: left;
+}
+
+.info-columnas > div {
+  flex: 1; /* cada columna toma la mitad */
+}
+
+/* Cada burbuja de la lista: su dibujo a la izquierda y la explicación a la derecha */
+.info-burbuja {
+  display: flex;
+  align-items: center;
+  gap: 0.8cqw;
+}
+
+.info-burbuja canvas {
+  width: 5.5cqw;
+  height: 5.5cqw;
+  flex-shrink: 0; /* que el dibujo nunca se aplaste */
+}
+
+.info-burbuja p {
+  margin: 0 !important;
+}
+
+.poder      { color: #39ff6a; } /* verde */
+.desventaja { color: #ff3b3b; } /* rojo */
+.celeste    { color: #3df2ff; }
+.rojo       { color: #ff2a3a; }
+
+/* La tabla de controles */
+#menu-info table {
+  width: 100%;
+  border-collapse: collapse; /* sin espacio entre las celdas */
+  margin-bottom: 1.5cqw;
+}
+
+#menu-info th {
+  color: #b8c4e0;
+  font-weight: normal;
+  text-align: left;
+}
+
+#menu-info td,
+#menu-info th {
+  padding: 0.4cqw 0.8cqw 0.4cqw 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15); /* una rayita suave entre las filas */
+}
+
+/* Las teclas, dibujadas como teclitas */
+kbd {
+  font-family: inherit;
+  font-size: 0.9em;
+  padding: 0.1em 0.45em;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 0.3em;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* El botón "Volver" va en la esquina de arriba a la derecha, para que siempre se vea */
+#menu-info > .botones {
+  position: absolute;
+  top: 1.5cqw;
+  right: 2cqw;
+}
+
+#boton-volver-info {
+  --color: #ffe14d;     /* amarillo */
+  font-size: 2.2cqw;
+  min-width: 0;
+  padding: 0.8cqw 1.8cqw;
+}
+
 /* ---------- Menú de pausa ---------- */
 
 /* Escondido al principio: game.js lo muestra al poner pausa */

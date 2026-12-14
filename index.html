@@ -40,10 +40,51 @@
       </div>
     </div>
 
+    <!-- La pantalla de información (botón ℹ️): explica las burbujas y los controles.
+         Escondida al principio; va encima de todo, también de los botones redondos -->
+    <div id="menu-info" class="capa">
+      <h2>Cómo se juega</h2>
+
+      <!-- Arriba, a todo el ancho: las burbujas -->
+      <div class="info-bloque">
+        <h3>Burbujas: tócalas con tu paleta para agarrarlas (la computadora también puede)</h3>
+        <!-- game.js llena esta lista con las 6 burbujas, cada una con su dibujo -->
+        <div id="info-burbujas"></div>
+        <p class="info-chica">Aparece una cada 10 segundos y la pelota las atraviesa. Si agarras otra
+          de 10 segundos, la nueva reemplaza a la anterior; la muralla y la pelota x2 van aparte.</p>
+      </div>
+
+      <!-- Abajo, en dos columnas: los controles en el computador y en el celular -->
+      <div class="info-columnas">
+        <div>
+          <h3>En el computador</h3>
+          <table>
+            <tr><th></th><th>Moverse</th><th>Pelota x2</th></tr>
+            <tr><td><b class="celeste">Contra la compu</b></td><td>Flechas o <kbd>W</kbd> <kbd>S</kbd></td><td><kbd>Espacio</kbd></td></tr>
+            <tr><td><b class="celeste">Celeste</b> (2 jug.)</td><td><kbd>W</kbd> <kbd>S</kbd></td><td><kbd>Espacio</kbd></td></tr>
+            <tr><td><b class="rojo">Rojo</b> (2 jug.)</td><td>Flechas ↑ ↓</td><td><kbd>Enter</kbd></td></tr>
+          </table>
+          <p class="info-chica">Pausa: <kbd>Esc</kbd> o <kbd>P</kbd> · Música: <kbd>M</kbd> · Efectos: <kbd>E</kbd> · Esta ayuda: <kbd>I</kbd></p>
+        </div>
+        <div>
+          <h3>En el celular</h3>
+          <p><b>Arrastra el dedo</b> para mover tu paleta.</p>
+          <p><b>Doble toque</b> para tirar la pelota x2.</p>
+          <p><b>2 jugadores:</b> cada uno usa <b>su mitad</b> de la pantalla (<span class="celeste">Celeste</span>
+             la izquierda y <span class="rojo">Rojo</span> la derecha), los dos al mismo tiempo.</p>
+        </div>
+      </div>
+      <div class="botones">
+        <button id="boton-volver-info">✕ Volver</button>
+      </div>
+    </div>
+
     <!-- Los botones redondos de arriba, al centro de la cancha -->
     <div id="botones-arriba">
       <!-- Pausa (también con Esc o P). Solo se ve durante un partido -->
       <button id="boton-pausa" class="boton-redondo" title="Pausa (tecla Esc o P)" aria-label="Pausa">⏸️</button>
+      <!-- Información: cómo se juega, las burbujas y los controles (también con la tecla I) -->
+      <button id="boton-info" class="boton-redondo" title="Cómo se juega (tecla I)" aria-label="Cómo se juega">ℹ️</button>
       <!-- Apagar o prender la música (también con la tecla M, de "música") -->
       <button id="boton-musica-arriba" class="boton-redondo" title="Apagar o prender la música (tecla M)" aria-label="Apagar música">🎵</button>
       <!-- Apagar o prender los efectos de sonido (también con la tecla E, de "efectos") -->

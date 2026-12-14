@@ -391,6 +391,11 @@ document.getElementById("boton-musica").addEventListener("click", function () {
 // Las teclas Esc y P ponen pausa, y si ya está en pausa, siguen jugando
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape" || evento.key === "p" || evento.key === "P") {
+    // Si está abierta la pantalla de información, Esc o P solo la cierran
+    if (infoAbierta()) {
+      cerrarInfo();
+      return;
+    }
     if (enPausa) {
       continuar();
     } else {
@@ -1657,110 +1662,111 @@ function textoPelotaGuardada(paleta) {
 
 // ---------- Íconos de las burbujas ----------
 // Dibujos simples hechos con líneas, en blanco con un brillo del color de la burbuja.
-// "x" e "y" son el centro de la burbuja. Todas las medidas son en puntos de la cancha.
+// "lapiz" es dónde dibujar: el pincel de la cancha, o el de un dibujito chico (como los de la
+// pantalla de información). "x" e "y" son el centro de la burbuja.
 
-function dibujarIcono(nombre, x, y, color) {
-  pincel.save(); // guardamos cómo estaba el pincel, para dejarlo igual al final (con restore)
-  pincel.strokeStyle = "#ffffff";
-  pincel.fillStyle = "#ffffff";
-  pincel.lineWidth = 2.5;
-  pincel.lineCap = "round";   // las puntas de las líneas, redondeadas
-  pincel.lineJoin = "round";  // las esquinas, redondeadas
-  pincel.shadowColor = color;
-  pincel.shadowBlur = 8;
+function dibujarIcono(lapiz, nombre, x, y, color) {
+  lapiz.save(); // guardamos cómo estaba el pincel, para dejarlo igual al final (con restore)
+  lapiz.strokeStyle = "#ffffff";
+  lapiz.fillStyle = "#ffffff";
+  lapiz.lineWidth = 2.5;
+  lapiz.lineCap = "round";   // las puntas de las líneas, redondeadas
+  lapiz.lineJoin = "round";  // las esquinas, redondeadas
+  lapiz.shadowColor = color;
+  lapiz.shadowBlur = 8;
 
   if (nombre === "ancha") {
     // Flecha doble hacia afuera: una línea de arriba a abajo con puntas en los dos extremos
-    pincel.beginPath();
-    pincel.moveTo(x, y - 11);
-    pincel.lineTo(x, y + 11);
-    pincel.moveTo(x - 5, y - 6);   // punta de arriba
-    pincel.lineTo(x, y - 11);
-    pincel.lineTo(x + 5, y - 6);
-    pincel.moveTo(x - 5, y + 6);   // punta de abajo
-    pincel.lineTo(x, y + 11);
-    pincel.lineTo(x + 5, y + 6);
-    pincel.stroke();
+    lapiz.beginPath();
+    lapiz.moveTo(x, y - 11);
+    lapiz.lineTo(x, y + 11);
+    lapiz.moveTo(x - 5, y - 6);   // punta de arriba
+    lapiz.lineTo(x, y - 11);
+    lapiz.lineTo(x + 5, y - 6);
+    lapiz.moveTo(x - 5, y + 6);   // punta de abajo
+    lapiz.lineTo(x, y + 11);
+    lapiz.lineTo(x + 5, y + 6);
+    lapiz.stroke();
   }
 
   if (nombre === "chica") {
     // Dos flechas que apuntan hacia el centro, y una rayita al medio: "se aprieta"
-    pincel.beginPath();
-    pincel.moveTo(x, y - 12);      // flecha de arriba, apuntando hacia abajo
-    pincel.lineTo(x, y - 3);
-    pincel.moveTo(x - 4, y - 7);
-    pincel.lineTo(x, y - 3);
-    pincel.lineTo(x + 4, y - 7);
-    pincel.moveTo(x, y + 12);      // flecha de abajo, apuntando hacia arriba
-    pincel.lineTo(x, y + 3);
-    pincel.moveTo(x - 4, y + 7);
-    pincel.lineTo(x, y + 3);
-    pincel.lineTo(x + 4, y + 7);
-    pincel.moveTo(x - 7, y);       // la rayita del medio
-    pincel.lineTo(x + 7, y);
-    pincel.stroke();
+    lapiz.beginPath();
+    lapiz.moveTo(x, y - 12);      // flecha de arriba, apuntando hacia abajo
+    lapiz.lineTo(x, y - 3);
+    lapiz.moveTo(x - 4, y - 7);
+    lapiz.lineTo(x, y - 3);
+    lapiz.lineTo(x + 4, y - 7);
+    lapiz.moveTo(x, y + 12);      // flecha de abajo, apuntando hacia arriba
+    lapiz.lineTo(x, y + 3);
+    lapiz.moveTo(x - 4, y + 7);
+    lapiz.lineTo(x, y + 3);
+    lapiz.lineTo(x + 4, y + 7);
+    lapiz.moveTo(x - 7, y);       // la rayita del medio
+    lapiz.lineTo(x + 7, y);
+    lapiz.stroke();
   }
 
   if (nombre === "rapida") {
     // Un rayo: una figura en zigzag, rellena
-    pincel.beginPath();
-    pincel.moveTo(x + 3, y - 12);
-    pincel.lineTo(x - 6, y + 2);
-    pincel.lineTo(x - 1, y + 2);
-    pincel.lineTo(x - 3, y + 12);
-    pincel.lineTo(x + 6, y - 2);
-    pincel.lineTo(x + 1, y - 2);
-    pincel.closePath();            // cierra la figura volviendo al primer punto
-    pincel.fill();
+    lapiz.beginPath();
+    lapiz.moveTo(x + 3, y - 12);
+    lapiz.lineTo(x - 6, y + 2);
+    lapiz.lineTo(x - 1, y + 2);
+    lapiz.lineTo(x - 3, y + 12);
+    lapiz.lineTo(x + 6, y - 2);
+    lapiz.lineTo(x + 1, y - 2);
+    lapiz.closePath();            // cierra la figura volviendo al primer punto
+    lapiz.fill();
   }
 
   if (nombre === "lenta") {
     // Un caracol: la concha (un círculo con un espiral), el cuerpo abajo y dos antenas
-    pincel.beginPath();
-    pincel.arc(x - 2, y - 1, 7, 0, Math.PI * 2);        // la concha
-    pincel.moveTo(x + 1, y - 1);
-    pincel.arc(x - 2, y - 1, 3, 0, Math.PI * 1.5);      // el espiral de adentro
-    pincel.moveTo(x - 11, y + 7);                        // el cuerpo, una línea abajo
-    pincel.lineTo(x + 10, y + 7);
-    pincel.moveTo(x + 8, y + 7);                         // el cuello y las antenas
-    pincel.lineTo(x + 8, y - 2);
-    pincel.lineTo(x + 6, y - 7);
-    pincel.moveTo(x + 8, y - 2);
-    pincel.lineTo(x + 11, y - 6);
-    pincel.stroke();
+    lapiz.beginPath();
+    lapiz.arc(x - 2, y - 1, 7, 0, Math.PI * 2);        // la concha
+    lapiz.moveTo(x + 1, y - 1);
+    lapiz.arc(x - 2, y - 1, 3, 0, Math.PI * 1.5);      // el espiral de adentro
+    lapiz.moveTo(x - 11, y + 7);                        // el cuerpo, una línea abajo
+    lapiz.lineTo(x + 10, y + 7);
+    lapiz.moveTo(x + 8, y + 7);                         // el cuello y las antenas
+    lapiz.lineTo(x + 8, y - 2);
+    lapiz.lineTo(x + 6, y - 7);
+    lapiz.moveTo(x + 8, y - 2);
+    lapiz.lineTo(x + 11, y - 6);
+    lapiz.stroke();
   }
 
   if (nombre === "muralla") {
     // Ladrillos: un rectángulo con 3 filas, y las juntas corridas en cada fila
-    pincel.lineWidth = 2;
-    pincel.strokeRect(x - 11, y - 9, 22, 18);
-    pincel.beginPath();
-    pincel.moveTo(x - 11, y - 3);  // las dos líneas que separan las filas
-    pincel.lineTo(x + 11, y - 3);
-    pincel.moveTo(x - 11, y + 3);
-    pincel.lineTo(x + 11, y + 3);
-    pincel.moveTo(x, y - 9);       // juntas de la fila de arriba
-    pincel.lineTo(x, y - 3);
-    pincel.moveTo(x - 5, y - 3);   // juntas de la fila del medio (corridas)
-    pincel.lineTo(x - 5, y + 3);
-    pincel.moveTo(x + 5, y - 3);
-    pincel.lineTo(x + 5, y + 3);
-    pincel.moveTo(x, y + 3);       // juntas de la fila de abajo
-    pincel.lineTo(x, y + 9);
-    pincel.stroke();
+    lapiz.lineWidth = 2;
+    lapiz.strokeRect(x - 11, y - 9, 22, 18);
+    lapiz.beginPath();
+    lapiz.moveTo(x - 11, y - 3);  // las dos líneas que separan las filas
+    lapiz.lineTo(x + 11, y - 3);
+    lapiz.moveTo(x - 11, y + 3);
+    lapiz.lineTo(x + 11, y + 3);
+    lapiz.moveTo(x, y - 9);       // juntas de la fila de arriba
+    lapiz.lineTo(x, y - 3);
+    lapiz.moveTo(x - 5, y - 3);   // juntas de la fila del medio (corridas)
+    lapiz.lineTo(x - 5, y + 3);
+    lapiz.moveTo(x + 5, y - 3);
+    lapiz.lineTo(x + 5, y + 3);
+    lapiz.moveTo(x, y + 3);       // juntas de la fila de abajo
+    lapiz.lineTo(x, y + 9);
+    lapiz.stroke();
   }
 
   if (nombre === "pelotaDoble") {
     // Dos pelotitas, una al lado de la otra
-    pincel.beginPath();
-    pincel.arc(x - 6, y + 1, 5, 0, Math.PI * 2);
-    pincel.fill();
-    pincel.beginPath();
-    pincel.arc(x + 6, y - 1, 5, 0, Math.PI * 2);
-    pincel.fill();
+    lapiz.beginPath();
+    lapiz.arc(x - 6, y + 1, 5, 0, Math.PI * 2);
+    lapiz.fill();
+    lapiz.beginPath();
+    lapiz.arc(x + 6, y - 1, 5, 0, Math.PI * 2);
+    lapiz.fill();
   }
 
-  pincel.restore(); // dejamos el pincel como estaba
+  lapiz.restore(); // dejamos el pincel como estaba
 }
 
 // El color de una burbuja: verde si trae un poder, rojo si trae una desventaja
@@ -1771,35 +1777,40 @@ function colorDeBurbuja(burbuja) {
   return COLOR_DESVENTAJA;
 }
 
-// Dibuja las burbujas: un círculo transparente con borde brillante y un brillito arriba
+// Dibuja una burbuja: un círculo transparente con borde brillante, un brillito y su ícono.
+// "lapiz" es dónde dibujarla (la cancha o un dibujito de la pantalla de información).
+function dibujarUnaBurbuja(lapiz, x, y, efecto) {
+  const color = efecto.esPoder ? COLOR_PODER : COLOR_DESVENTAJA; // "? :" = si es poder, verde; si no, rojo
+
+  // El cuerpo: casi transparente (globalAlpha = 0.15 es 15% visible), con borde que brilla
+  lapiz.fillStyle = color;
+  lapiz.globalAlpha = 0.15;
+  lapiz.beginPath();
+  lapiz.arc(x, y, RADIO_BURBUJA, 0, Math.PI * 2);
+  lapiz.fill();
+  lapiz.globalAlpha = 1;
+  lapiz.strokeStyle = color;
+  lapiz.lineWidth = 2;
+  lapiz.shadowColor = color;
+  lapiz.shadowBlur = 15;
+  lapiz.stroke();
+  lapiz.shadowBlur = 0;
+
+  // El brillito: un circulito blanco cerca del borde, arriba a la izquierda, como en las
+  // pompas de jabón (pegado al borde, para que no tape el ícono)
+  lapiz.fillStyle = "rgba(255, 255, 255, 0.7)";
+  lapiz.beginPath();
+  lapiz.arc(x - RADIO_BURBUJA * 0.55, y - RADIO_BURBUJA * 0.55, RADIO_BURBUJA * 0.12, 0, Math.PI * 2);
+  lapiz.fill();
+
+  // El ícono de adentro, que muestra qué trae la burbuja
+  dibujarIcono(lapiz, efecto.nombre, x, y, color);
+}
+
+// Dibuja todas las burbujas que están cruzando, y los reventones
 function dibujarBurbujas() {
   for (let i = 0; i < burbujas.length; i++) {
-    const b = burbujas[i];
-    const color = colorDeBurbuja(b);
-
-    // El cuerpo: casi transparente (globalAlpha = 0.15 es 15% visible), con borde que brilla
-    pincel.fillStyle = color;
-    pincel.globalAlpha = 0.15;
-    pincel.beginPath();
-    pincel.arc(b.x, b.y, RADIO_BURBUJA, 0, Math.PI * 2);
-    pincel.fill();
-    pincel.globalAlpha = 1;
-    pincel.strokeStyle = color;
-    pincel.lineWidth = 2;
-    pincel.shadowColor = color;
-    pincel.shadowBlur = 15;
-    pincel.stroke();
-    pincel.shadowBlur = 0;
-
-    // El brillito: un circulito blanco cerca del borde, arriba a la izquierda, como en las
-    // pompas de jabón (pegado al borde, para que no tape el ícono)
-    pincel.fillStyle = "rgba(255, 255, 255, 0.7)";
-    pincel.beginPath();
-    pincel.arc(b.x - RADIO_BURBUJA * 0.55, b.y - RADIO_BURBUJA * 0.55, RADIO_BURBUJA * 0.12, 0, Math.PI * 2);
-    pincel.fill();
-
-    // El ícono de adentro, que muestra qué trae la burbuja
-    dibujarIcono(b.efecto.nombre, b.x, b.y, color);
+    dibujarUnaBurbuja(pincel, burbujas[i].x, burbujas[i].y, burbujas[i].efecto);
   }
 
   // Los reventones: un anillo que se agranda y se va borrando (en 0,4 segundos)
@@ -1818,6 +1829,102 @@ function dibujarBurbujas() {
     pincel.globalAlpha = 1;
   }
 }
+
+// ---------- Pantalla de información (botón ℹ️) ----------
+// Explica las burbujas y los controles. Si se abre en medio de un partido, el juego se pausa.
+// Al cerrarla con "Volver" (o Esc), vuelve a lo que estaba antes: el menú de inicio o la pausa.
+
+const menuInfo = document.getElementById("menu-info");
+const botonInfo = document.getElementById("boton-info");
+let capaAntesDeInfo = null; // el menú que se veía antes de abrir la información
+
+// Lo que se explica de cada burbuja, en el mismo orden que la lista EFECTOS
+const EXPLICACIONES = {
+  ancha: "<b>Paleta ancha:</b> tu paleta crece (10 s)",
+  rapida: "<b>Paleta rápida:</b> se mueve más rápido (10 s)",
+  muralla: "<b>Muralla:</b> te salva de un punto",
+  pelotaDoble: "<b>Pelota x2:</b> otra pelota, para tirarla cuando quieras",
+  chica: "<b>Paleta chica:</b> tu paleta se achica (10 s)",
+  lenta: "<b>Paleta lenta:</b> se mueve más lento (10 s)"
+};
+
+// Llena la lista de burbujas de la pantalla de información: un dibujito y su explicación.
+// Se hace una sola vez, al abrir el juego.
+function prepararInfo() {
+  const lista = document.getElementById("info-burbujas");
+  // Primero los poderes y después las desventajas
+  const ordenados = EFECTOS.filter(e => e.esPoder).concat(EFECTOS.filter(e => !e.esPoder));
+  for (let i = 0; i < ordenados.length; i++) {
+    const efecto = ordenados[i];
+
+    // Un canvas chiquito para dibujar la burbuja, con el mismo dibujo que en la cancha
+    const dibujito = document.createElement("canvas");
+    dibujito.width = 72;  // con espacio alrededor, para que el brillo no quede cortado
+    dibujito.height = 72;
+    dibujarUnaBurbuja(dibujito.getContext("2d"), 36, 36, efecto);
+
+    // La explicación, en verde si es poder o en rojo si es desventaja
+    const texto = document.createElement("p");
+    texto.innerHTML = EXPLICACIONES[efecto.nombre]; // innerHTML entiende las etiquetas como <b>
+    texto.className = efecto.esPoder ? "poder" : "desventaja";
+
+    // Los dos juntos en una fila
+    const fila = document.createElement("div");
+    fila.className = "info-burbuja";
+    fila.appendChild(dibujito);
+    fila.appendChild(texto);
+    lista.appendChild(fila);
+  }
+}
+prepararInfo();
+
+// ¿Está abierta la pantalla de información?
+function infoAbierta() {
+  return menuInfo.style.display === "flex";
+}
+
+function abrirInfo() {
+  if (infoAbierta()) {
+    return;
+  }
+  pausar(); // si hay un partido andando, se pausa (si no, pausar no hace nada)
+
+  // Escondemos el menú que se estaba viendo, y lo anotamos para mostrarlo de nuevo al volver
+  if (enPausa) {
+    capaAntesDeInfo = menuPausa;
+  } else {
+    capaAntesDeInfo = menu;
+  }
+  capaAntesDeInfo.style.display = "none";
+
+  menuInfo.style.display = "flex";
+  menuInfo.scrollTop = 0; // que empiece desde arriba
+  // preventScroll: que al darle el foco al botón "Volver" la pantalla no baje hasta él
+  document.getElementById("boton-volver-info").focus({ preventScroll: true });
+}
+
+function cerrarInfo() {
+  menuInfo.style.display = "none";
+  capaAntesDeInfo.style.display = "flex";
+  // Dejamos listo el botón principal del menú al que volvimos (para seguir con Enter)
+  if (capaAntesDeInfo === menuPausa) {
+    document.getElementById("boton-continuar").focus();
+  } else {
+    document.getElementById("boton-normal").focus();
+  }
+}
+
+botonInfo.addEventListener("click", function () {
+  abrirInfo();
+});
+document.getElementById("boton-volver-info").addEventListener("click", cerrarInfo);
+
+// La tecla I (de "información") también la abre
+document.addEventListener("keydown", function (evento) {
+  if (evento.key === "i" || evento.key === "I") {
+    abrirInfo();
+  }
+});
 
 // ---------- El bucle del juego ----------
 // Se repite unas 60 veces por segundo: mover, dibujar, y otra vez.

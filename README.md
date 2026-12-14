@@ -63,6 +63,7 @@ En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espa
 |---|---|---|
 | Elegir cómo jugar | Clic, o `Tab` y `Enter` | Tocar el botón |
 | Pausa y menú de opciones | Tecla `Esc` o `P`, o botón ⏸️ | Tocar el botón ⏸️ |
+| Ver cómo se juega (burbujas y controles) | Tecla `I` o botón ℹ️ | Tocar el botón ℹ️ |
 | Apagar o prender la música | Tecla `M` o botón 🎵 | Tocar el botón 🎵 |
 | Apagar o prender los efectos de sonido | Tecla `E` o botón 🔊 | Tocar el botón 🔊 |
 
