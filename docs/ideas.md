@@ -139,10 +139,13 @@ son ideas mías.
    nombre, su rareza (el borde es del color de la rareza) y un botón que dice "🪙 precio"
    (apagado si no alcanza), "Usar" o "✔ En uso". En "Jugador 2" se eligen, sin pagar, las
    paletas ya compradas. Las skins que todavía no están dibujadas dicen "🔒 Pronto" y un "?".
-3. ⬜ **Skins de paleta.**
-   **Va en:** la paleta ya usa la skin elegida (también la de Rojo en 2 jugadores). Listas:
-   Dorada (con un brillo que la recorre), Matrix (0 y 1 que caen), Hielo (escarcha que titila) y
-   Arcoíris (los colores se mueven). Faltan Electricidad, Galaxia y Lava.
+3. ✅ **Skins de paleta.**
+   **Cómo quedó:** la paleta usa la skin elegida (también la de Rojo en 2 jugadores; la de la
+   computadora sigue rosada). Las 7 están listas y animadas: Dorada (un brillo la recorre),
+   Matrix (0 y 1 que caen), Hielo (escarcha que titila), Arcoíris (los colores se mueven),
+   Electricidad (rayitos en zigzag que chispean alrededor), Galaxia (estrellitas que flotan
+   sobre morado y rosado) y Lava (manchas calientes por dentro y gotas que se forman, caen y
+   se apagan). Los sonidos exclusivos de las Épicas y la Legendaria van en el paso 6.
 4. ⬜ **Skins de pelota.**
 5. ⬜ **Skins de tablero.**
 6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.

@@ -199,3 +199,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   2 jugadores; la de la computadora sigue rosada). Listas para comprar: Dorada, Matrix, Hielo
   y Arcoíris, todas animadas. Las muestras de la tienda usan la misma receta que la cancha,
   así que se ven igual, y también se mueven.
+- Paso 3 listo: las 3 paletas especiales. Electricidad (rayitos en zigzag que cambian 12
+  veces por segundo), Galaxia (estrellitas que flotan y titilan) y Lava (manchas calientes y
+  gotas que se forman, caen y se apagan; en la tienda caen "hacia abajo" aunque la paleta esté
+  acostada). Ya están las 7 paletas de pago.

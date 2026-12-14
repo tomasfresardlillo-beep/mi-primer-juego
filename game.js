@@ -149,7 +149,17 @@ function dibujarPaleta(paleta, color) {
 // Dibuja una paleta parada con la skin "idSkin", en el rectángulo (x, y, ancho, alto).
 // "lapiz" es dónde se dibuja: la cancha, o el dibujito de muestra de la tienda.
 // "tiempo" son los segundos que pasaron desde que se abrió el juego: sirve para las animaciones.
-function dibujarSkinPaleta(lapiz, idSkin, x, y, ancho, alto, tiempo) {
+// "acostada" es true en la tienda, donde la paleta se dibuja girada: así la lava sabe hacia
+// dónde es "abajo" para que sus gotas caigan bien.
+
+// Un número "al azar" entre 0 y 1, pero siempre el mismo para el mismo "n".
+// Sirve para que los rayos y las estrellas no salten a lugares distintos en cada dibujo.
+function azarFijo(n) {
+  const s = Math.sin(n * 12.9898) * 43758.5453;
+  return s - Math.floor(s); // nos quedamos solo con los decimales
+}
+
+function dibujarSkinPaleta(lapiz, idSkin, x, y, ancho, alto, tiempo, acostada) {
   lapiz.save(); // guardamos cómo estaba el lápiz, para dejarlo igual al final
 
   // La forma de la paleta: un rectángulo con las esquinas redondeadas
@@ -231,6 +241,137 @@ function dibujarSkinPaleta(lapiz, idSkin, x, y, ancho, alto, tiempo) {
     lapiz.shadowColor = "hsl(" + (giro % 360) + ", 100%, 60%)";
     lapiz.shadowBlur = 20;
     lapiz.fill();
+
+  } else if (idSkin === "electricidad") {
+    // Electricidad: un centro blanco-celeste muy brillante, y rayitos que chispean alrededor
+    const degradado = lapiz.createLinearGradient(x, 0, x + ancho, 0);
+    degradado.addColorStop(0, "#2b3cff");
+    degradado.addColorStop(0.5, "#e8fdff");
+    degradado.addColorStop(1, "#2b3cff");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#7df9ff";
+    lapiz.shadowBlur = 15 + 10 * azarFijo(Math.floor(tiempo * 20)); // el brillo parpadea
+    lapiz.fill();
+
+    // Los rayos cambian 12 veces por segundo
+    const chispa = Math.floor(tiempo * 12);
+    lapiz.strokeStyle = "#d8fbff";
+    lapiz.lineWidth = 1.5;
+    lapiz.lineJoin = "round";
+    lapiz.shadowColor = "#7df9ff";
+    lapiz.shadowBlur = 8;
+    for (let r = 0; r < 3; r++) {
+      const semilla = chispa * 10 + r;
+      // Cada rayo sale de un costado de la paleta (izquierdo o derecho), a una altura al azar
+      const lado = azarFijo(semilla) < 0.5 ? -1 : 1;
+      let puntoX = x + ancho / 2 + lado * ancho / 2;
+      let puntoY = y + alto * azarFijo(semilla + 0.5);
+      lapiz.beginPath();
+      lapiz.moveTo(puntoX, puntoY);
+      // Y se aleja en zigzag: 4 tramitos
+      for (let t = 1; t <= 4; t++) {
+        puntoX = puntoX + lado * (2 + 4 * azarFijo(semilla + t));
+        puntoY = puntoY + (azarFijo(semilla + t + 0.3) - 0.5) * 14;
+        lapiz.lineTo(puntoX, puntoY);
+      }
+      lapiz.stroke();
+    }
+
+  } else if (idSkin === "galaxia") {
+    // Galaxia: morado oscuro con una nube rosada, y estrellitas que flotan por dentro
+    const degradado = lapiz.createLinearGradient(0, y, 0, y + alto);
+    degradado.addColorStop(0, "#3a0f7a");
+    degradado.addColorStop(0.45, "#0d0b33");
+    degradado.addColorStop(0.7, "#7a1f8f");
+    degradado.addColorStop(1, "#1a0b4a");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#b46bff";
+    lapiz.shadowBlur = 20;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.clip();
+    const colores = ["#ffffff", "#ffffff", "#ffb8f0", "#9feaff"]; // casi todas blancas
+    for (let i = 0; i < 12; i++) {
+      // Cada estrella baja despacito (15 por segundo) y vuelve a empezar arriba
+      const estrellaX = x + ancho * (0.15 + 0.7 * azarFijo(i + 1));
+      const estrellaY = y + ((azarFijo(i + 7) * alto + tiempo * 15) % alto);
+      lapiz.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(tiempo * 2 + i)); // titilan
+      lapiz.fillStyle = colores[i % colores.length];
+      lapiz.beginPath();
+      lapiz.arc(estrellaX, estrellaY, i % 4 === 0 ? 1.6 : 1, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+
+  } else if (idSkin === "lava") {
+    // Lava: roja y naranja, con manchas amarillas que se mueven por dentro y gotas que caen
+    lapiz.save(); // este "save" es solo para el recorte del cuerpo (las gotas van por fuera)
+    const degradado = lapiz.createLinearGradient(x, 0, x + ancho, 0);
+    degradado.addColorStop(0, "#6b0000");
+    degradado.addColorStop(0.5, "#ff4a00");
+    degradado.addColorStop(1, "#6b0000");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#ff4a00";
+    lapiz.shadowBlur = 22;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.clip();
+    for (let i = 0; i < 5; i++) {
+      // Manchas de lava caliente, que bajan lento y laten
+      const manchaY = y + ((azarFijo(i + 3) * alto + tiempo * 12) % alto);
+      lapiz.globalAlpha = 0.5 + 0.4 * Math.sin(tiempo * 3 + i * 1.7);
+      lapiz.fillStyle = "#ffd000";
+      lapiz.beginPath();
+      lapiz.ellipse(x + ancho / 2, manchaY, ancho * 0.3, ancho * 0.7, 0, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+    lapiz.restore(); // sacamos el recorte: las gotas se dibujan fuera de la paleta
+
+    // Las gotas: 4, cada una a su ritmo. Primero se forma colgando y después cae.
+    // "Abajo" es hacia abajo en la cancha; en la tienda (acostada) es hacia el costado izquierdo.
+    for (let i = 0; i < 4; i++) {
+      const fase = (tiempo / 1.4 + i * 0.27) % 1; // de 0 a 1, cada 1,4 segundos
+      let origenX, origenY, abajoX, abajoY;
+      if (acostada) {
+        // En la tienda: salen del costado de abajo (que en el dibujito es el izquierdo)
+        origenX = x;
+        origenY = y + alto * (0.2 + 0.2 * i);
+        abajoX = -1;
+        abajoY = 0;
+      } else {
+        // En la cancha: 3 caen por los costados y 1 de la punta de abajo
+        if (i === 3) {
+          origenX = x + ancho / 2;
+          origenY = y + alto;
+        } else {
+          origenX = x + (i % 2 === 0 ? -1 : ancho + 1);
+          origenY = y + alto * (0.3 + 0.25 * i);
+        }
+        abajoX = 0;
+        abajoY = 1;
+      }
+      let distancia, radio, color;
+      if (fase < 0.35) {
+        // Se está formando: crece pegada a la paleta
+        const crece = fase / 0.35;
+        radio = 1.2 + 2.3 * crece;
+        distancia = radio * 0.6;
+        color = "#ffb000";
+        lapiz.globalAlpha = 1;
+      } else {
+        // Cae cada vez más rápido, se achica y se enfría (de naranja a rojo oscuro)
+        const cae = (fase - 0.35) / 0.65;
+        distancia = 2 + cae * cae * (acostada ? 28 : 60);
+        radio = 3.5 * (1 - cae * 0.6);
+        color = cae < 0.5 ? "#ff6a00" : "#b01000";
+        lapiz.globalAlpha = 1 - cae;
+      }
+      lapiz.fillStyle = color;
+      lapiz.shadowColor = "#ff4a00";
+      lapiz.shadowBlur = 8;
+      lapiz.beginPath();
+      lapiz.arc(origenX + abajoX * distancia, origenY + abajoY * distancia, radio, 0, Math.PI * 2);
+      lapiz.fill();
+    }
 
   } else {
     // Las de un solo color: Celeste (la de siempre) y Rojo (la del jugador 2)
@@ -2155,9 +2296,9 @@ const SKINS = {
     { id: "matrix",       nombre: "Matrix",       rareza: "comun",      precio: 75,  lista: true },
     { id: "hielo",        nombre: "Hielo",        rareza: "rara",       precio: 120, lista: true },
     { id: "arcoiris",     nombre: "Arcoíris",     rareza: "rara",       precio: 200, lista: true },
-    { id: "electricidad", nombre: "Electricidad", rareza: "epica",      precio: 350, lista: false },
-    { id: "galaxia",      nombre: "Galaxia",      rareza: "epica",      precio: 450, lista: false },
-    { id: "lava",         nombre: "Lava",         rareza: "legendaria", precio: 600, lista: false }
+    { id: "electricidad", nombre: "Electricidad", rareza: "epica",      precio: 350, lista: true },
+    { id: "galaxia",      nombre: "Galaxia",      rareza: "epica",      precio: 450, lista: true },
+    { id: "lava",         nombre: "Lava",         rareza: "legendaria", precio: 600, lista: true }
   ],
   pelota: [
     { id: "clasica",  nombre: "Clásica",  rareza: "gratis",     precio: 0,   lista: true },
@@ -2280,7 +2421,7 @@ function dibujarMuestra(lapiz, pestana, skin) {
     // con la misma receta que en la cancha (así se ve igual que cuando juegas)
     lapiz.translate(100, 40);       // al centro del dibujito
     lapiz.rotate(-Math.PI / 2);     // un cuarto de vuelta
-    dibujarSkinPaleta(lapiz, skin.id, -8, -65, 16, 130, performance.now() / 1000);
+    dibujarSkinPaleta(lapiz, skin.id, -8, -65, 16, 130, performance.now() / 1000, true);
   } else if (pestana === "pelota") {
     // La pelota con un poquito de estela
     lapiz.fillStyle = COLOR_PELOTA;
