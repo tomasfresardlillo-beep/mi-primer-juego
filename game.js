@@ -74,11 +74,12 @@ const computadora = {
 //   (más cerca de ella = reacciona más tarde)
 // - error: cuánto puede equivocarse al apuntar, hacia arriba o abajo (más grande = menos precisa)
 const DIFICULTADES = {
-  facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70 },
-  normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55 },
-  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35 },
+  // "premio" = las monedas que ganas si le ganas el partido a la computadora
+  facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70, premio: 5 },
+  normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55, premio: 10 },
+  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35, premio: 20 },
   // Imposible: devuelve 95 de cada 100 pelotas (medido con 3.000 tiros de prueba)
-  imposible: { velocidad: 320, lineaReaccion: ANCHO * 0.25, error: 20 }
+  imposible: { velocidad: 320, lineaReaccion: ANCHO * 0.25, error: 20, premio: 40 }
 };
 let dificultad = DIFICULTADES.normal; // la dificultad elegida en el menú
 let errorPunteria = 0;                // el error que tiene en esta jugada
@@ -241,6 +242,7 @@ function empezarPartido() {
   computadora.puntos = 0;
   reiniciarPelota(1);
   reiniciarBurbujas();
+  monedasDelPartido = 0; // las monedas ganadas en este partido empiezan en cero
 
   menu.style.display = "none";       // escondemos el menú
   botonPausa.style.display = "flex"; // y mostramos el botón de pausa
@@ -255,6 +257,11 @@ const menuTexto = document.getElementById("menu-texto");
 
 // Revisa si alguien llegó a los puntos para ganar
 function revisarFinDelPartido() {
+  // Si el partido ya terminó, no hacemos nada. Así, si las dos pelotas salen en el mismo
+  // instante, el partido no "termina dos veces" (ni se paga dos veces el premio)
+  if (!jugando) {
+    return;
+  }
   if (jugador.puntos >= PUNTOS_PARA_GANAR) {
     terminarPartido(true);  // gané yo
   } else if (computadora.puntos >= PUNTOS_PARA_GANAR) {
@@ -294,9 +301,18 @@ function terminarPartido(gane) {
   menuTitulo.style.color = color;
   menuTitulo.style.textShadow = "0 0 2.5cqw " + color; // brillo de neón del mismo color
 
-  // El resultado final y la invitación a jugar de nuevo
+  // Contra la computadora, si ganaste te llevas el premio de la dificultad
+  if (gane && modo === "computadora") {
+    ganarMonedas(dificultad.premio);
+  }
+
+  // El resultado final, las monedas ganadas y la invitación a jugar de nuevo
+  let textoMonedas = "";
+  if (modo === "computadora") {
+    textoMonedas = " · Ganaste 🪙 " + monedasDelPartido;
+  }
   menuTexto.textContent = "Resultado: " + jugador.puntos + " - " + computadora.puntos +
-    ". Elige cómo jugar de nuevo";
+    textoMonedas + ". Elige cómo jugar de nuevo";
 
   menu.style.display = ""; // volvemos a mostrar el menú
 
@@ -563,6 +579,35 @@ function anotarEnLaLibreta(nombre, valor) {
     // no se pudo anotar: el silencio funciona igual, solo que no se recordará
   }
 }
+
+// ---------- Monedas ----------
+// Se ganan jugando contra la computadora (en 2 jugadores no) y se guardan en la libreta,
+// para gastarlas después en la tienda de skins.
+// +1 por cada punto que ganas, y un premio si ganas el partido (depende de la dificultad).
+
+// Lo que hay anotado en la libreta es texto: "Number" lo convierte en número.
+// Si no hay nada anotado (la primera vez) o no se entiende, empezamos con 0.
+let monedas = Number(leerDeLaLibreta("monedas"));
+if (!(monedas >= 0)) {
+  monedas = 0;
+}
+let monedasDelPartido = 0; // las ganadas en el partido de ahora, para mostrarlas al final
+
+const monedasNumero = document.getElementById("monedas-numero");
+
+// Suma monedas, las anota en la libreta y actualiza el número del menú
+function ganarMonedas(cuantas) {
+  monedas = monedas + cuantas;
+  monedasDelPartido = monedasDelPartido + cuantas;
+  anotarEnLaLibreta("monedas", monedas);
+  mostrarMonedas();
+}
+
+function mostrarMonedas() {
+  monedasNumero.textContent = monedas;
+}
+
+mostrarMonedas(); // al abrir el juego, mostramos las que había
 
 // Hay dos interruptores separados: uno para los efectos de sonido y otro para la música.
 // Cada uno se anota en la libreta, así el juego los recuerda la próxima vez.
@@ -1247,6 +1292,9 @@ function moverPelota(bola, segundos) {
   // y la pelota sale hacia la computadora
   if (bola.x - bola.radio > ANCHO) {
     jugador.puntos = jugador.puntos + 1;
+    if (modo === "computadora") {
+      ganarMonedas(1); // cada punto contra la computadora vale una moneda
+    }
     sonidoPuntoMio();
     despuesDelPunto(bola, 1);
   }

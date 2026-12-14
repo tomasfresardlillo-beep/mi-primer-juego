@@ -378,3 +378,18 @@ kbd {
   padding: 0.9cqw 2.5cqw;
   font-size: 2.6cqw;
 }
+
+/* Las monedas, en la esquina de arriba a la izquierda del menú de inicio */
+#monedas {
+  position: absolute;
+  top: 2cqw;
+  left: 2.5cqw;
+  padding: 0.6cqw 1.6cqw;
+  border: 0.3cqw solid #ffe14d;
+  border-radius: 3cqw;
+  background: rgba(3, 5, 13, 0.8);
+  color: #ffe14d;
+  font-size: 2.6cqw;
+  font-weight: bold;
+  box-shadow: 0 0 1.5cqw rgba(255, 225, 77, 0.5); /* brillo dorado */
+}

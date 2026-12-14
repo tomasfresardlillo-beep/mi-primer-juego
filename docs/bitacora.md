@@ -185,3 +185,9 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   desaparecen. El juego lo recuerda. Con 5 botones, el título "Pausa" quedaba debajo de los
   botones redondos: achiqué un poco el menú de pausa para que quepa.
   Con esto quedaron hechos los 4 puntos de la vuelta "burbujas más claras y ayuda".
+- Nueva vuelta: tienda de skins. Anoté en ideas.md la lista final (8 paletas, 7 pelotas y 8
+  tableros, con rarezas, precios y sonidos exclusivos) y las decisiones (en 2 jugadores no se
+  ganan monedas; el jugador 2 puede usar las skins que ya compré).
+- Paso 1 listo: monedas. +1 por punto contra la computadora y un premio al ganar (Fácil 5,
+  Normal 10, Difícil 20, Imposible 40). Se ven en el menú de inicio y se guardan en la libreta.
+  Agregué una protección para que el partido no pueda "terminar dos veces" y pagar doble.

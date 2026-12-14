@@ -96,6 +96,51 @@ la marco con ✅ y anoto cómo quedó.
    "2 jugadores") y en el menú de pausa. Con los poderes apagados no salen burbujas, y si
    había una cruzando o un efecto puesto, desaparecen. El juego recuerda la elección.
 
+## Próxima vuelta: tienda de skins
+Una tienda para comprar skins (apariencias) con monedas que se ganan jugando. Sin dinero real.
+Como el juego no tiene cuentas, todo se guarda en la "libreta" del navegador (como la música
+y los poderes): se mantiene al cerrar el navegador y con las actualizaciones, pero se pierde en
+otro aparato, en otro navegador, en modo incógnito o si se borran los datos del navegador.
+Cuando cada cosa quede lista, la marco con ✅ y anoto cómo quedó.
+
+**Decisiones:**
+- Monedas: +1 por cada punto que gano y un premio al ganar el partido (Fácil +5, Normal +10,
+  Difícil +20, Imposible +40). Solo contra la computadora: en 2 jugadores no se ganan monedas.
+- Cada skin se compra una sola vez. En 2 jugadores, la tienda tiene un lugar especial para
+  elegir la skin de paleta del jugador 2 (Rojo), entre las que ya compré, sin pagar de nuevo.
+- Las skins Épicas 🟣 y Legendarias 🟡 traen un sonido exclusivo.
+- Los tableros son oscuros y suaves, para que la pelota y las burbujas siempre se vean bien.
+
+**Rarezas:** ⚪ Común (🪙 50–100) · 🔵 Rara (🪙 120–250) · 🟣 Épica (🪙 300–450) · 🟡 Legendaria (🪙 500–600)
+
+**Paletas:** Celeste (gratis) · Dorada ⚪ 50 · Matrix ⚪ 75 (numeritos que caen) · Hielo 🔵 120
+(escarcha) · Arcoíris 🔵 200 · Electricidad 🟣 350 (rayitos, sonido "bzzt") · Galaxia 🟣 450
+(estrellitas, sonido de campanita) · **Lava** 🟡 600 (idea mía: gotas de lava que caen, sonido de
+chisporroteo).
+
+**Pelotas:** Clásica (gratis) · Pixel ⚪ 100 · Estrella 🔵 120 (gira) · Planeta 🔵 200 (anillo) ·
+Cometa 🔵 250 (estela larga) · Fuego 🟣 350 (estela de llamas, sonido "fwoosh") · **Agua** 🟡 500
+(idea mía: deja un charco con ondas y gotitas al rebotar en los bordes y las paletas, sonido "splash").
+
+**Tableros:** Neón (gratis) · Retro ⚪ 100 (cuadrícula y sol de los 80) · **Espacio** 🔵 150 ·
+**Océano** 🔵 200 · **Selva** 🔵 200 · Ciudad neón 🟣 300 (lluvia, sonido de trueno) · **Volcán** 🟣
+400 (brasas, sonido de explosión) · Aurora boreal 🟡 600 (sonido de campanitas). Los de negrita
+son ideas mías.
+
+**Pasos:**
+1. ✅ **Monedas:** ganarlas, guardarlas y mostrarlas.
+   **Cómo quedó:** en el menú de inicio, arriba a la izquierda, se ve "🪙 y el número". Cada
+   punto contra la computadora da +1 al tiro (si sales a mitad de partido, no se pierden), y al
+   ganar llega el premio de la dificultad. Al terminar, el menú dice cuánto ganaste en ese
+   partido. En 2 jugadores no se ganan. Todo se guarda en la libreta.
+2. ⬜ **Tienda:** la pantalla para comprar y usar skins (con el lugar para el jugador 2).
+3. ⬜ **Skins de paleta.**
+4. ⬜ **Skins de pelota.**
+5. ⬜ **Skins de tablero.**
+6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.
+7. ⬜ **Código de guardado (más adelante, si hace falta):** para pasar mis monedas y skins a
+   otro aparato.
+
 ## Ideas para más adelante
 - ✅ (hecho) Agregar música de fondo, para que no haya únicamente efectos de sonido.
 - ✅ (hecho) Poder activar y desactivar la música y los efectos de sonido por separado.

@@ -40,6 +40,18 @@ Debajo de cada puntaje se ve qué tiene cada paleta. Si agarras una burbuja de 1
 Con dos pelotas en la cancha, las dos valen punto: la que sale desaparece y se sigue jugando con la otra.
 ¿Prefieres jugar sin burbujas? Elige **"Poderes: No"** en el menú de inicio o en el de pausa (el juego lo recuerda).
 
+## Monedas 🪙
+
+Jugando contra la computadora ganas monedas: **+1 por cada punto** y un **premio si ganas el partido**.
+
+| Fácil | Normal | Difícil | Imposible |
+|---|---|---|---|
+| +5 | +10 | +20 | +40 |
+
+En 2 jugadores no se ganan monedas. Las ves en el menú de inicio (arriba a la izquierda) y se
+guardan en tu navegador: si juegas en otro aparato o en modo incógnito, empiezas de cero.
+Pronto servirán para comprar skins en la tienda.
+
 ## Controles
 
 ### Contra la computadora
