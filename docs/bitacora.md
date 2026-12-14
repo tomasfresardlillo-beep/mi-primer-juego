@@ -126,3 +126,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   y tachado. En el menú de pausa se agregó "Música: Sí/No" (morado). El juego recuerda los dos.
   Ojo: antes la tecla M silenciaba todo; ahora M es la música y E los efectos.
   Actualicé el README y las ideas (las dos ideas de sonido quedaron hechas).
+
+## 2026-12-14
+- Anoté en `docs/prompts.md` las mejoras que quiero para el futuro: la dificultad Imposible
+  (95% de precisión) y las burbujas de poderes (verdes) y desventajas (rojas). También anoté
+  algo que no me gustó: la monotonía del juego.

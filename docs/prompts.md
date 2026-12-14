@@ -79,3 +79,34 @@ en el menú de pausa. Después lo subimos a GitHub.
   con el mismo estilo.
 - Ir de a poco funcionó: primero la música, después ajustar el estilo, después la intensidad
   y al final los botones.
+
+## Cosas que mejoraría en el futuro
+
+### Nueva dificultad: Imposible
+- Una cuarta dificultad llamada **Imposible**, donde la computadora tenga **95% de precisión**.
+
+### Burbujas de poderes y desventajas
+**Cómo aparecen:**
+- Burbujas que cruzan el tablero de derecha a izquierda y de izquierda a derecha, a **alturas al azar**.
+- La primera burbuja aparece por la derecha o por la izquierda, también **al azar**. Después se van **intercalando**: una por la derecha, otra por la izquierda, y así.
+- Aparece una burbuja **cada 10 segundos**.
+- Van a una **velocidad media baja**.
+- Cuando una burbuja llega al otro borde, **desaparece** por el límite del tablero.
+
+**Cómo se agarran:**
+- Hay que **tocar la burbuja con la paleta**.
+- **La computadora también puede agarrarlas**, tanto los poderes como las desventajas.
+- Si una burbuja es un poder o una desventaja es **completamente al azar**: cada poder y cada desventaja, por sí solo, tiene **la misma probabilidad** de aparecer.
+
+**Poderes (burbujas verdes 🟢):**
+1. **Pelota x2:** permite tirar una segunda pelota con la **barra espaciadora**, o con **doble toque** en el celular.
+2. **Paleta más ancha.**
+3. **Paleta más rápida** (un *boost* de velocidad).
+4. **Muralla:** cubre todo tu lado, por detrás de tu paleta, y aguanta **un solo rebote**.
+
+**Desventajas (burbujas rojas 🔴):**
+1. **Paleta más chica.**
+2. **Paleta más lenta** (un *slow*).
+
+## Lo que no me gustó (nuevo)
+- **La monotonía del juego:** después de un rato, todos los partidos se sienten iguales.
