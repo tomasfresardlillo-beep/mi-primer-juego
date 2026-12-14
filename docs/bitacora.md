@@ -213,3 +213,13 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 5, primera parte: la cancha ya usa el tablero elegido. Listos: Retro, Espacio y Océano,
   animados y oscuros para que la pelota y las burbujas se sigan viendo bien. En la tienda, la
   muestra es la misma cancha achicada.
+- Paso 5 listo: los tableros Selva, Ciudad neón, Volcán y Aurora boreal. Medí cuánto tarda
+  cada tablero en dibujarse: la Aurora tardaba 6,4 ms (de 16,7 ms que hay por dibujo) y además
+  se veía muy apagada. La hice más liviana (el degradado de cada cinta se arma una sola vez y
+  se estira) y más brillante. Ahora todos tardan menos de 5 ms. Ya están todas las skins.
+- Probando el juego, había que ganar demasiados partidos para juntar monedas. Las subí: +5 por
+  punto (antes +1) y premios de 20, 40, 80 y 150 (antes 5, 10, 20 y 40). Un partido ganado en
+  Normal da 75 monedas (antes 17): la primera skin sale con un solo partido.
+- Para probar todas las skins hice "regalo-skins.html": una página que me da las 20 skins en mi
+  navegador (y otra opción para quitármelas). Está en .gitignore, así que nunca se sube: en
+  GitHub y Vercel las skins se siguen comprando con monedas.

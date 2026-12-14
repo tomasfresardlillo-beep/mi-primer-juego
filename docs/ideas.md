@@ -104,8 +104,10 @@ otro aparato, en otro navegador, en modo incógnito o si se borran los datos del
 Cuando cada cosa quede lista, la marco con ✅ y anoto cómo quedó.
 
 **Decisiones:**
-- Monedas: +1 por cada punto que gano y un premio al ganar el partido (Fácil +5, Normal +10,
-  Difícil +20, Imposible +40). Solo contra la computadora: en 2 jugadores no se ganan monedas.
+- Monedas: +5 por cada punto que gano y un premio al ganar el partido (Fácil +20, Normal +40,
+  Difícil +80, Imposible +150). Solo contra la computadora: en 2 jugadores no se ganan monedas.
+  (Al principio era +1 por punto y premios de 5, 10, 20 y 40, pero probándolo había que ganar
+  demasiados partidos para comprar las skins: lo subí.)
 - Cada skin se compra una sola vez. En 2 jugadores, la tienda tiene un lugar especial para
   elegir la skin de paleta del jugador 2 (Rojo), entre las que ya compré, sin pagar de nuevo.
 - Las skins Épicas 🟣 y Legendarias 🟡 traen un sonido exclusivo.
@@ -153,11 +155,14 @@ son ideas mías.
    que suben y parpadean) y Agua (gota transparente; en cada rebote en un borde o una paleta
    deja un charco: dos ondas que se agrandan y 6 gotitas que saltan y caen; el charco se queda
    donde fue el rebote mientras la pelota sigue). Los sonidos exclusivos van en el paso 6.
-5. ⬜ **Skins de tablero.**
-   **Va en:** la cancha ya usa el tablero elegido. Listos: Retro (sol a rayas y cuadrícula que
-   avanza), Espacio (estrellas que titilan y se mueven, nebulosa, planeta con anillo y una
-   estrella fugaz cada 4 segundos) y Océano (rayos de luz que se mecen, algas, arena y
-   burbujitas que suben). Faltan Selva, Ciudad neón, Volcán y Aurora boreal.
+5. ✅ **Skins de tablero.**
+   **Cómo quedó:** la cancha usa el tablero elegido. Los 7 están listos, animados y oscuros para
+   que la pelota y las burbujas se sigan viendo bien: Retro (sol a rayas y cuadrícula que
+   avanza), Espacio (estrellas, nebulosa, planeta con anillo y estrella fugaz), Océano (rayos de
+   luz, algas y burbujitas), Selva (troncos, lianas, hojas en las esquinas y luciérnagas), Ciudad
+   neón (edificios con ventanas que se prenden y apagan, carteles de neón, lluvia y relámpagos),
+   Volcán (cráter que brilla, río de lava y brasas que suben) y Aurora boreal (cortinas de luz
+   verde, celeste y morada que ondulan sobre montañas). Los sonidos exclusivos van en el paso 6.
 6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.
 7. ⬜ **Código de guardado (más adelante, si hace falta):** para pasar mis monedas y skins a
    otro aparato.

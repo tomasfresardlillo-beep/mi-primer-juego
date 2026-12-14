@@ -75,11 +75,11 @@ const computadora = {
 // - error: cuánto puede equivocarse al apuntar, hacia arriba o abajo (más grande = menos precisa)
 const DIFICULTADES = {
   // "premio" = las monedas que ganas si le ganas el partido a la computadora
-  facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70, premio: 5 },
-  normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55, premio: 10 },
-  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35, premio: 20 },
+  facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70, premio: 20 },
+  normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55, premio: 40 },
+  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35, premio: 80 },
   // Imposible: devuelve 95 de cada 100 pelotas (medido con 3.000 tiros de prueba)
-  imposible: { velocidad: 320, lineaReaccion: ANCHO * 0.25, error: 20, premio: 40 }
+  imposible: { velocidad: 320, lineaReaccion: ANCHO * 0.25, error: 20, premio: 150 }
 };
 let dificultad = DIFICULTADES.normal; // la dificultad elegida en el menú
 let errorPunteria = 0;                // el error que tiene en esta jugada
@@ -290,6 +290,252 @@ function dibujarSkinTablero(lapiz, idSkin, tiempo) {
       lapiz.arc(burbujaX, burbujaY, 1.5 + azarFijo(i + 0.4) * 3, 0, Math.PI * 2);
       lapiz.stroke();
     }
+
+  } else if (idSkin === "selva") {
+    // Selva: de noche en la selva, con troncos al fondo, lianas, hojas en los bordes
+    // y luciérnagas que flotan y se prenden y apagan
+    const fondo = lapiz.createLinearGradient(0, 0, 0, ALTO);
+    fondo.addColorStop(0, "#04160c");
+    fondo.addColorStop(1, "#020a05");
+    lapiz.fillStyle = fondo;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // Troncos al fondo, muy oscuros
+    lapiz.fillStyle = "#03100a";
+    for (let i = 0; i < 7; i++) {
+      const troncoX = 30 + i * 120 + azarFijo(i) * 50;
+      const grosor = 18 + azarFijo(i + 0.5) * 22;
+      lapiz.fillRect(troncoX, 0, grosor, ALTO);
+    }
+
+    // Lianas que cuelgan desde arriba y se mecen
+    lapiz.strokeStyle = "rgba(40, 110, 60, 0.45)";
+    lapiz.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      const lianaX = 60 + i * 140 + azarFijo(i + 2) * 40;
+      const largo = 60 + azarFijo(i + 3) * 90;
+      const meneo = Math.sin(tiempo * 0.8 + i) * 10;
+      lapiz.beginPath();
+      lapiz.moveTo(lianaX, 0);
+      lapiz.quadraticCurveTo(lianaX + meneo, largo / 2, lianaX + meneo * 0.5, largo);
+      lapiz.stroke();
+    }
+
+    // Hojas grandes en las 4 esquinas: óvalos verdes girados, que se mecen un poquito
+    const esquinas = [[0, 0], [ANCHO, 0], [0, ALTO], [ANCHO, ALTO]];
+    esquinas.forEach(function (esquina, e) {
+      for (let h = 0; h < 5; h++) {
+        lapiz.save();
+        lapiz.translate(esquina[0], esquina[1]);
+        // Hacia dónde apunta la hoja: hacia el centro de la cancha, abiertas en abanico
+        const haciaElCentro = Math.atan2(ALTO / 2 - esquina[1], ANCHO / 2 - esquina[0]);
+        lapiz.rotate(haciaElCentro + (h - 2) * 0.35 + Math.sin(tiempo * 0.7 + e + h) * 0.04);
+        lapiz.fillStyle = h % 2 === 0 ? "rgba(14, 70, 36, 0.8)" : "rgba(10, 52, 28, 0.8)";
+        lapiz.beginPath();
+        lapiz.ellipse(55 + h * 4, 0, 60 + h * 6, 13, 0, 0, Math.PI * 2);
+        lapiz.fill();
+        lapiz.restore();
+      }
+    });
+
+    // 30 luciérnagas: dan vueltas despacio y se prenden y apagan
+    lapiz.fillStyle = "#d8ff6a";
+    lapiz.shadowColor = "#d8ff6a";
+    lapiz.shadowBlur = 8;
+    for (let i = 0; i < 30; i++) {
+      const luzX = azarFijo(i) * ANCHO + Math.sin(tiempo * 0.5 + i) * 30;
+      const luzY = azarFijo(i + 0.6) * ALTO + Math.cos(tiempo * 0.4 + i * 1.3) * 20;
+      lapiz.globalAlpha = Math.max(0, Math.sin(tiempo * 1.5 + i * 3)) * 0.8;
+      lapiz.beginPath();
+      lapiz.arc(luzX, luzY, 1.8, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+
+  } else if (idSkin === "ciudad") {
+    // Ciudad neón: edificios con ventanas encendidas, carteles de neón, lluvia y algún relámpago
+    const cielo = lapiz.createLinearGradient(0, 0, 0, ALTO);
+    cielo.addColorStop(0, "#07041a");
+    cielo.addColorStop(1, "#1c0830");
+    lapiz.fillStyle = cielo;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // Un relámpago cada 7 segundos: el cielo se ilumina un instante (muy suave)
+    const relampago = tiempo % 7;
+    if (relampago < 0.12 || (relampago > 0.2 && relampago < 0.28)) {
+      lapiz.fillStyle = "rgba(200, 210, 255, 0.07)";
+      lapiz.fillRect(0, 0, ANCHO, ALTO);
+    }
+
+    // Los edificios, de izquierda a derecha, cada uno con su ancho y su alto
+    const coloresVentana = ["#3df2ff", "#ff4fa3", "#ffe14d"];
+    let edificioX = 0;
+    let n = 0;
+    while (edificioX < ANCHO) {
+      const ancho = 50 + azarFijo(n) * 60;
+      const alto = 90 + azarFijo(n + 0.5) * 150;
+      const techo = ALTO - alto;
+      lapiz.fillStyle = "#06040e";
+      lapiz.fillRect(edificioX, techo, ancho - 4, alto);
+      // Las ventanas: algunas prendidas, y de vez en cuando una se apaga o se prende
+      for (let fila = 0; techo + 12 + fila * 16 < ALTO - 8; fila++) {
+        for (let col = 0; 8 + col * 12 < ancho - 12; col++) {
+          const numero = n * 100 + fila * 10 + col;
+          const prendida = azarFijo(numero + Math.floor(tiempo / 3 + azarFijo(numero) * 3) * 0.01) < 0.35;
+          if (prendida) {
+            lapiz.globalAlpha = 0.45;
+            lapiz.fillStyle = coloresVentana[numero % 3];
+            lapiz.fillRect(edificioX + 8 + col * 12, techo + 12 + fila * 16, 5, 7);
+          }
+        }
+      }
+      lapiz.globalAlpha = 1;
+      // Algunos edificios tienen un cartel de neón en el techo
+      if (azarFijo(n + 0.9) < 0.35) {
+        const colorCartel = coloresVentana[n % 3];
+        lapiz.strokeStyle = colorCartel;
+        lapiz.shadowColor = colorCartel;
+        lapiz.shadowBlur = 10;
+        lapiz.lineWidth = 2;
+        lapiz.globalAlpha = 0.5 + 0.2 * Math.sin(tiempo * 3 + n); // el neón titila un poco
+        lapiz.strokeRect(edificioX + 8, techo - 14, ancho - 22, 9);
+        lapiz.shadowBlur = 0;
+        lapiz.globalAlpha = 1;
+      }
+      edificioX = edificioX + ancho;
+      n++;
+    }
+
+    // La lluvia: 90 rayitas que caen inclinadas
+    lapiz.strokeStyle = "rgba(150, 180, 255, 0.22)";
+    lapiz.lineWidth = 1;
+    lapiz.beginPath();
+    for (let i = 0; i < 90; i++) {
+      const gotaY = (azarFijo(i + 0.3) * ALTO + tiempo * (380 + azarFijo(i) * 120)) % (ALTO + 20) - 20;
+      const gotaX = (azarFijo(i) * (ANCHO + 60) - gotaY * 0.15) ;
+      lapiz.moveTo(gotaX, gotaY);
+      lapiz.lineTo(gotaX - 3, gotaY + 14);
+    }
+    lapiz.stroke();
+
+  } else if (idSkin === "volcan") {
+    // Volcán: un volcán al fondo con el cráter brillando, un río de lava abajo y brasas que suben
+    const cielo = lapiz.createLinearGradient(0, 0, 0, ALTO);
+    cielo.addColorStop(0, "#120303");
+    cielo.addColorStop(0.7, "#2a0804");
+    cielo.addColorStop(1, "#1a0503");
+    lapiz.fillStyle = cielo;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // El brillo del cráter, que late despacio
+    const latido = 0.25 + 0.08 * Math.sin(tiempo * 1.5);
+    const brillo = lapiz.createRadialGradient(ANCHO / 2, 210, 0, ANCHO / 2, 210, 220);
+    brillo.addColorStop(0, "rgba(255, 90, 0, " + latido + ")");
+    brillo.addColorStop(1, "rgba(255, 90, 0, 0)");
+    lapiz.fillStyle = brillo;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // La montaña del volcán, oscura, con la boca arriba
+    lapiz.fillStyle = "#0e0303";
+    lapiz.beginPath();
+    lapiz.moveTo(60, ALTO);
+    lapiz.quadraticCurveTo(300, 380, 360, 215); // la ladera izquierda, curvada
+    lapiz.lineTo(440, 215);                     // la boca
+    lapiz.quadraticCurveTo(500, 380, 740, ALTO); // la ladera derecha
+    lapiz.fill();
+    // Un hilo de lava que baja por la montaña
+    lapiz.strokeStyle = "rgba(255, 90, 0, 0.35)";
+    lapiz.lineWidth = 3;
+    lapiz.beginPath();
+    lapiz.moveTo(420, 216);
+    lapiz.quadraticCurveTo(470, 300, 455, 400);
+    lapiz.stroke();
+
+    // El río de lava abajo, con ondas que se mueven
+    const lava = lapiz.createLinearGradient(0, ALTO - 30, 0, ALTO);
+    lava.addColorStop(0, "#ff7a00");
+    lava.addColorStop(1, "#8a0e00");
+    lapiz.fillStyle = lava;
+    lapiz.globalAlpha = 0.6;
+    lapiz.beginPath();
+    lapiz.moveTo(0, ALTO);
+    for (let x = 0; x <= ANCHO; x += 20) {
+      lapiz.lineTo(x, ALTO - 20 - Math.sin(x / 50 + tiempo * 1.5) * 5);
+    }
+    lapiz.lineTo(ANCHO, ALTO);
+    lapiz.fill();
+    lapiz.globalAlpha = 1;
+
+    // 40 brasas que suben desde abajo, se mecen y se apagan al subir
+    lapiz.fillStyle = "#ffa53d";
+    for (let i = 0; i < 40; i++) {
+      const recorrido = (azarFijo(i + 0.2) * ALTO + tiempo * (25 + azarFijo(i) * 35)) % ALTO;
+      const brasaY = ALTO - recorrido;
+      const brasaX = azarFijo(i + 0.7) * ANCHO + Math.sin(tiempo + i) * 15;
+      lapiz.globalAlpha = (1 - recorrido / ALTO) * 0.8;
+      lapiz.beginPath();
+      lapiz.arc(brasaX, brasaY, 1 + azarFijo(i + 0.4) * 1.5, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+
+  } else if (idSkin === "aurora") {
+    // Aurora boreal: estrellas, cortinas de luz de colores que ondulan y montañas nevadas
+    const cielo = lapiz.createLinearGradient(0, 0, 0, ALTO);
+    cielo.addColorStop(0, "#020713");
+    cielo.addColorStop(1, "#06182a");
+    lapiz.fillStyle = cielo;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    lapiz.fillStyle = "#ffffff";
+    for (let i = 0; i < 60; i++) {
+      lapiz.globalAlpha = 0.2 + 0.4 * Math.abs(Math.sin(tiempo + i));
+      lapiz.beginPath();
+      lapiz.arc(azarFijo(i) * ANCHO, azarFijo(i + 0.5) * ALTO * 0.7, 0.9, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+
+    // Las cortinas: 3 cintas de colores. Cada cinta son muchas rayitas paradas que se
+    // desvanecen hacia abajo; su altura sube y baja como una ola.
+    // "lighter" hace que donde se cruzan las cintas brillen más.
+    lapiz.globalCompositeOperation = "lighter";
+    const coloresCinta = [[57, 255, 154], [61, 220, 255], [180, 107, 255]]; // verde, celeste, morado
+    for (let c = 0; c < 3; c++) {
+      const color = coloresCinta[c];
+      // El degradado de la cinta se arma UNA vez, de alto 1, y después se estira para cada
+      // rayita con "scale". Así es mucho más liviano que armar uno nuevo por rayita.
+      const cortina = lapiz.createLinearGradient(0, 0, 0, 1);
+      cortina.addColorStop(0, "rgba(" + color + ", 0)");
+      cortina.addColorStop(0.3, "rgba(" + color + ", 1)");
+      cortina.addColorStop(1, "rgba(" + color + ", 0)");
+      lapiz.fillStyle = cortina;
+      for (let x = 0; x < ANCHO; x += 8) {
+        const arriba = 60 + c * 35 + Math.sin(x * 0.007 + tiempo * 0.5 + c * 2) * 40 + Math.sin(x * 0.02 + tiempo * 0.3) * 12;
+        const largo = 110 + Math.sin(x * 0.012 + tiempo * 0.7 + c) * 35;
+        // Partes más y menos brillantes, que van cambiando
+        lapiz.globalAlpha = 0.16 + 0.1 * Math.sin(x * 0.03 + tiempo + c);
+        lapiz.save();
+        lapiz.translate(x, arriba);
+        lapiz.scale(1, largo); // estiramos el degradado de alto 1 hasta el largo de la rayita
+        lapiz.fillRect(0, 0, 8, 1);
+        lapiz.restore();
+      }
+    }
+    lapiz.globalCompositeOperation = "source-over"; // volvemos a dibujar normal
+    lapiz.globalAlpha = 1;
+
+    // Dos filas de montañas: las de atrás más claras, las de adelante más oscuras
+    const filas = [{ color: "#0a1a2c", base: ALTO - 90, alto: 70, n: 7 }, { color: "#040c16", base: ALTO - 40, alto: 55, n: 9 }];
+    filas.forEach(function (fila, f) {
+      lapiz.fillStyle = fila.color;
+      lapiz.beginPath();
+      lapiz.moveTo(0, ALTO);
+      for (let i = 0; i <= fila.n; i++) {
+        const picoX = (i / fila.n) * ANCHO;
+        lapiz.lineTo(picoX - ANCHO / fila.n / 2, fila.base + 10);
+        lapiz.lineTo(picoX, fila.base - fila.alto * (0.5 + 0.5 * azarFijo(i + f * 10)));
+      }
+      lapiz.lineTo(ANCHO, ALTO);
+      lapiz.fill();
+    });
 
   } else {
     // Neón: el fondo azul muy oscuro de siempre
@@ -1286,7 +1532,7 @@ function anotarEnLaLibreta(nombre, valor) {
 // ---------- Monedas ----------
 // Se ganan jugando contra la computadora (en 2 jugadores no) y se guardan en la libreta,
 // para gastarlas después en la tienda de skins.
-// +1 por cada punto que ganas, y un premio si ganas el partido (depende de la dificultad).
+// +5 por cada punto que ganas, y un premio si ganas el partido (depende de la dificultad).
 
 // Lo que hay anotado en la libreta es texto: "Number" lo convierte en número.
 // Si no hay nada anotado (la primera vez) o no se entiende, empezamos con 0.
@@ -1294,6 +1540,7 @@ let monedas = Number(leerDeLaLibreta("monedas"));
 if (!(monedas >= 0)) {
   monedas = 0;
 }
+const MONEDAS_POR_PUNTO = 5; // cuántas monedas da cada punto que le ganas a la computadora
 let monedasDelPartido = 0; // las ganadas en el partido de ahora, para mostrarlas al final
 
 const monedasNumero = document.getElementById("monedas-numero");
@@ -2002,7 +2249,7 @@ function moverPelota(bola, segundos) {
   if (bola.x - bola.radio > ANCHO) {
     jugador.puntos = jugador.puntos + 1;
     if (modo === "computadora") {
-      ganarMonedas(1); // cada punto contra la computadora vale una moneda
+      ganarMonedas(MONEDAS_POR_PUNTO); // cada punto contra la computadora vale monedas
     }
     sonidoPuntoMio();
     despuesDelPunto(bola, 1);
@@ -2766,10 +3013,10 @@ const SKINS = {
     { id: "retro",   nombre: "Retro",         rareza: "comun",      precio: 100, lista: true },
     { id: "espacio", nombre: "Espacio",       rareza: "rara",       precio: 150, lista: true },
     { id: "oceano",  nombre: "Océano",        rareza: "rara",       precio: 200, lista: true },
-    { id: "selva",   nombre: "Selva",         rareza: "rara",       precio: 200, lista: false },
-    { id: "ciudad",  nombre: "Ciudad neón",   rareza: "epica",      precio: 300, lista: false },
-    { id: "volcan",  nombre: "Volcán",        rareza: "epica",      precio: 400, lista: false },
-    { id: "aurora",  nombre: "Aurora boreal", rareza: "legendaria", precio: 600, lista: false }
+    { id: "selva",   nombre: "Selva",         rareza: "rara",       precio: 200, lista: true },
+    { id: "ciudad",  nombre: "Ciudad neón",   rareza: "epica",      precio: 300, lista: true },
+    { id: "volcan",  nombre: "Volcán",        rareza: "epica",      precio: 400, lista: true },
+    { id: "aurora",  nombre: "Aurora boreal", rareza: "legendaria", precio: 600, lista: true }
   ]
 };
 

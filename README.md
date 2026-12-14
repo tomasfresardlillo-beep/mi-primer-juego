@@ -42,17 +42,17 @@ Con dos pelotas en la cancha, las dos valen punto: la que sale desaparece y se s
 
 ## Monedas 🪙
 
-Jugando contra la computadora ganas monedas: **+1 por cada punto** y un **premio si ganas el partido**.
+Jugando contra la computadora ganas monedas: **+5 por cada punto** y un **premio si ganas el partido**.
 
 | Fácil | Normal | Difícil | Imposible |
 |---|---|---|---|
-| +5 | +10 | +20 | +40 |
+| +20 | +40 | +80 | +150 |
 
 En 2 jugadores no se ganan monedas. Las ves en el menú de inicio (arriba a la izquierda) y se
 guardan en tu navegador: si juegas en otro aparato o en modo incógnito, empiezas de cero.
 Se gastan en la **🛒 Tienda** del menú de inicio: cada skin se compra una sola vez, y en la pestaña
-"Jugador 2" eliges la paleta de Rojo entre las que ya compraste. (Las skins se van agregando de a poco:
-las que todavía no están listas dicen "🔒 Pronto".)
+"Jugador 2" eliges la paleta de Rojo entre las que ya compraste. Hay 7 paletas, 6 pelotas y 7 tableros
+de pago, todos animados.
 
 ## Controles
 
