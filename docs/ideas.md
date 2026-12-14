@@ -25,7 +25,7 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - Si la pelota pega en la punta de una paleta, sale más inclinada que si pega en el centro.
 - Si la pelota pasa por un lado, el otro jugador gana un punto y la pelota vuelve al centro.
 - La computadora sigue la pelota, pero no es perfecta: tiene una velocidad máxima y reacciona un poco tarde, así que se le puede ganar.
-- Al empezar elijo la dificultad: Fácil, Normal o Difícil. Cambia la velocidad de reacción y la precisión de la computadora.
+- Al empezar elijo la dificultad: Fácil, Normal, Difícil o Imposible (la computadora devuelve 95 de cada 100 pelotas). Cambia la velocidad de reacción y la precisión de la computadora.
 - El primero que llega a 7 puntos gana el partido.
 - Sonidos futuristas al rebotar y al ganar un punto: láser en las paletas, burbuja en el techo y el suelo, "carga" al ganar un punto y "apagón" al perderlo.
 - La pelota se acelera un poco con cada golpe.

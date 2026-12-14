@@ -83,7 +83,7 @@ en el menú de pausa. Después lo subimos a GitHub.
 ## Cosas que mejoraría en el futuro
 
 ### Nueva dificultad: Imposible
-- Una cuarta dificultad llamada **Imposible**, donde la computadora tenga **95% de precisión**.
+- ✅ (hecho) Una cuarta dificultad llamada **Imposible**, donde la computadora tenga **95% de precisión**.
 
 ### Burbujas de poderes y desventajas
 **Cómo aparecen:**

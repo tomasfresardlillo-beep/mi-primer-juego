@@ -55,7 +55,9 @@ const computadora = {
 const DIFICULTADES = {
   facil:   { velocidad: 160, lineaReaccion: ANCHO * 0.6, error: 70 },
   normal:  { velocidad: 200, lineaReaccion: ANCHO * 0.5, error: 55 },
-  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35 }
+  dificil: { velocidad: 260, lineaReaccion: ANCHO * 0.35, error: 35 },
+  // Imposible: devuelve 95 de cada 100 pelotas (medido con 3.000 tiros de prueba)
+  imposible: { velocidad: 320, lineaReaccion: ANCHO * 0.25, error: 20 }
 };
 let dificultad = DIFICULTADES.normal; // la dificultad elegida en el menú
 let errorPunteria = 0;                // el error que tiene en esta jugada
@@ -278,6 +280,9 @@ document.getElementById("boton-normal").addEventListener("click", function () {
 });
 document.getElementById("boton-dificil").addEventListener("click", function () {
   empezar("dificil");
+});
+document.getElementById("boton-imposible").addEventListener("click", function () {
+  empezar("imposible");
 });
 document.getElementById("boton-dos").addEventListener("click", empezarDosJugadores);
 

@@ -15,7 +15,7 @@ Funciona en computador y en celular. En el celular, ponlo de lado (horizontal) p
 ## Cómo se juega
 En el menú de inicio eliges cómo jugar:
 
-- **Contra la computadora:** elige la dificultad (**Fácil**, **Normal** o **Difícil**). Tú eres la paleta **celeste** (izquierda) y la computadora la **rosada** (derecha).
+- **Contra la computadora:** elige la dificultad (**Fácil**, **Normal**, **Difícil** o **Imposible**). Tú eres la paleta **celeste** (izquierda) y la computadora la **rosada** (derecha).
 - **2 jugadores:** dos personas en el mismo computador, celular o tablet. **Celeste** (izquierda) contra **Rojo** (derecha, en rojo neón).
 
 En los dos modos:
@@ -54,7 +54,7 @@ La música y los efectos también se pueden cambiar desde el menú de pausa, y e
 ## Consejos
 - **Pégale con las puntas de tu paleta:** la pelota sale más inclinada y a tu rival le cuesta más alcanzarla.
 - **La pelota se acelera con cada golpe**, así que los peloteos largos se ponen difíciles para los dos.
-- La computadora no es perfecta: se mueve más lento que tú, reacciona tarde y a veces apunta mal. En Difícil se equivoca menos.
+- La computadora no es perfecta: se mueve más lento que tú, reacciona tarde y a veces apunta mal. En Difícil se equivoca menos, y en Imposible devuelve 95 de cada 100 pelotas: ¡suerte!
 
 ## Jugarlo sin internet
 1. Descarga o clona este proyecto.

@@ -90,7 +90,18 @@ body {
 #boton-facil   { --color: #3df2ff; } /* celeste */
 #boton-normal  { --color: #ffe14d; } /* amarillo */
 #boton-dificil { --color: #ff4fa3; } /* rosado */
-#boton-dos     { --color: #ff2a3a; min-width: 53cqw; } /* rojo neón, tan ancho como los tres de arriba juntos */
+#boton-imposible { --color: #b46bff; } /* morado */
+#boton-dos     { --color: #ff2a3a; } /* rojo neón */
+
+/* Las dos filas del menú de inicio miden lo mismo, y sus botones se reparten ese ancho
+   ("flex: 1" = cada botón toma una parte igual). Así "2 jugadores" queda tan ancho
+   como los cuatro de arriba juntos */
+#menu .botones {
+  width: 84cqw;
+}
+#menu .botones button {
+  flex: 1;
+}
 
 /* ---------- Menú de pausa ---------- */
 

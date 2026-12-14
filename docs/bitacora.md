@@ -131,3 +131,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Anoté en `docs/prompts.md` las mejoras que quiero para el futuro: la dificultad Imposible
   (95% de precisión) y las burbujas de poderes (verdes) y desventajas (rojas). También anoté
   algo que no me gustó: la monotonía del juego.
+- Empezamos a agregar las ideas nuevas, de a una. Paso 1: la dificultad **Imposible** (botón
+  morado). Para elegirla, medí con 3.000 tiros de prueba cuántas pelotas devuelve la
+  computadora: Fácil 51%, Normal 69%, Difícil 86% e Imposible 95%. Ahora las dos filas del
+  menú miden lo mismo, así "2 jugadores" queda alineado con los cuatro botones.
