@@ -111,6 +111,7 @@ body {
 
 /* El color de cada opción */
 #boton-continuar { --color: #ffe14d; } /* amarillo */
+#boton-musica    { --color: #b46bff; } /* morado */
 #boton-efectos   { --color: #3df2ff; } /* celeste */
 #boton-salir     { --color: #ff4fa3; } /* rosado */
 
@@ -148,6 +149,23 @@ body {
   border: 0.25cqw solid rgba(61, 242, 255, 0.5);  /* borde celeste suave */
   border-radius: 50%;                             /* 50% = redondo */
   cursor: pointer;
+}
+
+/* Un botón redondo "apagado" (por ejemplo, la música apagada): se ve más débil y con una
+   raya cruzada encima, como las señales de "prohibido" */
+.boton-redondo.apagado {
+  opacity: 0.5;
+  position: relative;
+}
+
+/* ::after es un "pedazo extra" que CSS dibuja dentro del botón: aquí, la raya cruzada */
+.boton-redondo.apagado::after {
+  content: "";
+  position: absolute;
+  width: 70%;
+  height: 0.3cqw;
+  background-color: #ff4fa3;
+  transform: rotate(-45deg);   /* inclinada, de abajo a la izquierda hacia arriba a la derecha */
 }
 
 /* El botón de pausa solo aparece durante un partido: game.js lo muestra y lo esconde */

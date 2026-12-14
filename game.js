@@ -335,7 +335,10 @@ botonPausa.addEventListener("click", pausar);
 document.getElementById("boton-continuar").addEventListener("click", continuar);
 document.getElementById("boton-salir").addEventListener("click", volverAlInicio);
 document.getElementById("boton-efectos").addEventListener("click", function () {
-  cambiarSilencio(); // el mismo interruptor que el botón 🔊
+  cambiarEfectos(); // el mismo interruptor que el botón 🔊
+});
+document.getElementById("boton-musica").addEventListener("click", function () {
+  cambiarMusica();  // el mismo interruptor que el botón 🎵
 });
 
 // Las teclas Esc y P ponen pausa, y si ya está en pausa, siguen jugando
@@ -485,29 +488,47 @@ function anotarEnLaLibreta(nombre, valor) {
   }
 }
 
-// ¿El sonido está silenciado?
-let silencio = leerDeLaLibreta("silencio") === "si";
+// Hay dos interruptores separados: uno para los efectos de sonido y otro para la música.
+// Cada uno se anota en la libreta, así el juego los recuerda la próxima vez.
+// (Los efectos se anotan con el nombre "silencio", el mismo de antes, para no olvidar
+// lo que ya habías elegido.)
+let sinEfectos = leerDeLaLibreta("silencio") === "si";
+let sinMusica = leerDeLaLibreta("musica") === "no";
 
-const botonSonido = document.getElementById("boton-sonido");
-const botonEfectos = document.getElementById("boton-efectos"); // el del menú de pausa
+const botonSonido = document.getElementById("boton-sonido");               // 🔊 de arriba
+const botonEfectos = document.getElementById("boton-efectos");             // el del menú de pausa
+const botonMusicaArriba = document.getElementById("boton-musica-arriba");  // 🎵 de arriba
+const botonMusica = document.getElementById("boton-musica");               // el del menú de pausa
 
-// Pone en los botones lo que corresponde: 🔊 / "Sí" con sonido, 🔇 / "No" en silencio
+// Pone en los botones lo que corresponde, según cómo estén los dos interruptores
 function actualizarBotonSonido() {
-  if (silencio) {
+  // Efectos: 🔊 / "Sí" prendidos, 🔇 / "No" apagados
+  if (sinEfectos) {
     botonSonido.textContent = "🔇";
-    botonSonido.setAttribute("aria-label", "Activar sonido"); // para lectores de pantalla
+    botonSonido.setAttribute("aria-label", "Prender efectos de sonido"); // para lectores de pantalla
     botonEfectos.textContent = "Efectos de sonido: No";
   } else {
     botonSonido.textContent = "🔊";
-    botonSonido.setAttribute("aria-label", "Silenciar sonido");
+    botonSonido.setAttribute("aria-label", "Apagar efectos de sonido");
     botonEfectos.textContent = "Efectos de sonido: Sí";
+  }
+
+  // Música: 🎵 normal / "Sí" prendida; 🎵 débil y tachada / "No" apagada.
+  // classList.toggle pone la clase "apagado" (ver style.css) si sinMusica es true, y la saca si no
+  botonMusicaArriba.classList.toggle("apagado", sinMusica);
+  if (sinMusica) {
+    botonMusicaArriba.setAttribute("aria-label", "Prender música");
+    botonMusica.textContent = "Música: No";
+  } else {
+    botonMusicaArriba.setAttribute("aria-label", "Apagar música");
+    botonMusica.textContent = "Música: Sí";
   }
 }
 
-// Si había sonido lo silencia, y si estaba en silencio lo activa
-function cambiarSilencio() {
-  silencio = !silencio; // "!" da vuelta el valor: true pasa a false y false a true
-  if (silencio) {
+// Prende o apaga los efectos de sonido
+function cambiarEfectos() {
+  sinEfectos = !sinEfectos; // "!" da vuelta el valor: true pasa a false y false a true
+  if (sinEfectos) {
     anotarEnLaLibreta("silencio", "si"); // lo anotamos en la libreta del navegador
   } else {
     anotarEnLaLibreta("silencio", "no");
@@ -515,16 +536,34 @@ function cambiarSilencio() {
   actualizarBotonSonido();
 }
 
-// Al hacer clic o tocar el botón
+// Prende o apaga la música
+function cambiarMusica() {
+  sinMusica = !sinMusica;
+  if (sinMusica) {
+    anotarEnLaLibreta("musica", "no");
+  } else {
+    anotarEnLaLibreta("musica", "si");
+  }
+  actualizarBotonSonido();
+}
+
+// Al hacer clic o tocar los botones de arriba
 botonSonido.addEventListener("click", function () {
-  cambiarSilencio();
+  cambiarEfectos();
   botonSonido.blur(); // le quitamos la "atención" al botón, para que la barra espaciadora no lo vuelva a apretar
 });
+botonMusicaArriba.addEventListener("click", function () {
+  cambiarMusica();
+  botonMusicaArriba.blur();
+});
 
-// Al apretar la tecla M (de "mudo")
+// Teclas: M (de "música") y E (de "efectos")
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "m" || evento.key === "M") {
-    cambiarSilencio();
+    cambiarMusica();
+  }
+  if (evento.key === "e" || evento.key === "E") {
+    cambiarEfectos();
   }
 });
 
@@ -551,8 +590,8 @@ function prepararSonido() {
 // - espera: cuántos segundos esperar antes de tocarlo (para juntar varios sonidos)
 // - volumen: entre 0 (mudo) y 1 (muy fuerte)
 function tocarSonido(ficha) {
-  if (audio === null || silencio) {
-    return; // si el sonido no está prendido o está silenciado, no hacemos nada
+  if (audio === null || sinEfectos) {
+    return; // si el sonido no está prendido o los efectos están apagados, no hacemos nada
   }
 
   const inicio = audio.currentTime + ficha.espera;
@@ -880,7 +919,7 @@ function tocarPaso(paso, inicio) {
 // programar para la próxima décima de segundo, y las deja listas a la hora exacta.
 // (Así la música no se atrasa aunque el juego esté ocupado dibujando.)
 function programarMusica() {
-  if (!musicaSonando || audio === null || silencio) {
+  if (!musicaSonando || audio === null || sinMusica) {
     return;
   }
   // Si nos atrasamos mucho (por ejemplo, el navegador estuvo en pausa), saltamos al presente

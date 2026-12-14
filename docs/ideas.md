@@ -29,8 +29,9 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 - El primero que llega a 7 puntos gana el partido.
 - Sonidos futuristas al rebotar y al ganar un punto: láser en las paletas, burbuja en el techo y el suelo, "carga" al ganar un punto y "apagón" al perderlo.
 - La pelota se acelera un poco con cada golpe.
-- Un botón (o la tecla M) para silenciar el sonido. El juego recuerda la elección.
-- Botón de pausa (o las teclas Esc y P) con un menú de opciones: Continuar, Efectos de sonido y Volver al inicio. Idea de Cote.
+- Música de fondo espacial, hecha con código, que se intensifica mientras más rápido va la pelota. Idea mía y de Francisca.
+- Botones separados para la música (🎵 o tecla M) y los efectos de sonido (🔊 o tecla E). El juego recuerda la elección.
+- Botón de pausa (o las teclas Esc y P) con un menú de opciones: Continuar, Música, Efectos de sonido y Volver al inicio. Idea de Cote.
 
 ## Lo que me gustó
 - La estética futurista, tanto en los colores (el estilo neón) como en los sonidos.
@@ -57,5 +58,5 @@ Para jugar dos personas en el mismo computador o celular (lo que no me gustó er
 - Los dos usan el sonido de "carga" al ganar un punto.
 
 ## Ideas para más adelante
-- Agregar música de fondo, para que no haya únicamente efectos de sonido.
-- Poder activar y desactivar la música y los efectos de sonido por separado.
+- ✅ (hecho) Agregar música de fondo, para que no haya únicamente efectos de sonido.
+- ✅ (hecho) Poder activar y desactivar la música y los efectos de sonido por separado.

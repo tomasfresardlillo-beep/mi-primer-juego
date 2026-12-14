@@ -121,3 +121,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   arpegio se duplica una octava arriba, como alarma. Además el bajo y el arpegio se van
   poniendo más brillantes. Al marcar un punto la pelota sale lenta y la música se calma.
   Medido: con todo a full no satura (0,48 de 1 con efectos encima).
+- Botón 🎵: ahora la música y los efectos se prenden y apagan por separado. Arriba están los
+  botones 🎵 (música, tecla M) y 🔊 (efectos, tecla E); con la música apagada, el 🎵 se ve débil
+  y tachado. En el menú de pausa se agregó "Música: Sí/No" (morado). El juego recuerda los dos.
+  Ojo: antes la tecla M silenciaba todo; ahora M es la música y E los efectos.
+  Actualicé el README y las ideas (las dos ideas de sonido quedaron hechas).

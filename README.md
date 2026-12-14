@@ -21,6 +21,7 @@ En el menú de inicio eliges cómo jugar:
 En los dos modos:
 1. Si la pelota pasa por el lado del rival, ganas un punto.
 2. **El primero en llegar a 7 puntos gana el partido.**
+3. Durante el partido suena una música espacial que **se intensifica mientras más rápido va la pelota**.
 
 ## Controles
 
@@ -45,7 +46,10 @@ En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espa
 |---|---|---|
 | Elegir cómo jugar | Clic, o `Tab` y `Enter` | Tocar el botón |
 | Pausa y menú de opciones | Tecla `Esc` o `P`, o botón ⏸️ | Tocar el botón ⏸️ |
-| Silenciar o activar el sonido | Tecla `M` o botón 🔊 | Tocar el botón 🔊 |
+| Apagar o prender la música | Tecla `M` o botón 🎵 | Tocar el botón 🎵 |
+| Apagar o prender los efectos de sonido | Tecla `E` o botón 🔊 | Tocar el botón 🔊 |
+
+La música y los efectos también se pueden cambiar desde el menú de pausa, y el juego recuerda lo que elegiste.
 
 ## Consejos
 - **Pégale con las puntas de tu paleta:** la pelota sale más inclinada y a tu rival le cuesta más alcanzarla.
@@ -62,10 +66,10 @@ En el celular, los dos pueden tocar al mismo tiempo. En una tablet hay más espa
 mi-primer-juego/
 ├── index.html      → La página del juego (cancha, menú y botones)
 ├── style.css       → Los estilos (colores, tamaños, brillo neón)
-├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora, 2 jugadores y sonidos)
+├── game.js         → La lógica del juego (movimiento, rebotes, puntos, computadora, 2 jugadores, sonidos y música)
 ├── assets/
 │   ├── img/        → Imágenes (vacía: todo se dibuja con código)
-│   └── sound/      → Sonidos (vacía: los sonidos se crean con código)
+│   └── sound/      → Sonidos (vacía: los sonidos y la música se crean con código)
 ├── docs/
 │   ├── bitacora.md → Diario de avances
 │   ├── ideas.md    → Ideas para el juego
