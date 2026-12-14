@@ -169,6 +169,7 @@ function dibujar() {
   dibujarFondo();
   dibujarLineaCentro();
   dibujarPuntajes();
+  dibujarBurbujas(); // las burbujas van antes, para que queden detrás de las paletas y la pelota
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, colorDerecha);
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
@@ -209,6 +210,7 @@ function empezarPartido() {
   jugador.puntos = 0;
   computadora.puntos = 0;
   reiniciarPelota(1);
+  reiniciarBurbujas();
 
   menu.style.display = "none";       // escondemos el menú
   botonPausa.style.display = "flex"; // y mostramos el botón de pausa
@@ -234,6 +236,7 @@ function revisarFinDelPartido() {
 // "gane" es true si ganó la paleta celeste (izquierda) y false si ganó la de la derecha.
 function terminarPartido(gane) {
   jugando = false;
+  burbujas = []; // sin partido, no quedan burbujas en la cancha
   detenerMusica();
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
@@ -316,6 +319,7 @@ function continuar() {
 function volverAlInicio() {
   enPausa = false;
   jugando = false;
+  burbujas = [];
   detenerMusica();
   menuPausa.style.display = "none";
   botonPausa.style.display = "none";
@@ -1143,6 +1147,94 @@ function moverPelota(segundos) {
   }
 }
 
+// ---------- Burbujas ----------
+// Cada 10 segundos de juego, una burbuja cruza la cancha de un lado al otro, a una altura
+// al azar. La primera sale por un lado al azar, y después se van turnando: derecha,
+// izquierda, derecha... Cuando llega al otro borde, se va por fuera de la cancha.
+// (Más adelante, las burbujas traerán poderes y desventajas.)
+
+const SEGUNDOS_ENTRE_BURBUJAS = 10;
+const VELOCIDAD_BURBUJA = 130; // velocidad media baja: tarda unos 6 segundos en cruzar
+const RADIO_BURBUJA = 18;
+const COLOR_BURBUJA = "#c8f4ff"; // blanco celestito, como una pompa de jabón
+
+let burbujas = [];          // las burbujas que están cruzando ahora (una lista)
+let relojBurbujas = 0;      // cuántos segundos van desde la última burbuja
+let ladoProximaBurbuja = 1; // 1 = sale por la izquierda (va a la derecha); -1 = sale por la derecha
+
+// Deja todo listo para un partido nuevo: sin burbujas y con el primer lado al azar
+function reiniciarBurbujas() {
+  burbujas = [];
+  relojBurbujas = 0;
+  if (Math.random() < 0.5) { // como tirar una moneda
+    ladoProximaBurbuja = 1;
+  } else {
+    ladoProximaBurbuja = -1;
+  }
+}
+
+// Crea una burbuja nueva en el borde que toca, a una altura al azar
+function crearBurbuja() {
+  let x = -RADIO_BURBUJA;          // justo afuera del borde izquierdo
+  if (ladoProximaBurbuja === -1) {
+    x = ANCHO + RADIO_BURBUJA;     // justo afuera del borde derecho
+  }
+  // Altura al azar, dejando un margen para que no salga pegada al techo ni al suelo
+  const margen = RADIO_BURBUJA + 20;
+  const y = margen + Math.random() * (ALTO - margen * 2);
+
+  // push agrega la burbuja al final de la lista
+  burbujas.push({ x: x, y: y, velocidadX: ladoProximaBurbuja * VELOCIDAD_BURBUJA });
+
+  ladoProximaBurbuja = -ladoProximaBurbuja; // la próxima sale por el otro lado
+}
+
+// Cuenta el tiempo, crea burbujas cuando toca, las mueve y saca las que ya cruzaron
+function moverBurbujas(segundos) {
+  relojBurbujas = relojBurbujas + segundos;
+  if (relojBurbujas >= SEGUNDOS_ENTRE_BURBUJAS) {
+    relojBurbujas = relojBurbujas - SEGUNDOS_ENTRE_BURBUJAS;
+    crearBurbuja();
+  }
+
+  for (let i = 0; i < burbujas.length; i++) {
+    burbujas[i].x = burbujas[i].x + burbujas[i].velocidadX * segundos;
+  }
+
+  // filter deja en la lista solo las burbujas que siguen dentro (o entrando a) la cancha:
+  // las que ya salieron por el otro lado desaparecen
+  burbujas = burbujas.filter(function (burbuja) {
+    const salioPorLaDerecha = burbuja.velocidadX > 0 && burbuja.x - RADIO_BURBUJA > ANCHO;
+    const salioPorLaIzquierda = burbuja.velocidadX < 0 && burbuja.x + RADIO_BURBUJA < 0;
+    return !salioPorLaDerecha && !salioPorLaIzquierda;
+  });
+}
+
+// Dibuja las burbujas: un círculo transparente con borde brillante y un brillito arriba
+function dibujarBurbujas() {
+  for (let i = 0; i < burbujas.length; i++) {
+    const b = burbujas[i];
+
+    // El cuerpo: casi transparente, con borde que brilla
+    pincel.fillStyle = "rgba(200, 244, 255, 0.12)";
+    pincel.strokeStyle = COLOR_BURBUJA;
+    pincel.lineWidth = 2;
+    pincel.shadowColor = COLOR_BURBUJA;
+    pincel.shadowBlur = 15;
+    pincel.beginPath();
+    pincel.arc(b.x, b.y, RADIO_BURBUJA, 0, Math.PI * 2);
+    pincel.fill();
+    pincel.stroke();
+    pincel.shadowBlur = 0;
+
+    // El brillito: un circulito blanco arriba a la izquierda, como en las pompas de jabón
+    pincel.fillStyle = "rgba(255, 255, 255, 0.8)";
+    pincel.beginPath();
+    pincel.arc(b.x - RADIO_BURBUJA * 0.35, b.y - RADIO_BURBUJA * 0.35, RADIO_BURBUJA * 0.2, 0, Math.PI * 2);
+    pincel.fill();
+  }
+}
+
 // ---------- El bucle del juego ----------
 // Se repite unas 60 veces por segundo: mover, dibujar, y otra vez.
 
@@ -1180,6 +1272,7 @@ function bucle(tiempoActual) {
     }
     moverPelota(segundos);
     guardarEstela();
+    moverBurbujas(segundos);
   }
   dibujar();
 

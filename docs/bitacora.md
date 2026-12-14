@@ -135,3 +135,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   morado). Para elegirla, medí con 3.000 tiros de prueba cuántas pelotas devuelve la
   computadora: Fácil 51%, Normal 69%, Difícil 86% e Imposible 95%. Ahora las dos filas del
   menú miden lo mismo, así "2 jugadores" queda alineado con los cuatro botones.
+- Paso 2 de las ideas nuevas: las **burbujas**. Cada 10 segundos de juego, una burbuja (como
+  pompa de jabón) cruza la cancha a una altura al azar y desaparece por el otro borde. La
+  primera sale por un lado al azar y después se turnan. Tarda unos 6 segundos en cruzar.
+  En pausa se quedan quietas, y al terminar el partido desaparecen. Por ahora solo cruzan:
+  todavía no se pueden agarrar.
