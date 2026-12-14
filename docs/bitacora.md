@@ -145,3 +145,10 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   con la paleta (también la computadora o Rojo); la pelota las atraviesa. Al agarrarla suena
   un "tiriring" (poder) o un zumbido que baja (desventaja), y la burbuja se revienta en un
   anillo que se agranda. Los efectos todavía no hacen nada: eso viene en los próximos pasos.
+- Paso 4: los efectos de las burbujas. Paleta ancha (1,5 veces más alta), chica (un poco más
+  de la mitad), rápida (60% más rápida) y lenta (a la mitad). Cada efecto dura 10 segundos y
+  se ve escrito debajo del puntaje, con los segundos que le quedan (verde o rojo). Si agarras
+  otra burbuja, el efecto nuevo reemplaza al anterior. Funcionan para mí, la computadora y
+  Rojo. Para que "rápida" y "lenta" funcionen también con el dedo, ahora la paleta sigue al
+  dedo con una velocidad máxima (normalmente casi al instante). Pelota x2 y muralla todavía
+  no hacen nada: vienen en los pasos 5 y 6.

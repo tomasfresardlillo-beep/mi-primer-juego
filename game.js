@@ -30,21 +30,36 @@ const COLOR_PELOTA = "#ffe14d";      // amarillo
 // x = distancia desde el borde izquierdo; y = distancia desde el borde de arriba.
 
 const ANCHO_PALETA = 12;
-const ALTO_PALETA = 80;
+const ALTO_PALETA = 80;         // el alto normal de una paleta (con los efectos puede cambiar)
 const VELOCIDAD_PALETA = 420; // cuántos puntos se mueve mi paleta en 1 segundo con las flechas
+const VELOCIDAD_DEDO = 1400;  // qué tan rápido sigue la paleta al dedo o al mouse (casi al instante)
+
+// Cada paleta guarda, además de su lugar y sus puntos:
+// - alto: su alto actual (cambia con los efectos "ancha" y "chica")
+// - efecto: el efecto de burbuja que tiene ahora ("ancha", "lenta", etc.), o null si no tiene
+// - tiempoEfecto: cuántos segundos le quedan a ese efecto
+// - destinoDedo: la altura a la que la lleva el dedo (o null si nadie la está tocando)
 
 // Mi paleta, a la izquierda y centrada de arriba a abajo
 const jugador = {
   x: 24,
   y: ALTO / 2 - ALTO_PALETA / 2,
-  puntos: 0
+  puntos: 0,
+  alto: ALTO_PALETA,
+  efecto: null,
+  tiempoEfecto: 0,
+  destinoDedo: null
 };
 
 // La paleta de la computadora, a la derecha
 const computadora = {
   x: ANCHO - 24 - ANCHO_PALETA,
   y: ALTO / 2 - ALTO_PALETA / 2,
-  puntos: 0
+  puntos: 0,
+  alto: ALTO_PALETA,
+  efecto: null,
+  tiempoEfecto: 0,
+  destinoDedo: null
 };
 
 // Cómo juega la computadora en cada dificultad (para que no sea perfecta):
@@ -114,7 +129,7 @@ function dibujarPaleta(paleta, color) {
   pincel.shadowColor = color; // el brillo es del mismo color
   pincel.shadowBlur = 20;     // qué tan grande es el brillo
   pincel.beginPath();
-  pincel.roundRect(paleta.x, paleta.y, ANCHO_PALETA, ALTO_PALETA, 6); // esquinas redondeadas
+  pincel.roundRect(paleta.x, paleta.y, ANCHO_PALETA, paleta.alto, 6); // esquinas redondeadas
   pincel.fill();
   pincel.shadowBlur = 0;      // apagamos el brillo para lo siguiente
 }
@@ -169,6 +184,7 @@ function dibujar() {
   dibujarFondo();
   dibujarLineaCentro();
   dibujarPuntajes();
+  dibujarEfectos();  // el efecto de cada paleta, debajo de su puntaje
   dibujarBurbujas(); // las burbujas van antes, para que queden detrás de las paletas y la pelota
   dibujarPaleta(jugador, COLOR_JUGADOR);
   dibujarPaleta(computadora, colorDerecha);
@@ -238,6 +254,8 @@ function terminarPartido(gane) {
   jugando = false;
   burbujas = [];   // sin partido, no quedan burbujas en la cancha
   reventones = [];
+  quitarEfecto(jugador);     // las paletas vuelven a ser normales
+  quitarEfecto(computadora);
   detenerMusica();
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
@@ -322,6 +340,8 @@ function volverAlInicio() {
   jugando = false;
   burbujas = [];
   reventones = [];
+  quitarEfecto(jugador);     // las paletas vuelven a ser normales
+  quitarEfecto(computadora);
   detenerMusica();
   menuPausa.style.display = "none";
   botonPausa.style.display = "none";
@@ -444,7 +464,26 @@ function moverPaletaConDedo(paleta, evento) {
   // así que convertimos la altura del dedo a medidas de la cancha
   const rectangulo = cancha.getBoundingClientRect();
   const yDedo = (evento.clientY - rectangulo.top) * (ALTO / rectangulo.height);
-  paleta.y = yDedo - ALTO_PALETA / 2;
+  // No la movemos de golpe: anotamos a dónde tiene que ir, y seguirDedo la lleva hasta ahí
+  // con su velocidad (así los efectos "rápida" y "lenta" también funcionan en el celular)
+  paleta.destinoDedo = yDedo;
+}
+
+// Lleva la paleta hacia el dedo, sin pasar de su velocidad máxima
+function seguirDedo(paleta, segundos) {
+  if (paleta.destinoDedo === null) {
+    return; // nadie la está tocando
+  }
+  const centro = paleta.y + paleta.alto / 2;
+  const distancia = paleta.destinoDedo - centro;
+  const pasoMaximo = VELOCIDAD_DEDO * multiplicadorVelocidad(paleta) * segundos;
+  if (distancia > pasoMaximo) {
+    paleta.y = paleta.y + pasoMaximo;
+  } else if (distancia < -pasoMaximo) {
+    paleta.y = paleta.y - pasoMaximo;
+  } else {
+    paleta.y = paleta.y + distancia; // está cerca: llega justo
+  }
   limitarPaleta(paleta);
 }
 
@@ -466,6 +505,10 @@ cancha.addEventListener("pointermove", function (evento) {
 
 // Al levantar el dedo: lo borramos de la libreta
 function soltarDedo(evento) {
+  const paleta = dedos[evento.pointerId];
+  if (paleta) {
+    paleta.destinoDedo = null; // la paleta se queda donde está
+  }
   delete dedos[evento.pointerId];
 }
 cancha.addEventListener("pointerup", soltarDedo);
@@ -977,8 +1020,8 @@ function limitarPaleta(paleta) {
   if (paleta.y < 0) {
     paleta.y = 0;
   }
-  if (paleta.y > ALTO - ALTO_PALETA) {
-    paleta.y = ALTO - ALTO_PALETA;
+  if (paleta.y > ALTO - paleta.alto) {
+    paleta.y = ALTO - paleta.alto;
   }
 }
 
@@ -1000,9 +1043,9 @@ function moverComputadora(segundos) {
   }
 
   // Avanza hacia el objetivo, pero nunca más rápido que su velocidad máxima
-  const centro = computadora.y + ALTO_PALETA / 2;
+  const centro = computadora.y + computadora.alto / 2;
   const distancia = objetivo - centro;          // positiva = tiene que bajar, negativa = subir
-  const pasoMaximo = dificultad.velocidad * segundos;
+  const pasoMaximo = dificultad.velocidad * multiplicadorVelocidad(computadora) * segundos;
 
   if (distancia > pasoMaximo) {
     computadora.y = computadora.y + pasoMaximo;  // baja todo lo que puede
@@ -1019,10 +1062,10 @@ function moverComputadora(segundos) {
 // "subir" y "bajar" son true si la tecla correspondiente está apretada.
 function moverPaletaConTeclas(paleta, subir, bajar, segundos) {
   if (subir) {
-    paleta.y = paleta.y - VELOCIDAD_PALETA * segundos;
+    paleta.y = paleta.y - VELOCIDAD_PALETA * multiplicadorVelocidad(paleta) * segundos;
   }
   if (bajar) {
-    paleta.y = paleta.y + VELOCIDAD_PALETA * segundos;
+    paleta.y = paleta.y + VELOCIDAD_PALETA * multiplicadorVelocidad(paleta) * segundos;
   }
   limitarPaleta(paleta);
 }
@@ -1074,7 +1117,7 @@ function tocaPaleta(paleta) {
     pelota.x - pelota.radio < paleta.x + ANCHO_PALETA && // el lado izquierdo de la pelota pasó el lado derecho de la paleta
     pelota.x + pelota.radio > paleta.x &&                // el lado derecho de la pelota pasó el lado izquierdo de la paleta
     pelota.y + pelota.radio > paleta.y &&                // la pelota no está más arriba que la paleta
-    pelota.y - pelota.radio < paleta.y + ALTO_PALETA     // la pelota no está más abajo que la paleta
+    pelota.y - pelota.radio < paleta.y + paleta.alto     // la pelota no está más abajo que la paleta
   );
 }
 
@@ -1082,8 +1125,8 @@ function tocaPaleta(paleta) {
 // "direccion" es 1 para mandarla a la derecha y -1 para mandarla a la izquierda.
 function rebotarEnPaleta(paleta, direccion) {
   // ¿Dónde pegó la pelota? -1 = punta de arriba, 0 = centro, 1 = punta de abajo
-  const centroPaleta = paleta.y + ALTO_PALETA / 2;
-  let impacto = (pelota.y - centroPaleta) / (ALTO_PALETA / 2);
+  const centroPaleta = paleta.y + paleta.alto / 2;
+  let impacto = (pelota.y - centroPaleta) / (paleta.alto / 2);
   if (impacto < -1) {
     impacto = -1;
   }
@@ -1195,6 +1238,8 @@ let ladoProximaBurbuja = 1; // 1 = sale por la izquierda (va a la derecha); -1 =
 function reiniciarBurbujas() {
   burbujas = [];
   reventones = [];
+  quitarEfecto(jugador);      // las dos paletas empiezan normales
+  quitarEfecto(computadora);
   relojBurbujas = 0;
   if (Math.random() < 0.5) { // como tirar una moneda
     ladoProximaBurbuja = 1;
@@ -1224,6 +1269,7 @@ function crearBurbuja() {
 
 // Cuenta el tiempo, crea burbujas cuando toca, las mueve y saca las que ya cruzaron
 function moverBurbujas(segundos) {
+  actualizarEfectos(segundos); // los efectos activos van perdiendo tiempo
   relojBurbujas = relojBurbujas + segundos;
   if (relojBurbujas >= SEGUNDOS_ENTRE_BURBUJAS) {
     relojBurbujas = relojBurbujas - SEGUNDOS_ENTRE_BURBUJAS;
@@ -1270,7 +1316,7 @@ function moverBurbujas(segundos) {
 function tocaBurbuja(paleta, burbuja) {
   // Math.max y Math.min "encierran" el centro de la burbuja dentro de la paleta
   const cercanoX = Math.max(paleta.x, Math.min(burbuja.x, paleta.x + ANCHO_PALETA));
-  const cercanoY = Math.max(paleta.y, Math.min(burbuja.y, paleta.y + ALTO_PALETA));
+  const cercanoY = Math.max(paleta.y, Math.min(burbuja.y, paleta.y + paleta.alto));
   const dx = burbuja.x - cercanoX;
   const dy = burbuja.y - cercanoY;
   // Pitágoras: distancia² = dx² + dy² (comparamos sin sacar la raíz, que da lo mismo)
@@ -1286,6 +1332,107 @@ function agarrarBurbuja(paleta, burbuja) {
   }
   reventones.push({ x: burbuja.x, y: burbuja.y, color: colorDeBurbuja(burbuja), tiempo: 0 });
   console.log("Burbuja agarrada:", burbuja.efecto.nombre);
+  aplicarEfecto(paleta, burbuja.efecto.nombre);
+}
+
+// ---------- Efectos de las burbujas ----------
+
+const SEGUNDOS_EFECTO = 10;  // cuánto dura cada efecto
+const ALTO_ANCHA = 120;      // paleta ancha: 1,5 veces el alto normal (80)
+const ALTO_CHICA = 50;       // paleta chica: un poco más de la mitad
+
+// Los efectos que ya funcionan (pelota x2 y muralla vienen en los próximos pasos)
+const EFECTOS_LISTOS = ["ancha", "chica", "rapida", "lenta"];
+
+// Qué tan rápido se mueve una paleta según su efecto: 1 = normal
+function multiplicadorVelocidad(paleta) {
+  if (paleta.efecto === "rapida") {
+    return 1.6;  // 60% más rápida
+  }
+  if (paleta.efecto === "lenta") {
+    return 0.5;  // a la mitad de velocidad
+  }
+  return 1;
+}
+
+// Cambia el alto de una paleta sin moverle el centro (crece o se achica hacia los dos lados)
+function cambiarAlto(paleta, altoNuevo) {
+  const centro = paleta.y + paleta.alto / 2;
+  paleta.alto = altoNuevo;
+  paleta.y = centro - altoNuevo / 2;
+  limitarPaleta(paleta);
+}
+
+// Le da un efecto a una paleta. Si ya tenía uno, el nuevo lo reemplaza
+function aplicarEfecto(paleta, nombre) {
+  if (!EFECTOS_LISTOS.includes(nombre)) {
+    return; // este efecto todavía no está programado
+  }
+  quitarEfecto(paleta); // primero sacamos el anterior, si había
+  paleta.efecto = nombre;
+  paleta.tiempoEfecto = SEGUNDOS_EFECTO;
+  if (nombre === "ancha") {
+    cambiarAlto(paleta, ALTO_ANCHA);
+  }
+  if (nombre === "chica") {
+    cambiarAlto(paleta, ALTO_CHICA);
+  }
+}
+
+// Deja la paleta normal otra vez
+function quitarEfecto(paleta) {
+  paleta.efecto = null;
+  paleta.tiempoEfecto = 0;
+  cambiarAlto(paleta, ALTO_PALETA);
+}
+
+// Descuenta el tiempo de los efectos; cuando se acaba, la paleta vuelve a ser normal
+function actualizarEfectos(segundos) {
+  const paletas = [jugador, computadora];
+  for (let i = 0; i < paletas.length; i++) {
+    const paleta = paletas[i];
+    if (paleta.efecto !== null) {
+      paleta.tiempoEfecto = paleta.tiempoEfecto - segundos;
+      if (paleta.tiempoEfecto <= 0) {
+        quitarEfecto(paleta);
+      }
+    }
+  }
+}
+
+// Lo que se escribe en la cancha para cada efecto
+const NOMBRES_EFECTOS = {
+  ancha: "Paleta ancha",
+  chica: "Paleta chica",
+  rapida: "Paleta rápida",
+  lenta: "Paleta lenta"
+};
+
+// Escribe debajo de cada puntaje el efecto que tiene esa paleta y los segundos que le quedan,
+// en verde si es un poder o en rojo si es una desventaja
+function dibujarEfectos() {
+  const paletas = [jugador, computadora];
+  const posicionesX = [ANCHO / 4, (ANCHO * 3) / 4]; // debajo del puntaje de cada lado
+  pincel.font = "bold 18px 'Trebuchet MS', Arial, sans-serif";
+  pincel.textAlign = "center";
+  pincel.textBaseline = "top";
+  for (let i = 0; i < paletas.length; i++) {
+    const paleta = paletas[i];
+    if (paleta.efecto === null) {
+      continue; // "continue" = salta a la siguiente paleta
+    }
+    let color = COLOR_DESVENTAJA;
+    if (paleta.efecto === "ancha" || paleta.efecto === "rapida") {
+      color = COLOR_PODER;
+    }
+    // Math.ceil redondea hacia arriba: 9,2 segundos se muestra como 10
+    const texto = NOMBRES_EFECTOS[paleta.efecto] + " · " + Math.ceil(paleta.tiempoEfecto);
+    pincel.fillStyle = color;
+    pincel.shadowColor = color;
+    pincel.shadowBlur = 10;
+    pincel.fillText(texto, posicionesX[i], 100);
+    pincel.shadowBlur = 0;
+  }
 }
 
 // El color de una burbuja: verde si trae un poder, rojo si trae una desventaja
@@ -1368,6 +1515,8 @@ function bucle(tiempoActual) {
   // Las cosas solo se mueven si hay un partido, no está en pausa y la pantalla está de lado;
   // dibujar, siempre
   if (jugando && !enPausa && !pantallaVertical) {
+    seguirDedo(jugador, segundos);      // si un dedo (o el mouse) está moviendo una paleta
+    seguirDedo(computadora, segundos);  // (la de la derecha solo en modo 2 jugadores)
     moverJugador(segundos);
     // La paleta de la derecha la mueve la computadora, o el jugador Rojo en modo 2 jugadores
     if (modo === "dos") {
