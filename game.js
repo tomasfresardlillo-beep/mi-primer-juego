@@ -407,6 +407,11 @@ document.getElementById("boton-musica").addEventListener("click", function () {
 // Las teclas Esc y P ponen pausa, y si ya está en pausa, siguen jugando
 document.addEventListener("keydown", function (evento) {
   if (evento.key === "Escape" || evento.key === "p" || evento.key === "P") {
+    // Si está abierta la tienda, Esc o P solo la cierran
+    if (tiendaAbierta()) {
+      cerrarTienda();
+      return;
+    }
     // Si está abierta la pantalla de información, Esc o P solo la cierran
     if (infoAbierta()) {
       cerrarInfo();
@@ -603,8 +608,10 @@ function ganarMonedas(cuantas) {
   mostrarMonedas();
 }
 
+// Pone el número de monedas en el menú de inicio y en la tienda
 function mostrarMonedas() {
   monedasNumero.textContent = monedas;
+  document.getElementById("tienda-monedas-numero").textContent = monedas;
 }
 
 mostrarMonedas(); // al abrir el juego, mostramos las que había
@@ -1975,7 +1982,7 @@ function infoAbierta() {
 }
 
 function abrirInfo() {
-  if (infoAbierta()) {
+  if (infoAbierta() || tiendaAbierta()) { // con la tienda abierta, no se abre encima
     return;
   }
   pausar(); // si hay un partido andando, se pausa (si no, pausar no hace nada)
@@ -2016,6 +2023,299 @@ document.addEventListener("keydown", function (evento) {
     abrirInfo();
   }
 });
+
+// ---------- La tienda de skins ----------
+// Las skins se compran una sola vez con monedas y quedan anotadas en la libreta.
+// "lista: true" = ya está dibujada y se puede comprar; las demás dicen "Pronto"
+// (las vamos a ir terminando en los próximos pasos).
+
+// Las rarezas: su nombre y el color del borde de la tarjeta
+const RAREZAS = {
+  gratis:     { nombre: "Gratis",         color: "#8fa0c0" },
+  comun:      { nombre: "⚪ Común",       color: "#d8dee9" },
+  rara:       { nombre: "🔵 Rara",        color: "#3d8bff" },
+  epica:      { nombre: "🟣 Épica",       color: "#b46bff" },
+  legendaria: { nombre: "🟡 Legendaria",  color: "#ffcf3d" }
+};
+
+// Todas las skins, por tipo
+const SKINS = {
+  paleta: [
+    { id: "celeste",      nombre: "Celeste",      rareza: "gratis",     precio: 0,   lista: true },
+    { id: "dorada",       nombre: "Dorada",       rareza: "comun",      precio: 50,  lista: false },
+    { id: "matrix",       nombre: "Matrix",       rareza: "comun",      precio: 75,  lista: false },
+    { id: "hielo",        nombre: "Hielo",        rareza: "rara",       precio: 120, lista: false },
+    { id: "arcoiris",     nombre: "Arcoíris",     rareza: "rara",       precio: 200, lista: false },
+    { id: "electricidad", nombre: "Electricidad", rareza: "epica",      precio: 350, lista: false },
+    { id: "galaxia",      nombre: "Galaxia",      rareza: "epica",      precio: 450, lista: false },
+    { id: "lava",         nombre: "Lava",         rareza: "legendaria", precio: 600, lista: false }
+  ],
+  pelota: [
+    { id: "clasica",  nombre: "Clásica",  rareza: "gratis",     precio: 0,   lista: true },
+    { id: "pixel",    nombre: "Pixel",    rareza: "comun",      precio: 100, lista: false },
+    { id: "estrella", nombre: "Estrella", rareza: "rara",       precio: 120, lista: false },
+    { id: "planeta",  nombre: "Planeta",  rareza: "rara",       precio: 200, lista: false },
+    { id: "cometa",   nombre: "Cometa",   rareza: "rara",       precio: 250, lista: false },
+    { id: "fuego",    nombre: "Fuego",    rareza: "epica",      precio: 350, lista: false },
+    { id: "agua",     nombre: "Agua",     rareza: "legendaria", precio: 500, lista: false }
+  ],
+  tablero: [
+    { id: "neon",    nombre: "Neón",          rareza: "gratis",     precio: 0,   lista: true },
+    { id: "retro",   nombre: "Retro",         rareza: "comun",      precio: 100, lista: false },
+    { id: "espacio", nombre: "Espacio",       rareza: "rara",       precio: 150, lista: false },
+    { id: "oceano",  nombre: "Océano",        rareza: "rara",       precio: 200, lista: false },
+    { id: "selva",   nombre: "Selva",         rareza: "rara",       precio: 200, lista: false },
+    { id: "ciudad",  nombre: "Ciudad neón",   rareza: "epica",      precio: 300, lista: false },
+    { id: "volcan",  nombre: "Volcán",        rareza: "epica",      precio: 400, lista: false },
+    { id: "aurora",  nombre: "Aurora boreal", rareza: "legendaria", precio: 600, lista: false }
+  ]
+};
+
+// La paleta de siempre del jugador 2, que solo aparece en la pestaña "Jugador 2"
+const SKIN_ROJO = { id: "rojo", nombre: "Rojo", rareza: "gratis", precio: 0, lista: true };
+
+// Lo que dice arriba de cada pestaña
+const AYUDA_PESTANAS = {
+  paleta: "Tu paleta (la celeste, a la izquierda).",
+  pelota: "La pelota se ve igual para los dos lados.",
+  tablero: "El fondo de la cancha.",
+  paleta2: "La paleta de Rojo en 2 jugadores. Puede usar las paletas que ya compraste, sin pagar de nuevo."
+};
+
+// Las skins que ya compré, anotadas como "tipo:id" (por ejemplo "paleta:lava").
+// En la libreta se guardan como texto con JSON (una forma de guardar listas como texto).
+let skinsCompradas = [];
+try {
+  skinsCompradas = JSON.parse(leerDeLaLibreta("skinsCompradas")) || [];
+} catch (error) {
+  skinsCompradas = []; // si lo anotado está dañado, empezamos sin skins compradas
+}
+
+// Busca una skin por su tipo y su id ("paleta2" usa las paletas, más la roja)
+function buscarSkin(pestana, id) {
+  if (pestana === "paleta2" && id === "rojo") {
+    return SKIN_ROJO;
+  }
+  let tipo = pestana;
+  if (pestana === "paleta2") {
+    tipo = "paleta";
+  }
+  return SKINS[tipo].find(function (skin) { return skin.id === id; });
+}
+
+// ¿Ya tengo esta skin? Las gratis se tienen siempre
+function tengoSkin(tipo, skin) {
+  return skin.precio === 0 || skinsCompradas.includes(tipo + ":" + skin.id);
+}
+
+// La skin que tengo puesta en cada pestaña. Se lee de la libreta; si lo anotado no sirve
+// (no existe, no la tengo o no está lista), queda la de siempre.
+const SKIN_DE_SIEMPRE = { paleta: "celeste", pelota: "clasica", tablero: "neon", paleta2: "rojo" };
+const skinPuesta = {};
+for (const pestana in SKIN_DE_SIEMPRE) {
+  const id = leerDeLaLibreta("skin-" + pestana);
+  const skin = id && buscarSkin(pestana, id);
+  let tipo = pestana;
+  if (pestana === "paleta2") {
+    tipo = "paleta";
+  }
+  if (skin && skin.lista && tengoSkin(tipo, skin)) {
+    skinPuesta[pestana] = id;
+  } else {
+    skinPuesta[pestana] = SKIN_DE_SIEMPRE[pestana];
+  }
+}
+
+// Se pone una skin (y se anota en la libreta para la próxima vez)
+function ponerSkin(pestana, id) {
+  skinPuesta[pestana] = id;
+  anotarEnLaLibreta("skin-" + pestana, id);
+}
+
+// Compra una skin: si alcanzan las monedas, se descuentan, se anota y se pone al tiro
+function comprarSkin(tipo, skin) {
+  if (monedas < skin.precio || tengoSkin(tipo, skin) || !skin.lista) {
+    return; // no alcanza, ya la tengo, o todavía no está lista: no hacemos nada
+  }
+  monedas = monedas - skin.precio;
+  anotarEnLaLibreta("monedas", monedas);
+  skinsCompradas.push(tipo + ":" + skin.id);
+  anotarEnLaLibreta("skinsCompradas", JSON.stringify(skinsCompradas));
+  ponerSkin(tipo, skin.id);
+  mostrarMonedas();
+  sonidoPoder(); // el mismo sonido alegre de agarrar un poder
+}
+
+// Dibuja la muestra de una skin en su tarjeta (un dibujito de 240 x 80).
+// Por ahora solo sabe dibujar las gratis; las demás muestran un "?" del color de su rareza.
+function dibujarMuestra(lapiz, pestana, skin) {
+  lapiz.fillStyle = COLOR_FONDO;
+  lapiz.fillRect(0, 0, 240, 80);
+  lapiz.save();
+  lapiz.translate(20, 0); // corremos todo 20 a la derecha, para que quede al centro
+
+  if (!skin.lista) {
+    lapiz.fillStyle = RAREZAS[skin.rareza].color;
+    lapiz.globalAlpha = 0.6;
+    lapiz.font = "bold 50px 'Trebuchet MS', Arial, sans-serif";
+    lapiz.textAlign = "center";
+    lapiz.textBaseline = "middle";
+    lapiz.fillText("?", 100, 43);
+    lapiz.globalAlpha = 1;
+    lapiz.restore();
+    return;
+  }
+
+  if (pestana === "paleta" || pestana === "paleta2") {
+    // Una paleta acostada, con brillo
+    let color = COLOR_JUGADOR;
+    if (skin.id === "rojo") {
+      color = COLOR_ROJO;
+    }
+    lapiz.fillStyle = color;
+    lapiz.shadowColor = color;
+    lapiz.shadowBlur = 15;
+    lapiz.beginPath();
+    lapiz.roundRect(40, 33, 120, 14, 6);
+    lapiz.fill();
+  } else if (pestana === "pelota") {
+    // La pelota con un poquito de estela
+    lapiz.fillStyle = COLOR_PELOTA;
+    for (let i = 1; i <= 4; i++) {
+      lapiz.globalAlpha = i * 0.08;
+      lapiz.beginPath();
+      lapiz.arc(70 + i * 6, 40, 4 + i * 1.5, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+    lapiz.globalAlpha = 1;
+    lapiz.shadowColor = COLOR_PELOTA;
+    lapiz.shadowBlur = 15;
+    lapiz.beginPath();
+    lapiz.arc(105, 40, 11, 0, Math.PI * 2);
+    lapiz.fill();
+  } else {
+    // Una cancha en miniatura: la línea del centro, las dos paletas y la pelota
+    lapiz.strokeStyle = "rgba(255, 255, 255, 0.15)";
+    lapiz.beginPath();
+    lapiz.moveTo(100, 0);
+    lapiz.lineTo(100, 80);
+    lapiz.stroke();
+    lapiz.fillStyle = COLOR_JUGADOR;
+    lapiz.fillRect(12, 25, 5, 30);
+    lapiz.fillStyle = COLOR_COMPUTADORA;
+    lapiz.fillRect(183, 25, 5, 30);
+    lapiz.fillStyle = COLOR_PELOTA;
+    lapiz.beginPath();
+    lapiz.arc(120, 45, 4, 0, Math.PI * 2);
+    lapiz.fill();
+  }
+  lapiz.restore();
+}
+
+const menuTienda = document.getElementById("menu-tienda");
+const tiendaSkins = document.getElementById("tienda-skins");
+const tiendaPestanas = document.querySelectorAll("#tienda-pestanas button");
+let pestanaElegida = "paleta";
+
+// Arma las tarjetas de la pestaña elegida
+function mostrarTienda() {
+  // Marcamos la pestaña elegida
+  tiendaPestanas.forEach(function (boton) {
+    boton.classList.toggle("elegida", boton.dataset.pestana === pestanaElegida);
+  });
+  document.getElementById("tienda-ayuda").textContent = AYUDA_PESTANAS[pestanaElegida];
+
+  // Qué skins se muestran: en "Jugador 2", la roja y las paletas (menos la celeste, que es de Celeste)
+  let tipo = pestanaElegida;
+  let lista;
+  if (pestanaElegida === "paleta2") {
+    tipo = "paleta";
+    lista = [SKIN_ROJO].concat(SKINS.paleta.filter(function (skin) { return skin.id !== "celeste"; }));
+  } else {
+    lista = SKINS[tipo];
+  }
+
+  tiendaSkins.innerHTML = ""; // borramos las tarjetas de antes
+  lista.forEach(function (skin) {
+    const tarjeta = document.createElement("div");
+    tarjeta.className = "tarjeta-skin";
+    tarjeta.style.setProperty("--rareza", RAREZAS[skin.rareza].color);
+
+    const dibujito = document.createElement("canvas");
+    dibujito.width = 240;
+    dibujito.height = 80;
+    dibujarMuestra(dibujito.getContext("2d"), pestanaElegida, skin);
+
+    const nombre = document.createElement("div");
+    nombre.className = "nombre-skin";
+    nombre.textContent = skin.nombre;
+
+    const rareza = document.createElement("div");
+    rareza.className = "rareza-skin";
+    rareza.textContent = RAREZAS[skin.rareza].nombre;
+
+    // El botón cambia según lo que pase con la skin
+    const boton = document.createElement("button");
+    if (skinPuesta[pestanaElegida] === skin.id) {
+      boton.textContent = "✔ En uso";
+      boton.className = "en-uso";
+      tarjeta.classList.add("en-uso");
+    } else if (!skin.lista) {
+      boton.textContent = "🔒 Pronto";
+      boton.disabled = true;
+    } else if (tengoSkin(tipo, skin)) {
+      boton.textContent = "Usar";
+      boton.className = "usar";
+      boton.addEventListener("click", function () {
+        ponerSkin(pestanaElegida, skin.id);
+        mostrarTienda();
+      });
+    } else if (pestanaElegida === "paleta2") {
+      boton.textContent = "🔒 Cómprala";   // primero hay que comprarla en "Paletas"
+      boton.disabled = true;
+    } else {
+      boton.textContent = "🪙 " + skin.precio;
+      boton.disabled = monedas < skin.precio; // si no alcanza, el botón queda apagado
+      boton.addEventListener("click", function () {
+        comprarSkin(tipo, skin);
+        mostrarTienda();
+      });
+    }
+
+    tarjeta.append(dibujito, nombre, rareza, boton);
+    tiendaSkins.appendChild(tarjeta);
+  });
+}
+
+// Al tocar una pestaña, se muestran sus skins
+tiendaPestanas.forEach(function (boton) {
+  boton.addEventListener("click", function () {
+    pestanaElegida = boton.dataset.pestana;
+    mostrarTienda();
+  });
+});
+
+function tiendaAbierta() {
+  return menuTienda.style.display === "flex";
+}
+
+function abrirTienda() {
+  menu.style.display = "none";
+  pestanaElegida = "paleta";
+  mostrarTienda();
+  menuTienda.style.display = "flex";
+  menuTienda.scrollTop = 0;
+  tiendaPestanas[0].focus({ preventScroll: true });
+}
+
+function cerrarTienda() {
+  menuTienda.style.display = "none";
+  menu.style.display = "";
+  document.getElementById("boton-normal").focus();
+}
+
+document.getElementById("boton-tienda").addEventListener("click", abrirTienda);
+document.getElementById("boton-volver-tienda").addEventListener("click", cerrarTienda);
 
 // ---------- El bucle del juego ----------
 // Se repite unas 60 veces por segundo: mover, dibujar, y otra vez.

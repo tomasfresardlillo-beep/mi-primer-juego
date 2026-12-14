@@ -17,7 +17,7 @@
       <h1 id="menu-titulo">Rebote Neón</h1>
       <p id="menu-texto">Elige la dificultad o juega de a dos</p>
       <!-- Las monedas que tengo (game.js pone el número). Va en la esquina de arriba a la izquierda -->
-      <div id="monedas" title="Tus monedas: se ganan jugando contra la computadora">🪙 <span id="monedas-numero">0</span></div>
+      <div id="monedas" class="capsula-monedas" title="Tus monedas: se ganan jugando contra la computadora">🪙 <span id="monedas-numero">0</span></div>
       <!-- Contra la computadora -->
       <div class="botones">
         <button id="boton-facil">Fácil</button>
@@ -30,6 +30,8 @@
         <button id="boton-dos">2 jugadores</button>
         <!-- Prender o apagar las burbujas de poderes y desventajas (el juego lo recuerda) -->
         <button id="boton-poderes">Poderes: Sí</button>
+        <!-- La tienda de skins: se compran con las monedas -->
+        <button id="boton-tienda">🛒 Tienda</button>
       </div>
     </div>
 
@@ -82,6 +84,27 @@
       </div>
       <div class="botones">
         <button id="boton-volver-info">✕ Volver</button>
+      </div>
+    </div>
+
+    <!-- La tienda de skins (escondida al principio: se abre con "🛒 Tienda" en el menú de inicio) -->
+    <div id="menu-tienda" class="capa">
+      <h2>Tienda</h2>
+      <!-- Las monedas que tengo, arriba a la izquierda (game.js pone el número) -->
+      <div id="tienda-monedas" class="capsula-monedas">🪙 <span id="tienda-monedas-numero">0</span></div>
+      <!-- Las pestañas: qué tipo de skins se ven. "data-pestana" le dice a game.js cuál es cuál -->
+      <div id="tienda-pestanas">
+        <button data-pestana="paleta">🏓 Paletas</button>
+        <button data-pestana="pelota">⚽ Pelotas</button>
+        <button data-pestana="tablero">🖼️ Tableros</button>
+        <button data-pestana="paleta2">🔴 Jugador 2</button>
+      </div>
+      <!-- Una frase que explica la pestaña elegida (game.js la escribe) -->
+      <p id="tienda-ayuda"></p>
+      <!-- game.js llena esta grilla con las skins de la pestaña elegida -->
+      <div id="tienda-skins"></div>
+      <div class="botones">
+        <button id="boton-volver-tienda">✕ Volver</button>
       </div>
     </div>
 

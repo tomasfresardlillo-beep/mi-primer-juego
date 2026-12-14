@@ -191,3 +191,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 1 listo: monedas. +1 por punto contra la computadora y un premio al ganar (Fácil 5,
   Normal 10, Difícil 20, Imposible 40). Se ven en el menú de inicio y se guardan en la libreta.
   Agregué una protección para que el partido no pueda "terminar dos veces" y pagar doble.
+- Paso 2 listo: la tienda. Botón "🛒 Tienda" en el menú de inicio, con pestañas Paletas,
+  Pelotas, Tableros y Jugador 2, y una tarjeta por skin (dibujo, nombre, rareza y botón para
+  comprar, usar o "en uso"). Las compras y las skins puestas se guardan en la libreta. Por
+  ahora solo están listas las gratis; las demás dicen "🔒 Pronto" hasta que las dibujemos.

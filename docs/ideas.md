@@ -133,7 +133,12 @@ son ideas mías.
    punto contra la computadora da +1 al tiro (si sales a mitad de partido, no se pierden), y al
    ganar llega el premio de la dificultad. Al terminar, el menú dice cuánto ganaste en ese
    partido. En 2 jugadores no se ganan. Todo se guarda en la libreta.
-2. ⬜ **Tienda:** la pantalla para comprar y usar skins (con el lugar para el jugador 2).
+2. ✅ **Tienda:** la pantalla para comprar y usar skins (con el lugar para el jugador 2).
+   **Cómo quedó:** el botón dorado "🛒 Tienda" del menú de inicio abre la tienda, con 4
+   pestañas (Paletas, Pelotas, Tableros y Jugador 2) y una tarjeta por skin: su dibujo, su
+   nombre, su rareza (el borde es del color de la rareza) y un botón que dice "🪙 precio"
+   (apagado si no alcanza), "Usar" o "✔ En uso". En "Jugador 2" se eligen, sin pagar, las
+   paletas ya compradas. Las skins que todavía no están dibujadas dicen "🔒 Pronto" y un "?".
 3. ⬜ **Skins de paleta.**
 4. ⬜ **Skins de pelota.**
 5. ⬜ **Skins de tablero.**

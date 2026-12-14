@@ -50,7 +50,9 @@ Jugando contra la computadora ganas monedas: **+1 por cada punto** y un **premio
 
 En 2 jugadores no se ganan monedas. Las ves en el menú de inicio (arriba a la izquierda) y se
 guardan en tu navegador: si juegas en otro aparato o en modo incógnito, empiezas de cero.
-Pronto servirán para comprar skins en la tienda.
+Se gastan en la **🛒 Tienda** del menú de inicio: cada skin se compra una sola vez, y en la pestaña
+"Jugador 2" eliges la paleta de Rojo entre las que ya compraste. (Las skins se van agregando de a poco:
+las que todavía no están listas dicen "🔒 Pronto".)
 
 ## Controles
 

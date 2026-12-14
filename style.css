@@ -93,6 +93,7 @@ body {
 #boton-imposible { --color: #b46bff; } /* morado */
 #boton-dos     { --color: #ff2a3a; } /* rojo neón */
 #boton-poderes { --color: #39ff6a; } /* verde, como las burbujas de poderes */
+#boton-tienda  { --color: #ffcf3d; } /* dorado, como las monedas */
 
 /* Las dos filas del menú de inicio miden lo mismo, y sus botones se reparten ese ancho
    ("flex: 1" = cada botón toma una parte igual). Así "2 jugadores" queda tan ancho
@@ -379,8 +380,8 @@ kbd {
   font-size: 2.6cqw;
 }
 
-/* Las monedas, en la esquina de arriba a la izquierda del menú de inicio */
-#monedas {
+/* Las monedas, en la esquina de arriba a la izquierda del menú de inicio y de la tienda */
+.capsula-monedas {
   position: absolute;
   top: 2cqw;
   left: 2.5cqw;
@@ -392,4 +393,138 @@ kbd {
   font-size: 2.6cqw;
   font-weight: bold;
   box-shadow: 0 0 1.5cqw rgba(255, 225, 77, 0.5); /* brillo dorado */
+}
+
+/* ---------- La tienda de skins ---------- */
+
+#menu-tienda {
+  display: none;                          /* escondida: game.js la muestra */
+  z-index: 2;                             /* encima de todo, también de los botones redondos */
+  background-color: rgba(3, 5, 13, 0.96);
+  border-radius: 8px;
+  justify-content: flex-start;            /* empieza desde arriba */
+  gap: 1.2cqw;
+  padding: 1.5cqw 3cqw;
+  overflow-y: auto;                       /* si no cabe, se puede bajar */
+}
+
+#menu-tienda h2 {
+  font-size: 4cqw;
+}
+
+#menu-tienda #tienda-ayuda {
+  font-size: 1.8cqw;
+  color: #b8c4e0;
+}
+
+/* El botón "Volver", arriba a la derecha (como en la pantalla ℹ️) */
+#menu-tienda > .botones {
+  position: absolute;
+  top: 1.5cqw;
+  right: 2cqw;
+}
+
+#boton-volver-tienda {
+  --color: #ffe14d;
+  font-size: 2.2cqw;
+  min-width: 0;
+  padding: 0.8cqw 1.8cqw;
+}
+
+/* Las pestañas: botones pegados; la elegida se pinta por dentro */
+#tienda-pestanas {
+  display: flex;
+  gap: 1cqw;
+}
+
+#tienda-pestanas button {
+  font-family: inherit;
+  font-size: 2.1cqw;
+  font-weight: bold;
+  padding: 0.7cqw 1.8cqw;
+  color: #ffcf3d;
+  background-color: transparent;
+  border: 0.3cqw solid #ffcf3d;
+  border-radius: 1.5cqw;
+  cursor: pointer;
+}
+
+#tienda-pestanas button.elegida {
+  color: #03050d;
+  background-color: #ffcf3d; /* la pestaña elegida va "rellena" */
+}
+
+/* La grilla de skins: 4 por fila */
+#tienda-skins {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr); /* 4 columnas iguales */
+  gap: 1.2cqw;
+  width: 100%;
+}
+
+/* Cada skin es una tarjeta con el borde del color de su rareza (--rareza) */
+.tarjeta-skin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4cqw;
+  padding: 0.8cqw;
+  border: 0.25cqw solid var(--rareza);
+  border-radius: 1.2cqw;
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+/* La tarjeta de la skin que tienes puesta brilla un poco */
+.tarjeta-skin.en-uso {
+  box-shadow: 0 0 1.5cqw var(--rareza);
+}
+
+/* El dibujito de muestra */
+.tarjeta-skin canvas {
+  width: 100%;
+  aspect-ratio: 3 / 1; /* 3 de ancho por 1 de alto, igual que el dibujo (240 x 80) */
+  border-radius: 0.8cqw;
+}
+
+.tarjeta-skin .nombre-skin {
+  font-size: 1.9cqw;
+  font-weight: bold;
+}
+
+.tarjeta-skin .rareza-skin {
+  font-size: 1.5cqw;
+  color: var(--rareza);
+}
+
+/* El botón de cada tarjeta: comprar, usar o "en uso" */
+.tarjeta-skin button {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.8cqw;
+  font-weight: bold;
+  padding: 0.5cqw;
+  color: #ffcf3d;
+  background-color: transparent;
+  border: 0.25cqw solid #ffcf3d;
+  border-radius: 1cqw;
+  cursor: pointer;
+}
+
+.tarjeta-skin button.usar {
+  color: #3df2ff;
+  border-color: #3df2ff;
+}
+
+.tarjeta-skin button.en-uso {
+  color: #03050d;
+  background-color: #39ff6a; /* verde relleno: es la que tienes puesta */
+  border-color: #39ff6a;
+  cursor: default;
+}
+
+/* "disabled" = el botón no se puede apretar (no te alcanza, o todavía no está lista) */
+.tarjeta-skin button:disabled {
+  color: #6b7590;
+  border-color: #3a4260;
+  cursor: default;
 }
