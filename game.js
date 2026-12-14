@@ -236,7 +236,8 @@ function revisarFinDelPartido() {
 // "gane" es true si ganó la paleta celeste (izquierda) y false si ganó la de la derecha.
 function terminarPartido(gane) {
   jugando = false;
-  burbujas = []; // sin partido, no quedan burbujas en la cancha
+  burbujas = [];   // sin partido, no quedan burbujas en la cancha
+  reventones = [];
   detenerMusica();
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
@@ -320,6 +321,7 @@ function volverAlInicio() {
   enPausa = false;
   jugando = false;
   burbujas = [];
+  reventones = [];
   detenerMusica();
   menuPausa.style.display = "none";
   botonPausa.style.display = "none";
@@ -664,6 +666,17 @@ function sonidoPuntoMio() {
 function sonidoPuntoComputadora() {
   tocarSonido({ tipo: "sawtooth", desde: 500, hasta: 60, duracion: 0.5, espera: 0, volumen: 0.09 });
   tocarSonido({ tipo: "sine", desde: 250, hasta: 40, duracion: 0.5, espera: 0, volumen: 0.12 });
+}
+
+// Al agarrar una burbuja verde (poder): dos destellos que suben, como algo mágico "¡tiriring!"
+function sonidoPoder() {
+  tocarConEco({ tipo: "sine", desde: 700, hasta: 1800, duracion: 0.15, espera: 0, volumen: 0.15 });
+  tocarConEco({ tipo: "sine", desde: 1100, hasta: 2800, duracion: 0.15, espera: 0.1, volumen: 0.12 });
+}
+
+// Al agarrar una burbuja roja (desventaja): un zumbido que baja, como algo que se descompone
+function sonidoDesventaja() {
+  tocarSonido({ tipo: "square", desde: 400, hasta: 90, duracion: 0.35, espera: 0, volumen: 0.07 });
 }
 
 // ---------- Música de fondo ----------
@@ -1151,20 +1164,37 @@ function moverPelota(segundos) {
 // Cada 10 segundos de juego, una burbuja cruza la cancha de un lado al otro, a una altura
 // al azar. La primera sale por un lado al azar, y después se van turnando: derecha,
 // izquierda, derecha... Cuando llega al otro borde, se va por fuera de la cancha.
-// (Más adelante, las burbujas traerán poderes y desventajas.)
+//
+// Cada burbuja trae algo al azar: un poder (burbuja verde) o una desventaja (burbuja roja).
+// Se agarra tocándola con la paleta, y la computadora también puede agarrarlas.
+// La pelota las atraviesa: solo cuentan las paletas.
 
 const SEGUNDOS_ENTRE_BURBUJAS = 10;
 const VELOCIDAD_BURBUJA = 130; // velocidad media baja: tarda unos 6 segundos en cruzar
 const RADIO_BURBUJA = 18;
-const COLOR_BURBUJA = "#c8f4ff"; // blanco celestito, como una pompa de jabón
+const COLOR_PODER = "#39ff6a";      // verde neón
+const COLOR_DESVENTAJA = "#ff3b3b"; // rojo neón
+
+// Todo lo que puede traer una burbuja. Cada uno tiene la misma probabilidad de salir.
+// (Lo que hace cada uno lo programamos en los pasos siguientes.)
+const EFECTOS = [
+  { nombre: "pelotaDoble", esPoder: true },   // tirar una segunda pelota
+  { nombre: "ancha",       esPoder: true },   // paleta más ancha
+  { nombre: "rapida",      esPoder: true },   // paleta más rápida
+  { nombre: "muralla",     esPoder: true },   // muralla detrás de la paleta
+  { nombre: "chica",       esPoder: false },  // paleta más chica
+  { nombre: "lenta",       esPoder: false }   // paleta más lenta
+];
 
 let burbujas = [];          // las burbujas que están cruzando ahora (una lista)
+let reventones = [];        // los anillos que se agrandan cuando se revienta una burbuja
 let relojBurbujas = 0;      // cuántos segundos van desde la última burbuja
 let ladoProximaBurbuja = 1; // 1 = sale por la izquierda (va a la derecha); -1 = sale por la derecha
 
 // Deja todo listo para un partido nuevo: sin burbujas y con el primer lado al azar
 function reiniciarBurbujas() {
   burbujas = [];
+  reventones = [];
   relojBurbujas = 0;
   if (Math.random() < 0.5) { // como tirar una moneda
     ladoProximaBurbuja = 1;
@@ -1183,8 +1213,11 @@ function crearBurbuja() {
   const margen = RADIO_BURBUJA + 20;
   const y = margen + Math.random() * (ALTO - margen * 2);
 
+  // Elegimos qué trae, al azar: un número entero entre 0 y 5, que es su lugar en la lista EFECTOS
+  const efecto = EFECTOS[Math.floor(Math.random() * EFECTOS.length)];
+
   // push agrega la burbuja al final de la lista
-  burbujas.push({ x: x, y: y, velocidadX: ladoProximaBurbuja * VELOCIDAD_BURBUJA });
+  burbujas.push({ x: x, y: y, velocidadX: ladoProximaBurbuja * VELOCIDAD_BURBUJA, efecto: efecto });
 
   ladoProximaBurbuja = -ladoProximaBurbuja; // la próxima sale por el otro lado
 }
@@ -1201,6 +1234,19 @@ function moverBurbujas(segundos) {
     burbujas[i].x = burbujas[i].x + burbujas[i].velocidadX * segundos;
   }
 
+  // ¿Alguna paleta tocó una burbuja? La de la derecha es la computadora o Rojo
+  burbujas = burbujas.filter(function (burbuja) {
+    if (tocaBurbuja(jugador, burbuja)) {
+      agarrarBurbuja(jugador, burbuja);
+      return false; // false = la sacamos de la lista
+    }
+    if (tocaBurbuja(computadora, burbuja)) {
+      agarrarBurbuja(computadora, burbuja);
+      return false;
+    }
+    return true;    // true = sigue en la lista
+  });
+
   // filter deja en la lista solo las burbujas que siguen dentro (o entrando a) la cancha:
   // las que ya salieron por el otro lado desaparecen
   burbujas = burbujas.filter(function (burbuja) {
@@ -1208,22 +1254,65 @@ function moverBurbujas(segundos) {
     const salioPorLaIzquierda = burbuja.velocidadX < 0 && burbuja.x + RADIO_BURBUJA < 0;
     return !salioPorLaDerecha && !salioPorLaIzquierda;
   });
+
+  // Los anillos de los reventones se agrandan y se borran después de 0,4 segundos
+  for (let i = 0; i < reventones.length; i++) {
+    reventones[i].tiempo = reventones[i].tiempo + segundos;
+  }
+  reventones = reventones.filter(function (reventon) {
+    return reventon.tiempo < 0.4;
+  });
+}
+
+// ¿Una paleta (un rectángulo) toca una burbuja (un círculo)?
+// Buscamos el punto de la paleta más cercano al centro de la burbuja: si ese punto está
+// a menos distancia que el radio, se tocan.
+function tocaBurbuja(paleta, burbuja) {
+  // Math.max y Math.min "encierran" el centro de la burbuja dentro de la paleta
+  const cercanoX = Math.max(paleta.x, Math.min(burbuja.x, paleta.x + ANCHO_PALETA));
+  const cercanoY = Math.max(paleta.y, Math.min(burbuja.y, paleta.y + ALTO_PALETA));
+  const dx = burbuja.x - cercanoX;
+  const dy = burbuja.y - cercanoY;
+  // Pitágoras: distancia² = dx² + dy² (comparamos sin sacar la raíz, que da lo mismo)
+  return dx * dx + dy * dy <= RADIO_BURBUJA * RADIO_BURBUJA;
+}
+
+// Una paleta agarró una burbuja: suena, se revienta y (en el próximo paso) hace su efecto
+function agarrarBurbuja(paleta, burbuja) {
+  if (burbuja.efecto.esPoder) {
+    sonidoPoder();
+  } else {
+    sonidoDesventaja();
+  }
+  reventones.push({ x: burbuja.x, y: burbuja.y, color: colorDeBurbuja(burbuja), tiempo: 0 });
+  console.log("Burbuja agarrada:", burbuja.efecto.nombre);
+}
+
+// El color de una burbuja: verde si trae un poder, rojo si trae una desventaja
+function colorDeBurbuja(burbuja) {
+  if (burbuja.efecto.esPoder) {
+    return COLOR_PODER;
+  }
+  return COLOR_DESVENTAJA;
 }
 
 // Dibuja las burbujas: un círculo transparente con borde brillante y un brillito arriba
 function dibujarBurbujas() {
   for (let i = 0; i < burbujas.length; i++) {
     const b = burbujas[i];
+    const color = colorDeBurbuja(b);
 
-    // El cuerpo: casi transparente, con borde que brilla
-    pincel.fillStyle = "rgba(200, 244, 255, 0.12)";
-    pincel.strokeStyle = COLOR_BURBUJA;
-    pincel.lineWidth = 2;
-    pincel.shadowColor = COLOR_BURBUJA;
-    pincel.shadowBlur = 15;
+    // El cuerpo: casi transparente (globalAlpha = 0.15 es 15% visible), con borde que brilla
+    pincel.fillStyle = color;
+    pincel.globalAlpha = 0.15;
     pincel.beginPath();
     pincel.arc(b.x, b.y, RADIO_BURBUJA, 0, Math.PI * 2);
     pincel.fill();
+    pincel.globalAlpha = 1;
+    pincel.strokeStyle = color;
+    pincel.lineWidth = 2;
+    pincel.shadowColor = color;
+    pincel.shadowBlur = 15;
     pincel.stroke();
     pincel.shadowBlur = 0;
 
@@ -1232,6 +1321,22 @@ function dibujarBurbujas() {
     pincel.beginPath();
     pincel.arc(b.x - RADIO_BURBUJA * 0.35, b.y - RADIO_BURBUJA * 0.35, RADIO_BURBUJA * 0.2, 0, Math.PI * 2);
     pincel.fill();
+  }
+
+  // Los reventones: un anillo que se agranda y se va borrando (en 0,4 segundos)
+  for (let i = 0; i < reventones.length; i++) {
+    const r = reventones[i];
+    const avance = r.tiempo / 0.4; // de 0 (recién reventada) a 1 (ya se borró)
+    pincel.globalAlpha = 1 - avance;
+    pincel.strokeStyle = r.color;
+    pincel.lineWidth = 3;
+    pincel.shadowColor = r.color;
+    pincel.shadowBlur = 15;
+    pincel.beginPath();
+    pincel.arc(r.x, r.y, RADIO_BURBUJA * (1 + avance * 1.5), 0, Math.PI * 2);
+    pincel.stroke();
+    pincel.shadowBlur = 0;
+    pincel.globalAlpha = 1;
   }
 }
 

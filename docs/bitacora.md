@@ -140,3 +140,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   primera sale por un lado al azar y después se turnan. Tarda unos 6 segundos en cruzar.
   En pausa se quedan quietas, y al terminar el partido desaparecen. Por ahora solo cruzan:
   todavía no se pueden agarrar.
+- Paso 3: agarrar las burbujas. Cada burbuja trae al azar uno de 6 efectos, todos con la misma
+  probabilidad: 4 poderes (burbuja verde) y 2 desventajas (burbuja roja). Se agarran tocándolas
+  con la paleta (también la computadora o Rojo); la pelota las atraviesa. Al agarrarla suena
+  un "tiriring" (poder) o un zumbido que baja (desventaja), y la burbuja se revienta en un
+  anillo que se agranda. Los efectos todavía no hacen nada: eso viene en los próximos pasos.
