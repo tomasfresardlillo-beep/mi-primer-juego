@@ -100,7 +100,7 @@ const RAPIDEZ_MAXIMA = 550;  // nunca más rápida que esto, para que no atravie
 
 // La estela: una lista con las últimas posiciones por donde pasó la pelota
 let estela = [];
-const LARGO_ESTELA = 12; // cuántas posiciones recordamos
+const LARGO_ESTELA = 24; // cuántas posiciones recordamos (la pelota Cometa usa las 24; las demás, las últimas 12)
 
 // La pelota, en el centro de la cancha
 // (Es "let" y no "const" porque con el poder "pelota x2" puede cambiar por otra pelota)
@@ -388,29 +388,157 @@ function dibujarSkinPaleta(lapiz, idSkin, x, y, ancho, alto, tiempo, acostada) {
   lapiz.restore(); // dejamos el lápiz como estaba
 }
 
-// Dibuja la estela: círculos amarillos que se achican y se apagan
+// Dibuja la estela de la pelota principal, con la skin de pelota elegida
 function dibujarEstela() {
-  pincel.fillStyle = COLOR_PELOTA;
-  for (let i = 0; i < estela.length; i++) {
-    // "parte" va de casi 0 (la posición más vieja) a 1 (la más nueva)
-    const parte = (i + 1) / estela.length;
-    pincel.globalAlpha = parte * 0.4;         // las viejas son más transparentes
-    pincel.beginPath();
-    pincel.arc(estela[i].x, estela[i].y, pelota.radio * parte, 0, Math.PI * 2); // y más chicas
-    pincel.fill();
-  }
-  pincel.globalAlpha = 1; // volvemos a dibujar sin transparencia
+  dibujarSkinEstela(pincel, skinPuesta.pelota, estela, pelota.radio, performance.now() / 1000);
 }
 
-// Dibuja una pelota redonda ("bola" es cuál: la principal o la extra)
+// Dibuja una pelota ("bola" es cuál: la principal o la extra), con la skin de pelota elegida
 function dibujarPelota(bola) {
-  pincel.fillStyle = COLOR_PELOTA;
-  pincel.shadowColor = COLOR_PELOTA;
-  pincel.shadowBlur = 20;
-  pincel.beginPath();
-  pincel.arc(bola.x, bola.y, bola.radio, 0, Math.PI * 2); // un círculo completo
-  pincel.fill();
-  pincel.shadowBlur = 0;
+  dibujarSkinPelota(pincel, skinPuesta.pelota, bola.x, bola.y, bola.radio, performance.now() / 1000);
+}
+
+// ---------- Skins de pelota ----------
+
+// Dibuja la estela: "puntos" son las últimas posiciones de la pelota (la más vieja primero)
+function dibujarSkinEstela(lapiz, idSkin, puntos, radio, tiempo) {
+  lapiz.save();
+
+  if (idSkin === "cometa") {
+    // Cometa: una cola larga (las 24 posiciones) que se afina y se apaga hacia atrás.
+    // La dibujamos como rayitas gruesas entre cada posición y la siguiente.
+    lapiz.lineCap = "round"; // puntas redondas, para que las rayitas se junten sin cortes
+    for (let i = 1; i < puntos.length; i++) {
+      const parte = i / puntos.length; // de casi 0 (atrás) a 1 (junto a la pelota)
+      lapiz.strokeStyle = "rgba(150, 240, 255, " + parte * 0.7 + ")";
+      lapiz.lineWidth = radio * 2 * parte;
+      lapiz.beginPath();
+      lapiz.moveTo(puntos[i - 1].x, puntos[i - 1].y);
+      lapiz.lineTo(puntos[i].x, puntos[i].y);
+      lapiz.stroke();
+    }
+    lapiz.restore();
+    return;
+  }
+
+  // Las demás usan solo las últimas 12 posiciones
+  const ultimos = puntos.slice(-12);
+  for (let i = 0; i < ultimos.length; i++) {
+    // "parte" va de casi 0 (la posición más vieja) a 1 (la más nueva)
+    const parte = (i + 1) / ultimos.length;
+    const punto = ultimos[i];
+    lapiz.globalAlpha = parte * 0.4; // las viejas son más transparentes
+
+    if (idSkin === "pixel") {
+      // Cuadraditos, puestos en una grilla de 4 en 4 (como en los juegos antiguos)
+      const lado = Math.max(2, Math.round(radio * 2 * parte / 2) * 2);
+      lapiz.fillStyle = "#ffffff";
+      lapiz.fillRect(Math.round(punto.x / 4) * 4 - lado / 2, Math.round(punto.y / 4) * 4 - lado / 2, lado, lado);
+    } else if (idSkin === "estrella") {
+      // Polvo de estrellas: puntitos dorados que titilan
+      lapiz.globalAlpha = parte * (0.4 + 0.4 * Math.abs(Math.sin(tiempo * 10 + i)));
+      lapiz.fillStyle = "#fff3b0";
+      lapiz.beginPath();
+      lapiz.arc(punto.x, punto.y, 1 + radio * 0.3 * parte, 0, Math.PI * 2);
+      lapiz.fill();
+    } else {
+      // Clásica y Planeta: círculos que se achican (amarillos o celestes)
+      lapiz.fillStyle = idSkin === "planeta" ? "#6fd3ff" : COLOR_PELOTA;
+      if (idSkin === "planeta") {
+        lapiz.globalAlpha = parte * 0.25;
+      }
+      lapiz.beginPath();
+      lapiz.arc(punto.x, punto.y, radio * parte, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+  }
+  lapiz.restore();
+}
+
+// Dibuja la pelota con su skin, con el centro en (x, y)
+function dibujarSkinPelota(lapiz, idSkin, x, y, radio, tiempo) {
+  lapiz.save();
+
+  if (idSkin === "pixel") {
+    // Pixel: un cuadrado blanco, con una sombrita gris abajo a la derecha (como 8 bits)
+    lapiz.shadowColor = "#ffffff";
+    lapiz.shadowBlur = 12;
+    lapiz.fillStyle = "#ffffff";
+    lapiz.fillRect(x - radio, y - radio, radio * 2, radio * 2);
+    lapiz.shadowBlur = 0;
+    lapiz.fillStyle = "#b8c4e0";
+    lapiz.fillRect(x, y, radio, radio);
+
+  } else if (idSkin === "estrella") {
+    // Estrella: una estrella dorada de 5 puntas que gira
+    lapiz.translate(x, y);
+    lapiz.rotate(tiempo * 3); // da vueltas
+    const afuera = radio * 1.4;  // qué tan lejos llegan las puntas
+    const adentro = afuera * 0.45;
+    lapiz.beginPath();
+    for (let i = 0; i < 10; i++) {
+      // 10 vértices: uno en la punta, otro hacia adentro, otro en la punta…
+      const distancia = i % 2 === 0 ? afuera : adentro;
+      const angulo = (i * Math.PI) / 5 - Math.PI / 2;
+      lapiz.lineTo(Math.cos(angulo) * distancia, Math.sin(angulo) * distancia);
+    }
+    lapiz.closePath();
+    lapiz.fillStyle = "#ffe14d";
+    lapiz.shadowColor = "#ffcf3d";
+    lapiz.shadowBlur = 18;
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.fillStyle = "#fffbe0"; // un brillo blanco al centro
+    lapiz.beginPath();
+    lapiz.arc(0, 0, radio * 0.3, 0, Math.PI * 2);
+    lapiz.fill();
+
+  } else if (idSkin === "planeta") {
+    // Planeta: una esfera azul con un anillo inclinado, como Saturno.
+    // Primero la mitad de atrás del anillo, después el planeta y al final la mitad de adelante.
+    lapiz.translate(x, y);
+    lapiz.rotate(-0.4); // el anillo va inclinado
+    lapiz.strokeStyle = "#ffcf8a";
+    lapiz.lineWidth = Math.max(1.5, radio * 0.3);
+    lapiz.beginPath();
+    lapiz.ellipse(0, 0, radio * 1.9, radio * 0.55, 0, Math.PI, Math.PI * 2); // la mitad de atrás
+    lapiz.stroke();
+    // El planeta: un degradado redondo, de celeste claro (donde le da la luz) a azul oscuro
+    const degradado = lapiz.createRadialGradient(-radio * 0.4, -radio * 0.4, radio * 0.1, 0, 0, radio);
+    degradado.addColorStop(0, "#c8f4ff");
+    degradado.addColorStop(0.5, "#4fa8ff");
+    degradado.addColorStop(1, "#1c3c9a");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#4fa8ff";
+    lapiz.shadowBlur = 15;
+    lapiz.beginPath();
+    lapiz.arc(0, 0, radio, 0, Math.PI * 2);
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.beginPath();
+    lapiz.ellipse(0, 0, radio * 1.9, radio * 0.55, 0, 0, Math.PI); // la mitad de adelante
+    lapiz.stroke();
+
+  } else if (idSkin === "cometa") {
+    // Cometa: una cabeza blanca muy brillante, con brillo celeste
+    lapiz.fillStyle = "#ffffff";
+    lapiz.shadowColor = "#7df9ff";
+    lapiz.shadowBlur = 25;
+    lapiz.beginPath();
+    lapiz.arc(x, y, radio, 0, Math.PI * 2);
+    lapiz.fill();
+
+  } else {
+    // Clásica: la pelota amarilla de siempre
+    lapiz.fillStyle = COLOR_PELOTA;
+    lapiz.shadowColor = COLOR_PELOTA;
+    lapiz.shadowBlur = 20;
+    lapiz.beginPath();
+    lapiz.arc(x, y, radio, 0, Math.PI * 2); // un círculo completo
+    lapiz.fill();
+  }
+
+  lapiz.restore();
 }
 
 // Escribe los puntajes arriba, cada uno del color de su jugador
@@ -2302,10 +2430,10 @@ const SKINS = {
   ],
   pelota: [
     { id: "clasica",  nombre: "Clásica",  rareza: "gratis",     precio: 0,   lista: true },
-    { id: "pixel",    nombre: "Pixel",    rareza: "comun",      precio: 100, lista: false },
-    { id: "estrella", nombre: "Estrella", rareza: "rara",       precio: 120, lista: false },
-    { id: "planeta",  nombre: "Planeta",  rareza: "rara",       precio: 200, lista: false },
-    { id: "cometa",   nombre: "Cometa",   rareza: "rara",       precio: 250, lista: false },
+    { id: "pixel",    nombre: "Pixel",    rareza: "comun",      precio: 100, lista: true },
+    { id: "estrella", nombre: "Estrella", rareza: "rara",       precio: 120, lista: true },
+    { id: "planeta",  nombre: "Planeta",  rareza: "rara",       precio: 200, lista: true },
+    { id: "cometa",   nombre: "Cometa",   rareza: "rara",       precio: 250, lista: true },
     { id: "fuego",    nombre: "Fuego",    rareza: "epica",      precio: 350, lista: false },
     { id: "agua",     nombre: "Agua",     rareza: "legendaria", precio: 500, lista: false }
   ],
@@ -2423,20 +2551,15 @@ function dibujarMuestra(lapiz, pestana, skin) {
     lapiz.rotate(-Math.PI / 2);     // un cuarto de vuelta
     dibujarSkinPaleta(lapiz, skin.id, -8, -65, 16, 130, performance.now() / 1000, true);
   } else if (pestana === "pelota") {
-    // La pelota con un poquito de estela
-    lapiz.fillStyle = COLOR_PELOTA;
-    for (let i = 1; i <= 4; i++) {
-      lapiz.globalAlpha = i * 0.08;
-      lapiz.beginPath();
-      lapiz.arc(70 + i * 6, 40, 4 + i * 1.5, 0, Math.PI * 2);
-      lapiz.fill();
+    // La pelota con su estela, con las mismas recetas que en la cancha.
+    // Inventamos 24 posiciones en una línea recta hacia la izquierda, como si viniera de allá.
+    const tiempo = performance.now() / 1000;
+    const puntos = [];
+    for (let i = 0; i < 24; i++) {
+      puntos.push({ x: 105 - (24 - i) * 4.5, y: 40 + Math.sin(i / 4) * 3 }); // con una curvita
     }
-    lapiz.globalAlpha = 1;
-    lapiz.shadowColor = COLOR_PELOTA;
-    lapiz.shadowBlur = 15;
-    lapiz.beginPath();
-    lapiz.arc(105, 40, 11, 0, Math.PI * 2);
-    lapiz.fill();
+    dibujarSkinEstela(lapiz, skin.id, puntos, 11, tiempo);
+    dibujarSkinPelota(lapiz, skin.id, 105, 40, 11, tiempo);
   } else {
     // Una cancha en miniatura: la línea del centro, las dos paletas y la pelota
     lapiz.strokeStyle = "rgba(255, 255, 255, 0.15)";

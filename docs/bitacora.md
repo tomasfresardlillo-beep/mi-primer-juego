@@ -203,3 +203,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   veces por segundo), Galaxia (estrellitas que flotan y titilan) y Lava (manchas calientes y
   gotas que se forman, caen y se apagan; en la tienda caen "hacia abajo" aunque la paleta esté
   acostada). Ya están las 7 paletas de pago.
+- Paso 4, primera parte: la pelota ya se dibuja con la skin elegida, cada una con su estela.
+  Listas: Pixel, Estrella, Planeta y Cometa. Alargué la estela de 12 a 24 posiciones para la
+  cola del Cometa (las demás siguen usando las últimas 12, así que la Clásica se ve igual).
