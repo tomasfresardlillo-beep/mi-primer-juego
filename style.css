@@ -528,3 +528,8 @@ kbd {
   border-color: #3a4260;
   cursor: default;
 }
+
+/* Los dibujos de las skins con sonido propio se pueden tocar para escucharlo */
+.tarjeta-skin canvas.con-sonido {
+  cursor: pointer;
+}

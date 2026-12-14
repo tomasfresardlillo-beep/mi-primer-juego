@@ -52,7 +52,8 @@ En 2 jugadores no se ganan monedas. Las ves en el menú de inicio (arriba a la i
 guardan en tu navegador: si juegas en otro aparato o en modo incógnito, empiezas de cero.
 Se gastan en la **🛒 Tienda** del menú de inicio: cada skin se compra una sola vez, y en la pestaña
 "Jugador 2" eliges la paleta de Rojo entre las que ya compraste. Hay 7 paletas, 6 pelotas y 7 tableros
-de pago, todos animados.
+de pago, todos animados. Las Épicas y Legendarias tienen **sonido propio** (dicen 🔊 en la tienda:
+toca su dibujo para escucharlo).
 
 ## Controles
 

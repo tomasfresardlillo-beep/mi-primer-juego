@@ -359,8 +359,12 @@ function dibujarSkinTablero(lapiz, idSkin, tiempo) {
     lapiz.fillStyle = cielo;
     lapiz.fillRect(0, 0, ANCHO, ALTO);
 
-    // Un relámpago cada 7 segundos: el cielo se ilumina un instante (muy suave)
-    const relampago = tiempo % 7;
+    // Un relámpago cada 7 segundos, y otro cuando alguien marca un punto (con su trueno):
+    // el cielo se ilumina dos veces seguidas, un instante (muy suave)
+    let relampago = tiempo % 7;
+    if (tiempo - ultimoPuntoTablero < 1) {
+      relampago = tiempo - ultimoPuntoTablero; // el relámpago del punto
+    }
     if (relampago < 0.12 || (relampago > 0.2 && relampago < 0.28)) {
       lapiz.fillStyle = "rgba(200, 210, 255, 0.07)";
       lapiz.fillRect(0, 0, ANCHO, ALTO);
@@ -427,7 +431,9 @@ function dibujarSkinTablero(lapiz, idSkin, tiempo) {
     lapiz.fillRect(0, 0, ANCHO, ALTO);
 
     // El brillo del cráter, que late despacio
-    const latido = 0.25 + 0.08 * Math.sin(tiempo * 1.5);
+    // Cuando alguien marca un punto, hace "erupción": el brillo sube de golpe y se calma en 1,5 s
+    const erupcion = Math.max(0, 1 - (tiempo - ultimoPuntoTablero) / 1.5);
+    const latido = 0.25 + 0.08 * Math.sin(tiempo * 1.5) + erupcion * 0.45;
     const brillo = lapiz.createRadialGradient(ANCHO / 2, 210, 0, ANCHO / 2, 210, 220);
     brillo.addColorStop(0, "rgba(255, 90, 0, " + latido + ")");
     brillo.addColorStop(1, "rgba(255, 90, 0, 0)");
@@ -498,6 +504,8 @@ function dibujarSkinTablero(lapiz, idSkin, tiempo) {
     // "lighter" hace que donde se cruzan las cintas brillen más.
     lapiz.globalCompositeOperation = "lighter";
     const coloresCinta = [[57, 255, 154], [61, 220, 255], [180, 107, 255]]; // verde, celeste, morado
+    // Cuando alguien marca un punto, las luces brillan el doble y se calman en 2 segundos
+    const brilloPunto = Math.max(0, 1 - (tiempo - ultimoPuntoTablero) / 2);
     for (let c = 0; c < 3; c++) {
       const color = coloresCinta[c];
       // El degradado de la cinta se arma UNA vez, de alto 1, y después se estira para cada
@@ -511,7 +519,7 @@ function dibujarSkinTablero(lapiz, idSkin, tiempo) {
         const arriba = 60 + c * 35 + Math.sin(x * 0.007 + tiempo * 0.5 + c * 2) * 40 + Math.sin(x * 0.02 + tiempo * 0.3) * 12;
         const largo = 110 + Math.sin(x * 0.012 + tiempo * 0.7 + c) * 35;
         // Partes más y menos brillantes, que van cambiando
-        lapiz.globalAlpha = 0.16 + 0.1 * Math.sin(x * 0.03 + tiempo + c);
+        lapiz.globalAlpha = (0.16 + 0.1 * Math.sin(x * 0.03 + tiempo + c)) * (1 + brilloPunto);
         lapiz.save();
         lapiz.translate(x, arriba);
         lapiz.scale(1, largo); // estiramos el degradado de alto 1 hasta el largo de la rayita
@@ -1747,6 +1755,138 @@ function sonidoDesventaja() {
   tocarSonido({ tipo: "square", desde: 400, hasta: 90, duracion: 0.35, espera: 0, volumen: 0.07 });
 }
 
+// ---------- Sonidos exclusivos de las skins Épicas y Legendarias ----------
+
+// Toca un pedazo de ruido ("shhh") pasado por un filtro: con esto se hacen el fuego, el agua,
+// los truenos y las explosiones. La ficha dice:
+// - filtro: "lowpass" (solo graves), "highpass" (solo agudos) o "bandpass" (una franja del medio)
+// - desde / hasta: dónde está el filtro al principio y al final (si cambia, el ruido "se mueve")
+// - duracion, espera y volumen: como en tocarSonido
+function tocarRuido(ficha) {
+  if (audio === null || sinEfectos || bufferRuido === null) {
+    return;
+  }
+  const inicio = audio.currentTime + ficha.espera;
+  const fin = inicio + ficha.duracion;
+
+  const ruido = audio.createBufferSource();
+  ruido.buffer = bufferRuido;
+  ruido.loop = true;
+
+  const filtro = audio.createBiquadFilter();
+  filtro.type = ficha.filtro;
+  filtro.frequency.setValueAtTime(ficha.desde, inicio);
+  filtro.frequency.exponentialRampToValueAtTime(ficha.hasta, fin);
+
+  const perillaVolumen = audio.createGain();
+  perillaVolumen.gain.setValueAtTime(0.001, inicio);
+  perillaVolumen.gain.exponentialRampToValueAtTime(ficha.volumen, inicio + 0.01);
+  perillaVolumen.gain.exponentialRampToValueAtTime(0.001, fin);
+
+  ruido.connect(filtro);
+  filtro.connect(perillaVolumen);
+  perillaVolumen.connect(audio.destination);
+  ruido.start(inicio);
+  ruido.stop(fin);
+}
+
+// Cada skin con sonido tiene su receta. Las de paleta suenan al golpear la pelota, las de
+// pelota al rebotar, y las de tablero cuando alguien marca un punto.
+const SONIDOS_EXCLUSIVOS = {
+  // Paleta Electricidad: "¡bzzt!", un zumbido áspero con chispazos
+  electricidad: function () {
+    tocarSonido({ tipo: "sawtooth", desde: 140, hasta: 90, duracion: 0.18, espera: 0, volumen: 0.08 });
+    tocarSonido({ tipo: "square", desde: 2200, hasta: 1400, duracion: 0.05, espera: 0, volumen: 0.04 });
+    tocarRuido({ filtro: "highpass", desde: 4000, hasta: 6000, duracion: 0.06, espera: 0, volumen: 0.12 });
+    tocarRuido({ filtro: "highpass", desde: 5000, hasta: 7000, duracion: 0.04, espera: 0.08, volumen: 0.1 });
+  },
+  // Paleta Galaxia: una campanita espacial, aguda y con eco
+  galaxia: function () {
+    tocarConEco({ tipo: "sine", desde: 1760, hasta: 1700, duracion: 0.45, espera: 0, volumen: 0.12 });
+    tocarConEco({ tipo: "sine", desde: 2640, hasta: 2600, duracion: 0.3, espera: 0.02, volumen: 0.05 });
+  },
+  // Paleta Lava: chisporroteo, como agua en una sartén, y un "blop" grave
+  lava: function () {
+    tocarRuido({ filtro: "highpass", desde: 3000, hasta: 6000, duracion: 0.35, espera: 0, volumen: 0.1 });
+    tocarRuido({ filtro: "bandpass", desde: 2500, hasta: 2500, duracion: 0.03, espera: 0.08, volumen: 0.15 });
+    tocarRuido({ filtro: "bandpass", desde: 3500, hasta: 3500, duracion: 0.03, espera: 0.17, volumen: 0.12 });
+    tocarSonido({ tipo: "sine", desde: 200, hasta: 80, duracion: 0.15, espera: 0, volumen: 0.15 });
+  },
+  // Pelota Fuego: "fwoosh", un soplido de fuego que sube
+  fuego: function () {
+    tocarRuido({ filtro: "bandpass", desde: 300, hasta: 2500, duracion: 0.25, espera: 0, volumen: 0.45 });
+    tocarSonido({ tipo: "sine", desde: 120, hasta: 60, duracion: 0.2, espera: 0, volumen: 0.1 });
+  },
+  // Pelota Agua: "splash" y dos gotitas
+  agua: function () {
+    tocarRuido({ filtro: "bandpass", desde: 1500, hasta: 400, duracion: 0.2, espera: 0, volumen: 0.2 });
+    tocarSonido({ tipo: "sine", desde: 600, hasta: 1300, duracion: 0.06, espera: 0.03, volumen: 0.12 });
+    tocarSonido({ tipo: "sine", desde: 900, hasta: 1800, duracion: 0.05, espera: 0.1, volumen: 0.08 });
+  },
+  // Tablero Ciudad neón: un trueno (un "crack" y un retumbo largo y grave)
+  ciudad: function () {
+    tocarRuido({ filtro: "highpass", desde: 2000, hasta: 800, duracion: 0.12, espera: 0, volumen: 0.15 });
+    tocarRuido({ filtro: "lowpass", desde: 500, hasta: 80, duracion: 1.6, espera: 0.05, volumen: 0.35 });
+  },
+  // Tablero Volcán: una explosión (un golpe grave y un ruido que se apaga)
+  volcan: function () {
+    tocarSonido({ tipo: "sine", desde: 130, hasta: 35, duracion: 0.7, espera: 0, volumen: 0.2 });
+    tocarRuido({ filtro: "lowpass", desde: 1500, hasta: 100, duracion: 1, espera: 0, volumen: 0.22 });
+  },
+  // Tablero Aurora boreal: campanitas mágicas que suben, una detrás de otra
+  aurora: function () {
+    const notas = [1319, 1568, 1976, 2637]; // Mi, Sol, Si y Mi (más agudo)
+    notas.forEach(function (nota, i) {
+      tocarConEco({ tipo: "sine", desde: nota, hasta: nota, duracion: 0.35, espera: i * 0.08, volumen: 0.08 });
+    });
+  }
+};
+
+// La hora (en segundos) del último punto: los tableros Ciudad, Volcán y Aurora reaccionan
+// con un relámpago, una erupción o luces más fuertes
+let ultimoPuntoTablero = -100;
+
+// ¿Qué skin tiene esta paleta? La computadora no tiene skin
+function skinDePaleta(paleta) {
+  if (paleta === jugador) {
+    return skinPuesta.paleta;
+  }
+  if (modo === "dos") {
+    return skinPuesta.paleta2;
+  }
+  return null;
+}
+
+// Al golpear la pelota con una paleta: si la paleta tiene sonido propio, suena ese;
+// si no, y la pelota tiene sonido propio, suena el de la pelota; si no, el láser de siempre
+function sonidoRebotePaleta(paleta) {
+  const skinPaleta = skinDePaleta(paleta);
+  if (SONIDOS_EXCLUSIVOS[skinPaleta]) {
+    SONIDOS_EXCLUSIVOS[skinPaleta]();
+  } else if (SONIDOS_EXCLUSIVOS[skinPuesta.pelota]) {
+    SONIDOS_EXCLUSIVOS[skinPuesta.pelota]();
+  } else {
+    sonidoPaleta();
+  }
+}
+
+// Al rebotar en el techo o el suelo: el sonido de la pelota, o el "blup" de siempre
+function sonidoRebotePared() {
+  if (SONIDOS_EXCLUSIVOS[skinPuesta.pelota]) {
+    SONIDOS_EXCLUSIVOS[skinPuesta.pelota]();
+  } else {
+    sonidoPared();
+  }
+}
+
+// Cuando alguien marca un punto: el tablero suena (además del sonido del punto) y reacciona
+function sonidoTablero() {
+  ultimoPuntoTablero = performance.now() / 1000;
+  if (SONIDOS_EXCLUSIVOS[skinPuesta.tablero]) {
+    SONIDOS_EXCLUSIVOS[skinPuesta.tablero]();
+  }
+}
+
 // ---------- Música de fondo ----------
 // También hecha con código: una canción misteriosa de película espacial (original, inventada
 // para este juego), con sonidos de sintetizador: colchón de acordes, bajo pulsante, arpegio
@@ -2189,7 +2329,7 @@ function moverPelota(bola, segundos) {
     bola.y = bola.radio;                       // la dejamos justo en el borde
     bola.velocidadY = Math.abs(bola.velocidadY); // ahora va hacia abajo
     crearCharco(bola.x, 0, 0, 1);             // si es la pelota de agua, deja un charco
-    sonidoPared();
+    sonidoRebotePared();
   }
 
   // Rebote en el borde de abajo
@@ -2197,7 +2337,7 @@ function moverPelota(bola, segundos) {
     bola.y = ALTO - bola.radio;
     bola.velocidadY = -Math.abs(bola.velocidadY); // ahora va hacia arriba
     crearCharco(bola.x, ALTO, 0, -1);
-    sonidoPared();
+    sonidoRebotePared();
   }
 
   // Rebote en mi paleta (solo si la pelota viene hacia la izquierda)
@@ -2205,7 +2345,7 @@ function moverPelota(bola, segundos) {
     bola.x = jugador.x + ANCHO_PALETA + bola.radio; // la dejamos justo delante de la paleta
     rebotarEnPaleta(jugador, 1, bola);                      // y la mandamos a la derecha
     crearCharco(jugador.x + ANCHO_PALETA, bola.y, 1, 0);
-    sonidoPaleta();
+    sonidoRebotePaleta(jugador);
     nuevoErrorComputadora(); // la computadora apunta distinto en cada jugada
   }
 
@@ -2214,7 +2354,7 @@ function moverPelota(bola, segundos) {
     bola.x = computadora.x - bola.radio;
     rebotarEnPaleta(computadora, -1, bola);                  // la mandamos a la izquierda
     crearCharco(computadora.x, bola.y, -1, 0);
-    sonidoPaleta();
+    sonidoRebotePaleta(computadora);
   }
 
   // Rebote en mi muralla (si tengo una): la pelota vuelve y la muralla se rompe
@@ -2241,6 +2381,7 @@ function moverPelota(bola, segundos) {
     } else {
       sonidoPuntoComputadora();  // contra la computadora, perder suena a "apagón"
     }
+    sonidoTablero(); // el tablero también suena y reacciona (si tiene sonido propio)
     despuesDelPunto(bola, -1);
   }
 
@@ -2252,6 +2393,7 @@ function moverPelota(bola, segundos) {
       ganarMonedas(MONEDAS_POR_PUNTO); // cada punto contra la computadora vale monedas
     }
     sonidoPuntoMio();
+    sonidoTablero();
     despuesDelPunto(bola, 1);
   }
 }
@@ -3025,9 +3167,9 @@ const SKIN_ROJO = { id: "rojo", nombre: "Rojo", rareza: "gratis", precio: 0, lis
 
 // Lo que dice arriba de cada pestaña
 const AYUDA_PESTANAS = {
-  paleta: "Tu paleta (la celeste, a la izquierda).",
-  pelota: "La pelota se ve igual para los dos lados.",
-  tablero: "El fondo de la cancha.",
+  paleta: "Tu paleta (la celeste, a la izquierda). Las que dicen 🔊 tienen sonido propio: toca su dibujo.",
+  pelota: "La pelota se ve igual para los dos lados. Las que dicen 🔊 tienen sonido propio: toca su dibujo.",
+  tablero: "El fondo de la cancha (suena al marcar un punto). Las que dicen 🔊: toca su dibujo.",
   paleta2: "La paleta de Rojo en 2 jugadores. Puede usar las paletas que ya compraste, sin pagar de nuevo."
 };
 
@@ -3213,6 +3355,20 @@ function mostrarTienda() {
     const rareza = document.createElement("div");
     rareza.className = "rareza-skin";
     rareza.textContent = RAREZAS[skin.rareza].nombre;
+
+    // Si la skin tiene sonido propio: un 🔊, y al tocar su dibujo se escucha
+    if (SONIDOS_EXCLUSIVOS[skin.id]) {
+      rareza.textContent = rareza.textContent + " · 🔊";
+      dibujito.classList.add("con-sonido");
+      dibujito.title = "Toca para escuchar su sonido";
+      dibujito.addEventListener("click", function () {
+        prepararSonido(); // por si el sonido todavía no estaba prendido
+        if (pestanaElegida === "tablero") {
+          ultimoPuntoTablero = performance.now() / 1000; // que la muestra también reaccione
+        }
+        SONIDOS_EXCLUSIVOS[skin.id]();
+      });
+    }
 
     // El botón cambia según lo que pase con la skin
     const boton = document.createElement("button");

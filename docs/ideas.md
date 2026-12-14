@@ -163,7 +163,13 @@ son ideas mías.
    neón (edificios con ventanas que se prenden y apagan, carteles de neón, lluvia y relámpagos),
    Volcán (cráter que brilla, río de lava y brasas que suben) y Aurora boreal (cortinas de luz
    verde, celeste y morada que ondulan sobre montañas). Los sonidos exclusivos van en el paso 6.
-6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.
+6. ✅ **Sonidos exclusivos** de las Épicas y Legendarias.
+   **Cómo quedó:** las paletas suenan al golpear la pelota (Electricidad "bzzt", Galaxia
+   campanita, Lava chisporroteo), las pelotas al rebotar (Fuego "fwoosh", Agua "splash") y los
+   tableros cuando alguien marca un punto (Ciudad neón trueno, Volcán explosión, Aurora
+   campanitas). Si la paleta y la pelota tienen sonido, al golpear suena el de la paleta.
+   Además, al marcar un punto el tablero reacciona: relámpago, erupción o luces más fuertes.
+   En la tienda, las skins con sonido dicen 🔊 y al tocar su dibujo se escucha.
 7. ⬜ **Código de guardado (más adelante, si hace falta):** para pasar mis monedas y skins a
    otro aparato.
 

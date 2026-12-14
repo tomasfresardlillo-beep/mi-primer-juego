@@ -223,3 +223,9 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Para probar todas las skins hice "regalo-skins.html": una página que me da las 20 skins en mi
   navegador (y otra opción para quitármelas). Está en .gitignore, así que nunca se sube: en
   GitHub y Vercel las skins se siguen comprando con monedas.
+- Paso 6 listo: sonidos exclusivos para las 8 skins Épicas y Legendarias, hechos con código
+  (osciladores y ruido filtrado). Las paletas suenan al golpear, las pelotas al rebotar y los
+  tableros al marcar un punto, y en ese momento el tablero reacciona (relámpago, erupción,
+  luces). En la tienda se pueden escuchar tocando el dibujo. Medí el volumen de cada sonido
+  y emparejé el Volcán (muy fuerte) y el Fuego (muy bajito).
+  Con esto queda completa la vuelta de la tienda de skins.
