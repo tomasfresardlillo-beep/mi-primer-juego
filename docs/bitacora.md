@@ -92,3 +92,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   Cada dedo tiene su propio número; el juego anota qué paleta mueve cada uno, así que sigue
   moviendo la misma aunque cruce al otro lado. Contra la computadora, toda la pantalla
   sigue moviendo la paleta celeste.
+- Paso 4 del modo 2 jugadores: al llegar a 7 aparece "¡Ganó Celeste!" o "¡Ganó Rojo!" con el
+  color del ganador, y el botón "2 jugadores" queda listo para la revancha (con Enter).
+  En 2 jugadores, los dos usan el sonido de "carga" al ganar un punto.

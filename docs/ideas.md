@@ -3,7 +3,7 @@
 Aquí guardo cualquier idea, aunque parezca pequeña.
 
 ## Tipo de juego
-- **Rebote Neón**: un juego de paletas y pelota para dos jugadores (yo contra la computadora).
+- **Rebote Neón**: un juego de paletas y pelota. Se juega contra la computadora o de a dos personas en el mismo aparato.
 - Debe funcionar en computador y en celular (en el celular se juega mejor de lado, en horizontal).
 
 ## Estilo visual
@@ -15,7 +15,8 @@ Aquí guardo cualquier idea, aunque parezca pequeña.
 
 ## Personajes
 - **Yo**: controlo la paleta de la izquierda.
-- **La computadora**: controla la paleta de la derecha.
+- **La computadora**: controla la paleta de la derecha (rosada).
+- **Celeste y Rojo**: los dos jugadores del modo 2 jugadores. Rojo usa la paleta de la derecha, en rojo neón.
 
 ## Mecánicas (qué puede hacer el jugador)
 - En el computador muevo mi paleta con las flechas ↑ y ↓.
@@ -45,7 +46,7 @@ Lo que dijeron otras personas que probaron el juego.
 - **Cote:** le gustó el juego, el tema de la música, etc. Pero le gustaría un menú de opciones, por ejemplo con un botón de pausa.
 - **Francisca:** el juego está muy bueno, pero le falta música de fondo.
 
-## Próxima vuelta: modo 2 jugadores
+## Próxima vuelta: modo 2 jugadores ✅ (hecho)
 Para jugar dos personas en el mismo computador o celular (lo que no me gustó era jugar solo contra la computadora).
 
 - En el menú de inicio, un botón "2 jugadores" debajo de las dificultades.

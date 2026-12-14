@@ -226,19 +226,27 @@ function revisarFinDelPartido() {
 }
 
 // Detiene el juego y muestra el menú con el resultado.
-// "gane" es true si gané yo y false si ganó la computadora.
+// "gane" es true si ganó la paleta celeste (izquierda) y false si ganó la de la derecha.
 function terminarPartido(gane) {
   jugando = false;
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
-  // El título dice si gané o perdí, con el color del ganador
+  // El título dice quién ganó, con el color del ganador
   let color;
   if (gane) {
-    menuTitulo.textContent = "¡Ganaste!";
     color = COLOR_JUGADOR;
+    if (modo === "dos") {
+      menuTitulo.textContent = "¡Ganó Celeste!";
+    } else {
+      menuTitulo.textContent = "¡Ganaste!";
+    }
   } else {
-    menuTitulo.textContent = "Perdiste";
     color = colorDerecha;
+    if (modo === "dos") {
+      menuTitulo.textContent = "¡Ganó Rojo!";
+    } else {
+      menuTitulo.textContent = "Perdiste";
+    }
   }
   menuTitulo.style.color = color;
   menuTitulo.style.textShadow = "0 0 2.5cqw " + color; // brillo de neón del mismo color
@@ -248,7 +256,13 @@ function terminarPartido(gane) {
     ". Elige cómo jugar de nuevo";
 
   menu.style.display = ""; // volvemos a mostrar el menú
-  document.getElementById("boton-normal").focus(); // con Enter se juega de nuevo en Normal
+
+  // Con Enter se juega de nuevo en el mismo modo: Normal, o 2 jugadores
+  if (modo === "dos") {
+    document.getElementById("boton-dos").focus();
+  } else {
+    document.getElementById("boton-normal").focus();
+  }
 }
 
 // Cada botón empieza el partido con su dificultad
@@ -763,11 +777,15 @@ function moverPelota(segundos) {
     sonidoPaleta();
   }
 
-  // Si sale por la izquierda: punto para la computadora,
-  // y la pelota sale hacia mí, porque perdí el punto
+  // Si sale por la izquierda: punto para la derecha (la computadora o Rojo),
+  // y la pelota sale hacia la izquierda, porque Celeste perdió el punto
   if (pelota.x + pelota.radio < 0) {
     computadora.puntos = computadora.puntos + 1;
-    sonidoPuntoComputadora();
+    if (modo === "dos") {
+      sonidoPuntoMio();          // en 2 jugadores siempre gana alguien: suena la "carga"
+    } else {
+      sonidoPuntoComputadora();  // contra la computadora, perder suena a "apagón"
+    }
     reiniciarPelota(-1);
     revisarFinDelPartido();
   }
