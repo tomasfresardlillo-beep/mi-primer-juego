@@ -98,3 +98,26 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 5 del modo 2 jugadores: actualicé el `README.md` con los dos modos de juego y tablas
   de controles separadas (contra la computadora, 2 jugadores, y lo que sirve en los dos).
   Con esto el modo 2 jugadores quedó terminado.
+- Música de fondo, paso 1 (idea mía y de Francisca): una canción synthwave hecha con código,
+  sin archivos, con bombo, platillo, bajo y arpegio. Son 4 compases (La menor, Fa, Do, Sol)
+  de 8,5 segundos que se repiten. Suena durante los partidos, se calla en pausa y al terminar,
+  y vuelve al continuar. Por ahora el botón 🔊 silencia la música y los efectos juntos.
+  La grabé en silencio para medirla: suena todo el tiempo y, aun con 3 efectos encima,
+  no satura (fuerza máxima 0,48 de 1).
+- Música más misteriosa (lo pedí yo): más lenta (96 pulsos por minuto en vez de 112), con
+  acordes más oscuros (La menor, Si bemol, La menor, Mi mayor), un "colchón" de acordes largos
+  que aparecen despacio, eco en el arpegio y un ritmo con más espacio (menos bombo, platillo
+  más suave, bajo más grave). Ahora la canción dura 10 segundos. La medí igual que antes:
+  mismo volumen, sin silencios raros, y el eco no se acumula de una vuelta a la otra.
+- No me gustó: era misteriosa pero sonaba antigua, como película de Sherlock Holmes. La cambié
+  por una de película espacial (original): colchón de sintetizador "ancho" (2 notas un poco
+  desafinadas) con un filtro que se abre, bajo pulsante como motor, arpegio con onda cuadrada
+  (sonido de computador), bombo profundo, golpe con eco y un "whoosh" que sube antes de
+  repetir. Acordes: La menor, Fa, Re menor, Fa menor. Dura 9,6 segundos. Medida: no satura
+  (0,48 de 1 con efectos encima), sin silencios y el eco no se acumula.
+- ¡La música quedó perfecta! Idea nueva: la música se intensifica con la rapidez de la pelota.
+  La intensidad va de 0 (pelota recién sale) a 1 (velocidad máxima, unos 10 golpes).
+  Desde 0,3 se suman platillos más rápidos; desde 0,6 el bombo suena el doble; desde 0,9 el
+  arpegio se duplica una octava arriba, como alarma. Además el bajo y el arpegio se van
+  poniendo más brillantes. Al marcar un punto la pelota sale lenta y la música se calma.
+  Medido: con todo a full no satura (0,48 de 1 con efectos encima).

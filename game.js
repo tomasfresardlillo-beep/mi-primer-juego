@@ -211,6 +211,9 @@ function empezarPartido() {
   menu.style.display = "none";       // escondemos el menú
   botonPausa.style.display = "flex"; // y mostramos el botón de pausa
   jugando = true;
+
+  pasoActual = 0;  // la música empieza desde el principio de la canción
+  empezarMusica();
 }
 
 const menuTitulo = document.getElementById("menu-titulo");
@@ -229,6 +232,7 @@ function revisarFinDelPartido() {
 // "gane" es true si ganó la paleta celeste (izquierda) y false si ganó la de la derecha.
 function terminarPartido(gane) {
   jugando = false;
+  detenerMusica();
   botonPausa.style.display = "none"; // sin partido, no hay nada que pausar
 
   // El título dice quién ganó, con el color del ganador
@@ -288,6 +292,7 @@ function pausar() {
     return; // solo se puede pausar durante un partido, y si no está ya en pausa
   }
   enPausa = true;
+  detenerMusica();                   // en pausa, la música se calla
   menuPausa.style.display = "flex";  // mostramos el menú de pausa
   botonPausa.style.display = "none"; // escondemos el botón ⏸ (ya estamos en pausa)
   document.getElementById("boton-continuar").focus(); // con Enter se sigue jugando
@@ -296,6 +301,7 @@ function pausar() {
 // Sigue el partido justo donde quedó
 function continuar() {
   enPausa = false;
+  empezarMusica(); // la música sigue desde donde quedó
   menuPausa.style.display = "none";
   botonPausa.style.display = "flex";
   document.activeElement.blur(); // ningún botón queda "seleccionado"
@@ -305,6 +311,7 @@ function continuar() {
 function volverAlInicio() {
   enPausa = false;
   jugando = false;
+  detenerMusica();
   menuPausa.style.display = "none";
   botonPausa.style.display = "none";
 
@@ -529,6 +536,7 @@ function prepararSonido() {
     // webkitAudioContext es el nombre antiguo, para iPhones viejos
     const EquipoDeSonido = window.AudioContext || window.webkitAudioContext;
     audio = new EquipoDeSonido();
+    prepararMusica(); // y de paso preparamos lo que necesita la música
   }
   audio.resume(); // por si el navegador lo había pausado
 }
@@ -608,6 +616,297 @@ function sonidoPuntoMio() {
 function sonidoPuntoComputadora() {
   tocarSonido({ tipo: "sawtooth", desde: 500, hasta: 60, duracion: 0.5, espera: 0, volumen: 0.09 });
   tocarSonido({ tipo: "sine", desde: 250, hasta: 40, duracion: 0.5, espera: 0, volumen: 0.12 });
+}
+
+// ---------- Música de fondo ----------
+// También hecha con código: una canción misteriosa de película espacial (original, inventada
+// para este juego), con sonidos de sintetizador: colchón de acordes, bajo pulsante, arpegio
+// digital, tambores con eco y un "whoosh" que sube antes de repetir la canción.
+//
+// La canción se divide en "pasos" cortitos, como las casillas de una partitura:
+// cada compás tiene 16 pasos y la canción tiene 4 compases (64 pasos), que se repiten sin parar.
+
+const PULSOS_POR_MINUTO = 100;                       // la velocidad de la canción
+const DURACION_PASO = 60 / PULSOS_POR_MINUTO / 4;    // cuántos segundos dura cada paso
+const VOLUMEN_MUSICA = 0.5;                          // la música va más bajita que los efectos
+
+// Los 4 acordes de la canción, uno por compás: La menor, Fa, Re menor y Fa menor.
+// El salto de Fa menor de vuelta a La menor es típico de las películas del espacio:
+// suena misterioso y "de otro mundo".
+// Las notas van como números (los mismos que usan los teclados electrónicos):
+// 60 es el Do del medio del piano; sumar 1 sube medio tono y sumar 12 sube una octava.
+const ACORDES = [
+  { bajo: 45, notas: [57, 60, 64, 69] }, // La menor: La, Do, Mi, La
+  { bajo: 41, notas: [57, 60, 65, 69] }, // Fa: La, Do, Fa, La
+  { bajo: 38, notas: [57, 62, 65, 69] }, // Re menor: La, Re, Fa, La
+  { bajo: 41, notas: [56, 60, 65, 68] }  // Fa menor: La bemol, Do, Fa, La bemol
+];
+
+// El orden en que el arpegio toca las 4 notas del acorde: sube y baja, como una ola
+const ORDEN_ARPEGIO = [0, 1, 2, 3, 2, 1, 2, 3];
+
+let eco = null;            // el "eco": repite lo que le llega, cada vez más bajito
+let salidaMusica = null;   // la "perilla de volumen" general de la música
+let bufferRuido = null;    // un pedacito de ruido, para hacer el platillo
+let musicaSonando = false; // ¿la música está andando?
+let pasoActual = 0;        // en qué paso de la canción vamos (de 0 a 63)
+let tiempoProximoPaso = 0; // a qué hora (del equipo de sonido) toca el próximo paso
+
+// Convierte un número de nota en su frecuencia (69 es la nota La, que vibra 440 veces por segundo)
+function frecuenciaDeNota(nota) {
+  return 440 * Math.pow(2, (nota - 69) / 12);
+}
+
+// Prepara lo que la música necesita (se llama una sola vez, al prender el sonido)
+function prepararMusica() {
+  // Perilla de volumen general de la música, conectada a los parlantes
+  salidaMusica = audio.createGain();
+  salidaMusica.gain.value = VOLUMEN_MUSICA;
+  salidaMusica.connect(audio.destination);
+
+  // El eco: un "retraso" que devuelve el sonido 3 pasos más tarde. Parte de lo que sale
+  // vuelve a entrar al retraso (la "vuelta"), así que se repite varias veces, cada vez más bajito.
+  eco = audio.createDelay();
+  eco.delayTime.value = DURACION_PASO * 3;
+  const vuelta = audio.createGain();
+  vuelta.gain.value = 0.4;   // cada repetición suena al 40% de la anterior
+  eco.connect(vuelta);
+  vuelta.connect(eco);       // la vuelta: el sonido regresa al retraso
+  eco.connect(salidaMusica); // y lo que sale del retraso se escucha
+
+  // Ruido: números al azar, que suenan como "shhh". Con él hacemos los tambores y el "whoosh".
+  const muestras = audio.sampleRate; // 1 segundo de ruido (se repite si hace falta más)
+  bufferRuido = audio.createBuffer(1, muestras, audio.sampleRate);
+  const datos = bufferRuido.getChannelData(0);
+  for (let i = 0; i < muestras; i++) {
+    datos[i] = Math.random() * 2 - 1; // un número al azar entre -1 y 1
+  }
+}
+
+// Toca una nota de la música. Se parece a tocarSonido, pero:
+// - va a la perilla de la música (y no directo a los parlantes)
+// - recibe la hora exacta en que debe sonar ("inicio")
+// - puede pasar por un "filtro" que le quita los agudos, para que suene más suave
+// - "ataque" (opcional): cuántos segundos tarda en llegar a su volumen. Corto = golpe;
+//   largo = la nota aparece despacio, como niebla
+// - "conEco" (opcional): si es true, la nota también pasa por el eco
+// - "filtroHasta" (opcional): el filtro se va abriendo hasta esta frecuencia, así la nota
+//   empieza oscura y se va iluminando
+// - "desafinar" (opcional): corre la nota un poquito (en centésimas de medio tono).
+//   Dos notas iguales, una un poco desafinada, suenan "anchas", como sintetizador de película
+function notaMusica(ficha) {
+  const fin = ficha.inicio + ficha.duracion;
+  let ataque = 0.01;
+  if (ficha.ataque) {
+    ataque = ficha.ataque;
+  }
+
+  const oscilador = audio.createOscillator();
+  oscilador.type = ficha.tipo;
+  oscilador.frequency.setValueAtTime(ficha.desde, ficha.inicio);
+  oscilador.frequency.exponentialRampToValueAtTime(ficha.hasta, fin);
+  if (ficha.desafinar) {
+    oscilador.detune.value = ficha.desafinar;
+  }
+
+  const perillaVolumen = audio.createGain();
+  perillaVolumen.gain.setValueAtTime(0.001, ficha.inicio);
+  perillaVolumen.gain.exponentialRampToValueAtTime(ficha.volumen, ficha.inicio + ataque);
+  perillaVolumen.gain.exponentialRampToValueAtTime(0.001, fin);
+
+  if (ficha.filtro) {
+    // oscilador → filtro → perilla de volumen
+    const filtro = audio.createBiquadFilter();
+    filtro.type = "lowpass";               // deja pasar los graves y quita los agudos
+    filtro.frequency.setValueAtTime(ficha.filtro, ficha.inicio);
+    if (ficha.filtroHasta) {
+      filtro.frequency.exponentialRampToValueAtTime(ficha.filtroHasta, fin);
+    }
+    oscilador.connect(filtro);
+    filtro.connect(perillaVolumen);
+  } else {
+    oscilador.connect(perillaVolumen);
+  }
+  perillaVolumen.connect(salidaMusica);
+  if (ficha.conEco) {
+    perillaVolumen.connect(eco); // además de sonar, entra al eco
+  }
+
+  oscilador.start(ficha.inicio);
+  oscilador.stop(fin);
+}
+
+// Toca un pedazo de ruido pasado por un filtro. Con esto hacemos el platillo ("tss"),
+// el golpe ("chk") y el "whoosh" que sube. La ficha dice:
+// - filtro: "highpass" (solo agudos) o "bandpass" (solo una franja del medio)
+// - desde / hasta: dónde está el filtro al principio y al final (si cambia, el ruido "se mueve")
+// - subiendo: si es true, el ruido crece en vez de apagarse (para el "whoosh")
+function ruidoMusica(ficha) {
+  const fin = ficha.inicio + ficha.duracion;
+
+  const ruido = audio.createBufferSource();
+  ruido.buffer = bufferRuido;
+  ruido.loop = true; // si dura más de 1 segundo, el ruido vuelve a empezar
+
+  const filtro = audio.createBiquadFilter();
+  filtro.type = ficha.filtro;
+  filtro.frequency.setValueAtTime(ficha.desde, ficha.inicio);
+  filtro.frequency.exponentialRampToValueAtTime(ficha.hasta, fin);
+
+  const perillaVolumen = audio.createGain();
+  if (ficha.subiendo) {
+    perillaVolumen.gain.setValueAtTime(0.001, ficha.inicio);
+    perillaVolumen.gain.exponentialRampToValueAtTime(ficha.volumen, fin - 0.02);
+    perillaVolumen.gain.linearRampToValueAtTime(0, fin); // y se corta de golpe
+  } else {
+    perillaVolumen.gain.setValueAtTime(ficha.volumen, ficha.inicio);
+    perillaVolumen.gain.exponentialRampToValueAtTime(0.001, fin);
+  }
+
+  ruido.connect(filtro);
+  filtro.connect(perillaVolumen);
+  perillaVolumen.connect(salidaMusica);
+  if (ficha.conEco) {
+    perillaVolumen.connect(eco);
+  }
+  ruido.start(ficha.inicio);
+  ruido.stop(fin);
+}
+
+// La rapidez con que sale la pelota al empezar cada punto (300 hacia el lado y 180 hacia
+// arriba o abajo). Math.sqrt es la raíz cuadrada: así se calcula la rapidez total (unos 350).
+const RAPIDEZ_INICIAL = Math.sqrt(300 * 300 + 180 * 180);
+
+// La "intensidad" de la música: un número de 0 a 1 que depende de la rapidez de la pelota.
+// 0 = la pelota recién sale (música tranquila); 1 = la pelota va a toda velocidad (música a full).
+function calcularIntensidad() {
+  if (!jugando) {
+    return 0;
+  }
+  const rapidez = Math.sqrt(pelota.velocidadX * pelota.velocidadX + pelota.velocidadY * pelota.velocidadY);
+  let intensidad = (rapidez - RAPIDEZ_INICIAL) / (RAPIDEZ_MAXIMA - RAPIDEZ_INICIAL);
+  if (intensidad < 0) {
+    intensidad = 0;
+  }
+  if (intensidad > 1) {
+    intensidad = 1;
+  }
+  return intensidad;
+}
+
+// Toca lo que corresponde a un paso de la canción, a la hora "inicio"
+function tocarPaso(paso, inicio) {
+  const acorde = ACORDES[Math.floor(paso / 16)]; // cada 16 pasos cambia el acorde
+  const pasoDelCompas = paso % 16;               // en qué paso del compás vamos (0 a 15)
+  const intensidad = calcularIntensidad();       // qué tan rápido va la pelota (de 0 a 1)
+
+  // Colchón de sintetizador: al empezar cada compás, las 3 primeras notas del acorde.
+  // Cada nota se toca 2 veces, una un poquito más baja y otra un poquito más alta: así suena
+  // "ancha", como en las películas espaciales. Su filtro se va abriendo durante el compás:
+  // empieza oscuro y se va iluminando, como una nave que se acerca.
+  if (pasoDelCompas === 0) {
+    const desafinados = [-10, 10];
+    for (let i = 0; i < 3; i++) {
+      const f = frecuenciaDeNota(acorde.notas[i]);
+      for (let d = 0; d < desafinados.length; d++) {
+        notaMusica({ tipo: "sawtooth", desde: f, hasta: f, inicio: inicio, duracion: DURACION_PASO * 16,
+                     volumen: 0.02, ataque: 0.6, filtro: 300, filtroHasta: 2000, desafinar: desafinados[d] });
+      }
+    }
+  }
+
+  // Bombo de película: profundo, 2 veces por compás (pasos 0 y 8): "buuum".
+  // Con intensidad alta (desde 0,6) suena 4 veces por compás: "buum, buum, buum, buum"
+  let tocaBombo = pasoDelCompas === 0 || pasoDelCompas === 8;
+  if (intensidad >= 0.6 && pasoDelCompas % 4 === 0) {
+    tocaBombo = true;
+  }
+  if (tocaBombo) {
+    notaMusica({ tipo: "sine", desde: 110, hasta: 35, inicio: inicio, duracion: 0.4, volumen: 0.5 });
+  }
+
+  // Golpe con eco: un "chk" de ruido en los pasos 4 y 12, que rebota como en una nave vacía
+  if (pasoDelCompas === 4 || pasoDelCompas === 12) {
+    ruidoMusica({ filtro: "bandpass", desde: 1800, hasta: 900, inicio: inicio, duracion: 0.18,
+                  volumen: 0.12, conEco: true });
+  }
+
+  // Platillo: un "tss" suavecito entre los pulsos (pasos 2, 6, 10 y 14).
+  // Con intensidad media (desde 0,3) se suman "tss" más bajitos en los pasos impares:
+  // el ritmo se siente el doble de apurado
+  if (pasoDelCompas % 4 === 2) {
+    ruidoMusica({ filtro: "highpass", desde: 8000, hasta: 8000, inicio: inicio, duracion: 0.05, volumen: 0.03 });
+  } else if (intensidad >= 0.3 && pasoDelCompas % 2 === 1) {
+    ruidoMusica({ filtro: "highpass", desde: 9000, hasta: 9000, inicio: inicio, duracion: 0.03, volumen: 0.02 });
+  }
+
+  // Bajo pulsante: notas cortas cada 2 pasos, siempre iguales, que empujan como un motor.
+  // Al final del compás (paso 14) salta una octava arriba para avisar que viene otro acorde.
+  if (pasoDelCompas % 2 === 0) {
+    let nota = acorde.bajo;
+    if (pasoDelCompas === 14) {
+      nota = nota + 12;
+    }
+    const f = frecuenciaDeNota(nota);
+    // Mientras más intensidad, más se abre su filtro: el bajo suena más "rugiente"
+    notaMusica({ tipo: "sawtooth", desde: f, hasta: f, inicio: inicio, duracion: DURACION_PASO * 1.5,
+                 volumen: 0.11, filtro: 600 + 900 * intensidad });
+  }
+
+  // Arpegio digital: en cada paso, una nota corta con onda "cuadrada" (el sonido de los
+  // computadores), que sube y baja como una ola, una octava más aguda y con eco.
+  // Mientras más intensidad, más brillante y un poco más fuerte.
+  const cual = ORDEN_ARPEGIO[pasoDelCompas % 8]; // qué nota del acorde toca ahora
+  const f = frecuenciaDeNota(acorde.notas[cual] + 12);
+  notaMusica({ tipo: "square", desde: f, hasta: f, inicio: inicio, duracion: DURACION_PASO * 0.6,
+               volumen: 0.025 + 0.015 * intensidad, filtro: 2500 + 3500 * intensidad, conEco: true });
+
+  // Con intensidad máxima (desde 0,9), el arpegio se duplica una octava más arriba: suena
+  // como una alarma de nave espacial
+  if (intensidad >= 0.9) {
+    notaMusica({ tipo: "square", desde: f * 2, hasta: f * 2, inicio: inicio, duracion: DURACION_PASO * 0.5,
+                 volumen: 0.015, filtro: 6000 });
+  }
+
+  // "Whoosh": en el último compás, un ruido que sube y crece, como una nave acelerando,
+  // y se corta justo cuando la canción vuelve a empezar
+  if (paso === 48) {
+    ruidoMusica({ filtro: "bandpass", desde: 300, hasta: 6000, inicio: inicio, duracion: DURACION_PASO * 16,
+                  volumen: 0.07, subiendo: true });
+  }
+}
+
+// El "director de orquesta": cada 25 milésimas de segundo revisa si hay notas que
+// programar para la próxima décima de segundo, y las deja listas a la hora exacta.
+// (Así la música no se atrasa aunque el juego esté ocupado dibujando.)
+function programarMusica() {
+  if (!musicaSonando || audio === null || silencio) {
+    return;
+  }
+  // Si nos atrasamos mucho (por ejemplo, el navegador estuvo en pausa), saltamos al presente
+  if (tiempoProximoPaso < audio.currentTime) {
+    tiempoProximoPaso = audio.currentTime + 0.05;
+  }
+  while (tiempoProximoPaso < audio.currentTime + 0.1) {
+    tocarPaso(pasoActual, tiempoProximoPaso);
+    tiempoProximoPaso = tiempoProximoPaso + DURACION_PASO;
+    pasoActual = (pasoActual + 1) % 64; // después del paso 63 vuelve al 0
+  }
+}
+setInterval(programarMusica, 25);
+
+// Hace sonar la música (desde donde quedó)
+function empezarMusica() {
+  if (audio === null || musicaSonando) {
+    return;
+  }
+  musicaSonando = true;
+  tiempoProximoPaso = audio.currentTime + 0.05;
+}
+
+// Detiene la música
+function detenerMusica() {
+  musicaSonando = false;
 }
 
 // ---------- Movimiento ----------
