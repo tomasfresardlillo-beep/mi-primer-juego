@@ -58,6 +58,22 @@ Para jugar dos personas en el mismo computador o celular (lo que no me gustó er
 - Al llegar a 7 puntos: "¡Ganó Celeste!" o "¡Ganó Rojo!", con el color del ganador.
 - Los dos usan el sonido de "carga" al ganar un punto.
 
+## Próxima vuelta: burbujas más claras y ayuda
+Lo que todavía no me gusta después de agregar las burbujas. Cuando cada cosa quede lista,
+la marco con ✅ y anoto cómo quedó.
+
+1. ✅ **Las burbujas no tienen un ícono** que muestre qué poder o desventaja traen. Cada
+   burbuja debería llevar dentro una imagen simple.
+   **Cómo quedó:** cada burbuja lleva un ícono blanco dibujado con líneas: flecha doble hacia
+   afuera (ancha), rayo (rápida), ladrillos (muralla), dos pelotitas (pelota x2), dos flechas
+   hacia adentro (chica) y un caracol (lenta). Las burbujas ahora son un poco más grandes.
+2. ⬜ **Cuando la computadora agarra una desventaja, no baja el porcentaje de pelotas que
+   devuelve.** Una paleta chica o lenta debería notarse: la computadora tiene que fallar más.
+3. ⬜ **No hay un símbolo de información (ℹ️)** donde se expliquen:
+   - qué hace cada poder y cada desventaja;
+   - cómo se usa la segunda pelota (pelota x2) en el computador y en el celular;
+   - cómo se usa todo en el modo de 2 jugadores.
+
 ## Ideas para más adelante
 - ✅ (hecho) Agregar música de fondo, para que no haya únicamente efectos de sonido.
 - ✅ (hecho) Poder activar y desactivar la música y los efectos de sonido por separado.

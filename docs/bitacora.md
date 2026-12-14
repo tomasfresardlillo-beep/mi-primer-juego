@@ -166,3 +166,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   cualquier pelota, no solo con una; y la computadora vigila la pelota que viene más cerca.
   Probé un partido de 4 minutos al azar lleno de pelotas x2 y murallas: sin errores.
   Actualicé el README (sección de burbujas y controles nuevos), ideas y prompts.
+- Nueva vuelta (anotada en `docs/ideas.md`): íconos en las burbujas, que la computadora falle
+  más con una desventaja, y un botón de información. Punto 1 listo: cada burbuja tiene un ícono
+  blanco hecho con líneas (flecha doble, rayo, ladrillos, dos pelotitas, flechas hacia adentro
+  y caracol). Agrandé las burbujas de 18 a 22 para que se vean bien, también en el celular.

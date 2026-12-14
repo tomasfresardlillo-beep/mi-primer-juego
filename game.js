@@ -1274,7 +1274,7 @@ function despuesDelPunto(bola, direccion) {
 
 const SEGUNDOS_ENTRE_BURBUJAS = 10;
 const VELOCIDAD_BURBUJA = 130; // velocidad media baja: tarda unos 6 segundos en cruzar
-const RADIO_BURBUJA = 18;
+const RADIO_BURBUJA = 22; // un poco grande, para que se vea bien el ícono de adentro
 const COLOR_PODER = "#39ff6a";      // verde neón
 const COLOR_DESVENTAJA = "#ff3b3b"; // rojo neón
 
@@ -1643,6 +1643,114 @@ function textoPelotaGuardada(paleta) {
   return "Pelota x2: Enter";
 }
 
+// ---------- Íconos de las burbujas ----------
+// Dibujos simples hechos con líneas, en blanco con un brillo del color de la burbuja.
+// "x" e "y" son el centro de la burbuja. Todas las medidas son en puntos de la cancha.
+
+function dibujarIcono(nombre, x, y, color) {
+  pincel.save(); // guardamos cómo estaba el pincel, para dejarlo igual al final (con restore)
+  pincel.strokeStyle = "#ffffff";
+  pincel.fillStyle = "#ffffff";
+  pincel.lineWidth = 2.5;
+  pincel.lineCap = "round";   // las puntas de las líneas, redondeadas
+  pincel.lineJoin = "round";  // las esquinas, redondeadas
+  pincel.shadowColor = color;
+  pincel.shadowBlur = 8;
+
+  if (nombre === "ancha") {
+    // Flecha doble hacia afuera: una línea de arriba a abajo con puntas en los dos extremos
+    pincel.beginPath();
+    pincel.moveTo(x, y - 11);
+    pincel.lineTo(x, y + 11);
+    pincel.moveTo(x - 5, y - 6);   // punta de arriba
+    pincel.lineTo(x, y - 11);
+    pincel.lineTo(x + 5, y - 6);
+    pincel.moveTo(x - 5, y + 6);   // punta de abajo
+    pincel.lineTo(x, y + 11);
+    pincel.lineTo(x + 5, y + 6);
+    pincel.stroke();
+  }
+
+  if (nombre === "chica") {
+    // Dos flechas que apuntan hacia el centro, y una rayita al medio: "se aprieta"
+    pincel.beginPath();
+    pincel.moveTo(x, y - 12);      // flecha de arriba, apuntando hacia abajo
+    pincel.lineTo(x, y - 3);
+    pincel.moveTo(x - 4, y - 7);
+    pincel.lineTo(x, y - 3);
+    pincel.lineTo(x + 4, y - 7);
+    pincel.moveTo(x, y + 12);      // flecha de abajo, apuntando hacia arriba
+    pincel.lineTo(x, y + 3);
+    pincel.moveTo(x - 4, y + 7);
+    pincel.lineTo(x, y + 3);
+    pincel.lineTo(x + 4, y + 7);
+    pincel.moveTo(x - 7, y);       // la rayita del medio
+    pincel.lineTo(x + 7, y);
+    pincel.stroke();
+  }
+
+  if (nombre === "rapida") {
+    // Un rayo: una figura en zigzag, rellena
+    pincel.beginPath();
+    pincel.moveTo(x + 3, y - 12);
+    pincel.lineTo(x - 6, y + 2);
+    pincel.lineTo(x - 1, y + 2);
+    pincel.lineTo(x - 3, y + 12);
+    pincel.lineTo(x + 6, y - 2);
+    pincel.lineTo(x + 1, y - 2);
+    pincel.closePath();            // cierra la figura volviendo al primer punto
+    pincel.fill();
+  }
+
+  if (nombre === "lenta") {
+    // Un caracol: la concha (un círculo con un espiral), el cuerpo abajo y dos antenas
+    pincel.beginPath();
+    pincel.arc(x - 2, y - 1, 7, 0, Math.PI * 2);        // la concha
+    pincel.moveTo(x + 1, y - 1);
+    pincel.arc(x - 2, y - 1, 3, 0, Math.PI * 1.5);      // el espiral de adentro
+    pincel.moveTo(x - 11, y + 7);                        // el cuerpo, una línea abajo
+    pincel.lineTo(x + 10, y + 7);
+    pincel.moveTo(x + 8, y + 7);                         // el cuello y las antenas
+    pincel.lineTo(x + 8, y - 2);
+    pincel.lineTo(x + 6, y - 7);
+    pincel.moveTo(x + 8, y - 2);
+    pincel.lineTo(x + 11, y - 6);
+    pincel.stroke();
+  }
+
+  if (nombre === "muralla") {
+    // Ladrillos: un rectángulo con 3 filas, y las juntas corridas en cada fila
+    pincel.lineWidth = 2;
+    pincel.strokeRect(x - 11, y - 9, 22, 18);
+    pincel.beginPath();
+    pincel.moveTo(x - 11, y - 3);  // las dos líneas que separan las filas
+    pincel.lineTo(x + 11, y - 3);
+    pincel.moveTo(x - 11, y + 3);
+    pincel.lineTo(x + 11, y + 3);
+    pincel.moveTo(x, y - 9);       // juntas de la fila de arriba
+    pincel.lineTo(x, y - 3);
+    pincel.moveTo(x - 5, y - 3);   // juntas de la fila del medio (corridas)
+    pincel.lineTo(x - 5, y + 3);
+    pincel.moveTo(x + 5, y - 3);
+    pincel.lineTo(x + 5, y + 3);
+    pincel.moveTo(x, y + 3);       // juntas de la fila de abajo
+    pincel.lineTo(x, y + 9);
+    pincel.stroke();
+  }
+
+  if (nombre === "pelotaDoble") {
+    // Dos pelotitas, una al lado de la otra
+    pincel.beginPath();
+    pincel.arc(x - 6, y + 1, 5, 0, Math.PI * 2);
+    pincel.fill();
+    pincel.beginPath();
+    pincel.arc(x + 6, y - 1, 5, 0, Math.PI * 2);
+    pincel.fill();
+  }
+
+  pincel.restore(); // dejamos el pincel como estaba
+}
+
 // El color de una burbuja: verde si trae un poder, rojo si trae una desventaja
 function colorDeBurbuja(burbuja) {
   if (burbuja.efecto.esPoder) {
@@ -1671,11 +1779,15 @@ function dibujarBurbujas() {
     pincel.stroke();
     pincel.shadowBlur = 0;
 
-    // El brillito: un circulito blanco arriba a la izquierda, como en las pompas de jabón
-    pincel.fillStyle = "rgba(255, 255, 255, 0.8)";
+    // El brillito: un circulito blanco cerca del borde, arriba a la izquierda, como en las
+    // pompas de jabón (pegado al borde, para que no tape el ícono)
+    pincel.fillStyle = "rgba(255, 255, 255, 0.7)";
     pincel.beginPath();
-    pincel.arc(b.x - RADIO_BURBUJA * 0.35, b.y - RADIO_BURBUJA * 0.35, RADIO_BURBUJA * 0.2, 0, Math.PI * 2);
+    pincel.arc(b.x - RADIO_BURBUJA * 0.55, b.y - RADIO_BURBUJA * 0.55, RADIO_BURBUJA * 0.12, 0, Math.PI * 2);
     pincel.fill();
+
+    // El ícono de adentro, que muestra qué trae la burbuja
+    dibujarIcono(b.efecto.nombre, b.x, b.y, color);
   }
 
   // Los reventones: un anillo que se agranda y se va borrando (en 0,4 segundos)
