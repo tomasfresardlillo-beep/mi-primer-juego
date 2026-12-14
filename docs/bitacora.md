@@ -210,3 +210,6 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   borde o una paleta deja un charco con ondas y gotitas que saltan). Los charcos se guardan en
   una lista con la hora en que nacieron y se borran solos a los 0,6 segundos. Ya están las 6
   pelotas de pago.
+- Paso 5, primera parte: la cancha ya usa el tablero elegido. Listos: Retro, Espacio y Océano,
+  animados y oscuros para que la pelota y las burbujas se sigan viendo bien. En la tienda, la
+  muestra es la misma cancha achicada.

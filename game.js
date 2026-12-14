@@ -118,10 +118,186 @@ let pelotaExtra = null;
 
 // ---------- Funciones para dibujar ----------
 
-// Pinta todo el fondo
+// Pinta todo el fondo, con la skin de tablero elegida
 function dibujarFondo() {
-  pincel.fillStyle = COLOR_FONDO;
-  pincel.fillRect(0, 0, ANCHO, ALTO);
+  dibujarSkinTablero(pincel, skinPuesta.tablero, performance.now() / 1000);
+}
+
+// ---------- Skins de tablero ----------
+// Dibuja el fondo de la cancha entera (800 x 450) con la skin "idSkin".
+// Regla: todos son oscuros y suaves, para que la pelota y las burbujas siempre se vean bien.
+function dibujarSkinTablero(lapiz, idSkin, tiempo) {
+  lapiz.save();
+
+  if (idSkin === "retro") {
+    // Retro: un atardecer de los años 80, con un sol a rayas y un suelo de cuadrícula que avanza
+    const horizonte = ALTO * 0.55;
+    const cielo = lapiz.createLinearGradient(0, 0, 0, horizonte);
+    cielo.addColorStop(0, "#070318");
+    cielo.addColorStop(1, "#2a0a40");
+    lapiz.fillStyle = cielo;
+    lapiz.fillRect(0, 0, ANCHO, horizonte);
+
+    // El sol: un círculo de amarillo a rosado, con franjas cortadas en la parte de abajo
+    const sol = lapiz.createLinearGradient(0, horizonte - 110, 0, horizonte);
+    sol.addColorStop(0, "#ffcf3d");
+    sol.addColorStop(1, "#ff2a8a");
+    lapiz.globalAlpha = 0.35; // suavecito, para que no moleste
+    lapiz.fillStyle = sol;
+    lapiz.beginPath();
+    lapiz.arc(ANCHO / 2, horizonte, 110, Math.PI, Math.PI * 2); // medio sol, asomándose
+    lapiz.fill();
+    lapiz.fillStyle = "#2a0a40"; // las franjas: rayas del color del cielo encima del sol
+    for (let i = 0; i < 5; i++) {
+      lapiz.fillRect(ANCHO / 2 - 115, horizonte - 12 - i * 16, 230, 3 + i * 0.3);
+    }
+    lapiz.globalAlpha = 1;
+
+    // El suelo y su cuadrícula morada
+    lapiz.fillStyle = "#08021a";
+    lapiz.fillRect(0, horizonte, ANCHO, ALTO - horizonte);
+    lapiz.strokeStyle = "rgba(200, 60, 255, 0.35)";
+    lapiz.lineWidth = 1.5;
+    // Líneas que salen del centro del horizonte hacia abajo (como si se alejaran)
+    for (let i = -10; i <= 10; i++) {
+      lapiz.beginPath();
+      lapiz.moveTo(ANCHO / 2 + i * 20, horizonte);
+      lapiz.lineTo(ANCHO / 2 + i * 120, ALTO);
+      lapiz.stroke();
+    }
+    // Líneas acostadas que se acercan: más juntas lejos (arriba) y más separadas cerca (abajo)
+    const avance = (tiempo * 0.5) % 1; // se mueven hacia ti
+    for (let i = 0; i < 8; i++) {
+      const parte = (i + avance) / 8;               // de 0 (horizonte) a 1 (abajo)
+      const lineaY = horizonte + (ALTO - horizonte) * parte * parte;
+      lapiz.beginPath();
+      lapiz.moveTo(0, lineaY);
+      lapiz.lineTo(ANCHO, lineaY);
+      lapiz.stroke();
+    }
+
+  } else if (idSkin === "espacio") {
+    // Espacio: estrellas que titilan y se mueven lento, un planeta lejano y estrellas fugaces
+    lapiz.fillStyle = "#04051a";
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // Una nube de colores (nebulosa) muy suave
+    const nebulosa = lapiz.createRadialGradient(200, 120, 0, 200, 120, 260);
+    nebulosa.addColorStop(0, "rgba(120, 50, 200, 0.22)");
+    nebulosa.addColorStop(1, "rgba(120, 50, 200, 0)");
+    lapiz.fillStyle = nebulosa;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // 120 estrellas, cada una en su lugar, avanzando despacio hacia la izquierda
+    lapiz.fillStyle = "#ffffff";
+    for (let i = 0; i < 120; i++) {
+      const lejos = azarFijo(i + 0.3);                 // las lejanas son chicas y lentas
+      const estrellaX = (azarFijo(i) * ANCHO - tiempo * (3 + lejos * 10)) % ANCHO;
+      const estrellaY = azarFijo(i + 0.7) * ALTO;
+      lapiz.globalAlpha = (0.3 + 0.5 * lejos) * (0.6 + 0.4 * Math.sin(tiempo * 2 + i));
+      lapiz.beginPath();
+      lapiz.arc(estrellaX < 0 ? estrellaX + ANCHO : estrellaX, estrellaY, 0.6 + lejos, 0, Math.PI * 2);
+      lapiz.fill();
+    }
+    lapiz.globalAlpha = 1;
+
+    // Un planeta grande en la esquina, medio escondido, con un anillo
+    const planeta = lapiz.createRadialGradient(650, 360, 10, 690, 410, 120);
+    planeta.addColorStop(0, "#3a4a9a");
+    planeta.addColorStop(1, "#0d1033");
+    lapiz.fillStyle = planeta;
+    lapiz.beginPath();
+    lapiz.arc(690, 410, 110, 0, Math.PI * 2);
+    lapiz.fill();
+    lapiz.strokeStyle = "rgba(180, 160, 255, 0.25)";
+    lapiz.lineWidth = 4;
+    lapiz.beginPath();
+    lapiz.ellipse(690, 410, 175, 30, -0.25, 0, Math.PI * 2);
+    lapiz.stroke();
+
+    // Una estrella fugaz cada 4 segundos, que cruza en 0,7 segundos
+    const vuelta = Math.floor(tiempo / 4);
+    const fugaz = (tiempo % 4) / 0.7; // de 0 a 1 mientras cruza
+    if (fugaz < 1) {
+      const inicioX = 100 + azarFijo(vuelta) * 500;
+      const inicioY = 20 + azarFijo(vuelta + 0.5) * 120;
+      const puntaX = inicioX + fugaz * 260;
+      const puntaY = inicioY + fugaz * 110;
+      const cola = lapiz.createLinearGradient(puntaX - 90, puntaY - 38, puntaX, puntaY);
+      cola.addColorStop(0, "rgba(255, 255, 255, 0)");
+      cola.addColorStop(1, "rgba(255, 255, 255, " + (1 - fugaz) * 0.8 + ")");
+      lapiz.strokeStyle = cola;
+      lapiz.lineWidth = 2;
+      lapiz.beginPath();
+      lapiz.moveTo(puntaX - 90, puntaY - 38);
+      lapiz.lineTo(puntaX, puntaY);
+      lapiz.stroke();
+    }
+
+  } else if (idSkin === "oceano") {
+    // Océano: el fondo del mar, con rayos de luz que se mecen, algas y burbujitas que suben
+    const agua = lapiz.createLinearGradient(0, 0, 0, ALTO);
+    agua.addColorStop(0, "#07305a");
+    agua.addColorStop(1, "#020a1c");
+    lapiz.fillStyle = agua;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+
+    // Rayos de luz que bajan inclinados desde arriba y se mecen
+    lapiz.fillStyle = "rgba(160, 220, 255, 0.05)";
+    for (let i = 0; i < 5; i++) {
+      const centro = 80 + i * 170 + Math.sin(tiempo * 0.6 + i) * 30;
+      lapiz.beginPath();
+      lapiz.moveTo(centro - 25, 0);
+      lapiz.lineTo(centro + 25, 0);
+      lapiz.lineTo(centro + 120, ALTO);
+      lapiz.lineTo(centro + 40, ALTO);
+      lapiz.closePath();
+      lapiz.fill();
+    }
+
+    // Algas que se mecen, abajo
+    lapiz.strokeStyle = "rgba(30, 120, 90, 0.45)";
+    lapiz.lineWidth = 5;
+    lapiz.lineCap = "round";
+    for (let i = 0; i < 9; i++) {
+      const baseX = 40 + i * 92 + azarFijo(i) * 30;
+      const altoAlga = 50 + azarFijo(i + 0.5) * 70;
+      const meneo = Math.sin(tiempo * 1.2 + i) * 12;
+      lapiz.beginPath();
+      lapiz.moveTo(baseX, ALTO);
+      lapiz.quadraticCurveTo(baseX - meneo, ALTO - altoAlga / 2, baseX + meneo, ALTO - altoAlga);
+      lapiz.stroke();
+    }
+
+    // La arena del fondo
+    lapiz.fillStyle = "#03111f";
+    lapiz.beginPath();
+    lapiz.moveTo(0, ALTO);
+    for (let x = 0; x <= ANCHO; x += 40) {
+      lapiz.lineTo(x, ALTO - 14 - Math.sin(x / 90) * 6);
+    }
+    lapiz.lineTo(ANCHO, ALTO);
+    lapiz.fill();
+
+    // 25 burbujitas que suben haciendo zigzag
+    lapiz.strokeStyle = "rgba(180, 230, 255, 0.35)";
+    lapiz.lineWidth = 1.2;
+    for (let i = 0; i < 25; i++) {
+      const rapidez = 20 + azarFijo(i + 0.2) * 30;
+      const burbujaY = ALTO + 10 - ((azarFijo(i + 0.9) * ALTO + tiempo * rapidez) % (ALTO + 20));
+      const burbujaX = azarFijo(i) * ANCHO + Math.sin(tiempo * 2 + i) * 6;
+      lapiz.beginPath();
+      lapiz.arc(burbujaX, burbujaY, 1.5 + azarFijo(i + 0.4) * 3, 0, Math.PI * 2);
+      lapiz.stroke();
+    }
+
+  } else {
+    // Neón: el fondo azul muy oscuro de siempre
+    lapiz.fillStyle = COLOR_FONDO;
+    lapiz.fillRect(0, 0, ANCHO, ALTO);
+  }
+
+  lapiz.restore();
 }
 
 // Dibuja la línea suave del centro
@@ -2587,9 +2763,9 @@ const SKINS = {
   ],
   tablero: [
     { id: "neon",    nombre: "Neón",          rareza: "gratis",     precio: 0,   lista: true },
-    { id: "retro",   nombre: "Retro",         rareza: "comun",      precio: 100, lista: false },
-    { id: "espacio", nombre: "Espacio",       rareza: "rara",       precio: 150, lista: false },
-    { id: "oceano",  nombre: "Océano",        rareza: "rara",       precio: 200, lista: false },
+    { id: "retro",   nombre: "Retro",         rareza: "comun",      precio: 100, lista: true },
+    { id: "espacio", nombre: "Espacio",       rareza: "rara",       precio: 150, lista: true },
+    { id: "oceano",  nombre: "Océano",        rareza: "rara",       precio: 200, lista: true },
     { id: "selva",   nombre: "Selva",         rareza: "rara",       precio: 200, lista: false },
     { id: "ciudad",  nombre: "Ciudad neón",   rareza: "epica",      precio: 300, lista: false },
     { id: "volcan",  nombre: "Volcán",        rareza: "epica",      precio: 400, lista: false },
@@ -2713,19 +2889,26 @@ function dibujarMuestra(lapiz, pestana, skin) {
     }
     dibujarSkinPelota(lapiz, skin.id, 105, 40, 11, tiempo);
   } else {
-    // Una cancha en miniatura: la línea del centro, las dos paletas y la pelota
+    // Una cancha en miniatura, con la misma receta del tablero que en el juego.
+    // La cancha mide 800 x 450 y el dibujito 240 x 80: la achicamos a 0,3 de su tamaño
+    // (queda de 240 x 135) y mostramos la franja del medio.
+    lapiz.translate(-20, 0);            // deshacemos el corrimiento de arriba: el tablero va de borde a borde
+    lapiz.scale(0.3, 0.3);
+    lapiz.translate(0, -92);            // subimos un poco, para ver el medio de la cancha
+    dibujarSkinTablero(lapiz, skin.id, performance.now() / 1000);
     lapiz.strokeStyle = "rgba(255, 255, 255, 0.15)";
+    lapiz.lineWidth = 4;
     lapiz.beginPath();
-    lapiz.moveTo(100, 0);
-    lapiz.lineTo(100, 80);
+    lapiz.moveTo(ANCHO / 2, 0);
+    lapiz.lineTo(ANCHO / 2, ALTO);
     lapiz.stroke();
     lapiz.fillStyle = COLOR_JUGADOR;
-    lapiz.fillRect(12, 25, 5, 30);
+    lapiz.fillRect(24, 170, ANCHO_PALETA * 1.5, 110);
     lapiz.fillStyle = COLOR_COMPUTADORA;
-    lapiz.fillRect(183, 25, 5, 30);
+    lapiz.fillRect(ANCHO - 42, 170, ANCHO_PALETA * 1.5, 110);
     lapiz.fillStyle = COLOR_PELOTA;
     lapiz.beginPath();
-    lapiz.arc(120, 45, 4, 0, Math.PI * 2);
+    lapiz.arc(470, 240, 14, 0, Math.PI * 2);
     lapiz.fill();
   }
   lapiz.restore();

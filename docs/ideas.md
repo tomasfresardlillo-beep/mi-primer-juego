@@ -154,6 +154,10 @@ son ideas mías.
    deja un charco: dos ondas que se agrandan y 6 gotitas que saltan y caen; el charco se queda
    donde fue el rebote mientras la pelota sigue). Los sonidos exclusivos van en el paso 6.
 5. ⬜ **Skins de tablero.**
+   **Va en:** la cancha ya usa el tablero elegido. Listos: Retro (sol a rayas y cuadrícula que
+   avanza), Espacio (estrellas que titilan y se mueven, nebulosa, planeta con anillo y una
+   estrella fugaz cada 4 segundos) y Océano (rayos de luz que se mecen, algas, arena y
+   burbujitas que suben). Faltan Selva, Ciudad neón, Volcán y Aurora boreal.
 6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.
 7. ⬜ **Código de guardado (más adelante, si hace falta):** para pasar mis monedas y skins a
    otro aparato.
