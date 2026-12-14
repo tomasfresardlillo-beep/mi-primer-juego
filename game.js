@@ -423,6 +423,34 @@ function dibujarSkinEstela(lapiz, idSkin, puntos, radio, tiempo) {
 
   // Las demás usan solo las últimas 12 posiciones
   const ultimos = puntos.slice(-12);
+
+  if (idSkin === "fuego") {
+    // Fuego: llamas que suben y parpadean. Las nuevas son amarillas; las viejas, rojas.
+    // "lighter" hace que los colores que se juntan se sumen y brillen más (como el fuego).
+    lapiz.globalCompositeOperation = "lighter";
+    const parpadeo = Math.floor(tiempo * 15); // las llamas cambian 15 veces por segundo
+    for (let i = 0; i < ultimos.length; i++) {
+      const parte = (i + 1) / ultimos.length;
+      const azar = azarFijo(i * 3.7 + parpadeo);
+      let color = "#c81e00";            // rojo (lo más viejo)
+      if (parte > 0.66) {
+        color = "#ffd23f";              // amarillo (lo más nuevo)
+      } else if (parte > 0.33) {
+        color = "#ff7a00";              // naranja
+      }
+      lapiz.globalAlpha = parte * 0.55;
+      lapiz.fillStyle = color;
+      lapiz.beginPath();
+      lapiz.arc(
+        ultimos[i].x + (azar - 0.5) * 5,           // se mueve un poco de lado a lado
+        ultimos[i].y - (1 - parte) * radio * 1.5,  // y sube (las llamas van hacia arriba)
+        radio * parte * (0.8 + 0.5 * azar), 0, Math.PI * 2);
+      lapiz.fill();
+    }
+    lapiz.restore();
+    return;
+  }
+
   for (let i = 0; i < ultimos.length; i++) {
     // "parte" va de casi 0 (la posición más vieja) a 1 (la más nueva)
     const parte = (i + 1) / ultimos.length;
@@ -441,6 +469,13 @@ function dibujarSkinEstela(lapiz, idSkin, puntos, radio, tiempo) {
       lapiz.beginPath();
       lapiz.arc(punto.x, punto.y, 1 + radio * 0.3 * parte, 0, Math.PI * 2);
       lapiz.fill();
+    } else if (idSkin === "agua") {
+      // Agua: gotitas celestes, chicas y transparentes
+      lapiz.globalAlpha = parte * 0.5;
+      lapiz.fillStyle = "#9fdcff";
+      lapiz.beginPath();
+      lapiz.arc(punto.x, punto.y, radio * 0.45 * parte, 0, Math.PI * 2);
+      lapiz.fill();
     } else {
       // Clásica y Planeta: círculos que se achican (amarillos o celestes)
       lapiz.fillStyle = idSkin === "planeta" ? "#6fd3ff" : COLOR_PELOTA;
@@ -453,6 +488,78 @@ function dibujarSkinEstela(lapiz, idSkin, puntos, radio, tiempo) {
     }
   }
   lapiz.restore();
+}
+
+// ---------- Los charcos de la pelota de Agua ----------
+// Cada vez que la pelota de agua rebota en un borde o en una paleta, deja un charco:
+// ondas que se agrandan y gotitas que saltan. El charco se queda donde fue el rebote
+// por un ratito (DURACION_CHARCO), aunque la pelota siga su camino.
+
+const DURACION_CHARCO = 0.6; // segundos
+let charcos = [];
+
+// Anota un charco nuevo en (x, y). (haciaX, haciaY) es hacia dónde "salpica":
+// desde el borde de arriba es hacia abajo (0, 1); desde mi paleta, hacia la derecha (1, 0)…
+function crearCharco(x, y, haciaX, haciaY) {
+  if (skinPuesta.pelota !== "agua") {
+    return; // solo la pelota de agua hace charcos
+  }
+  charcos.push({ x: x, y: y, haciaX: haciaX, haciaY: haciaY, inicio: performance.now() / 1000 });
+}
+
+// Dibuja un charco según cuánto tiempo lleva ("ahora" en segundos)
+function dibujarUnCharco(lapiz, charco, ahora) {
+  const avance = (ahora - charco.inicio) / DURACION_CHARCO; // de 0 (recién) a 1 (se acabó)
+  if (avance < 0 || avance > 1) {
+    return;
+  }
+  lapiz.save();
+
+  // Las ondas: dos óvalos que se agrandan y se borran, aplastados contra el borde
+  lapiz.translate(charco.x, charco.y);
+  if (charco.haciaX !== 0) {
+    lapiz.rotate(Math.PI / 2); // en las paletas (que son paradas), el óvalo va parado
+  }
+  lapiz.strokeStyle = "#9fdcff";
+  lapiz.lineWidth = 2;
+  for (let onda = 0; onda < 2; onda++) {
+    const crece = avance - onda * 0.25; // la segunda onda sale un poquito después
+    if (crece > 0) {
+      lapiz.globalAlpha = (1 - crece) * 0.8;
+      lapiz.beginPath();
+      lapiz.ellipse(0, 0, 5 + crece * 28, 2 + crece * 8, 0, 0, Math.PI * 2);
+      lapiz.stroke();
+    }
+  }
+  lapiz.restore();
+
+  // Las gotitas: 6 que saltan hacia afuera del borde y después caen (con gravedad)
+  lapiz.save();
+  lapiz.fillStyle = "#c8ecff";
+  lapiz.globalAlpha = 1 - avance;
+  const t = avance * DURACION_CHARCO; // segundos desde el rebote
+  const anguloBase = Math.atan2(charco.haciaY, charco.haciaX); // hacia dónde salpica
+  for (let i = 0; i < 6; i++) {
+    const angulo = anguloBase + (azarFijo(charco.inicio + i) - 0.5) * 2.2; // abiertas en abanico
+    const rapidez = 70 + 90 * azarFijo(charco.inicio + i + 0.5);
+    const gotaX = charco.x + Math.cos(angulo) * rapidez * t;
+    const gotaY = charco.y + Math.sin(angulo) * rapidez * t + 0.5 * 500 * t * t; // 500 = gravedad
+    lapiz.beginPath();
+    lapiz.arc(gotaX, gotaY, 2, 0, Math.PI * 2);
+    lapiz.fill();
+  }
+  lapiz.restore();
+}
+
+// Dibuja todos los charcos y borra los que ya terminaron
+function dibujarCharcos() {
+  const ahora = performance.now() / 1000;
+  charcos = charcos.filter(function (charco) {
+    return ahora - charco.inicio < DURACION_CHARCO;
+  });
+  charcos.forEach(function (charco) {
+    dibujarUnCharco(pincel, charco, ahora);
+  });
 }
 
 // Dibuja la pelota con su skin, con el centro en (x, y)
@@ -528,6 +635,42 @@ function dibujarSkinPelota(lapiz, idSkin, x, y, radio, tiempo) {
     lapiz.arc(x, y, radio, 0, Math.PI * 2);
     lapiz.fill();
 
+  } else if (idSkin === "fuego") {
+    // Fuego: una bola de fuego, blanca-amarilla al centro y roja en el borde, que parpadea
+    const tamano = radio * (1 + 0.12 * Math.sin(tiempo * 25)); // late rápido, como una llama
+    const degradado = lapiz.createRadialGradient(x, y, 0, x, y, tamano);
+    degradado.addColorStop(0, "#fffbe0");
+    degradado.addColorStop(0.35, "#ffd23f");
+    degradado.addColorStop(0.75, "#ff7a00");
+    degradado.addColorStop(1, "#d42000");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#ff6a00";
+    lapiz.shadowBlur = 25;
+    lapiz.beginPath();
+    lapiz.arc(x, y, tamano, 0, Math.PI * 2);
+    lapiz.fill();
+
+  } else if (idSkin === "agua") {
+    // Agua: una gota redonda, azul y un poco transparente, con un brillo blanco
+    const degradado = lapiz.createRadialGradient(x - radio * 0.3, y - radio * 0.3, 0, x, y, radio);
+    degradado.addColorStop(0, "rgba(230, 250, 255, 0.95)");
+    degradado.addColorStop(0.6, "rgba(90, 180, 255, 0.75)");
+    degradado.addColorStop(1, "rgba(30, 110, 230, 0.85)");
+    lapiz.fillStyle = degradado;
+    lapiz.shadowColor = "#4fb4ff";
+    lapiz.shadowBlur = 15;
+    lapiz.beginPath();
+    lapiz.arc(x, y, radio, 0, Math.PI * 2);
+    lapiz.fill();
+    lapiz.shadowBlur = 0;
+    lapiz.strokeStyle = "rgba(220, 245, 255, 0.8)"; // el borde, como la superficie del agua
+    lapiz.lineWidth = 1;
+    lapiz.stroke();
+    lapiz.fillStyle = "#ffffff";                     // el brillito
+    lapiz.beginPath();
+    lapiz.arc(x - radio * 0.35, y - radio * 0.4, radio * 0.22, 0, Math.PI * 2);
+    lapiz.fill();
+
   } else {
     // Clásica: la pelota amarilla de siempre
     lapiz.fillStyle = COLOR_PELOTA;
@@ -578,6 +721,7 @@ function dibujar() {
   } else {
     dibujarPaleta(computadora, colorDerecha);
   }
+  dibujarCharcos(); // los charcos de la pelota de agua (si hay)
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota(pelota);
   if (pelotaExtra !== null) {
@@ -1621,6 +1765,7 @@ function moverPelota(bola, segundos) {
   if (bola.y - bola.radio < 0) {
     bola.y = bola.radio;                       // la dejamos justo en el borde
     bola.velocidadY = Math.abs(bola.velocidadY); // ahora va hacia abajo
+    crearCharco(bola.x, 0, 0, 1);             // si es la pelota de agua, deja un charco
     sonidoPared();
   }
 
@@ -1628,6 +1773,7 @@ function moverPelota(bola, segundos) {
   if (bola.y + bola.radio > ALTO) {
     bola.y = ALTO - bola.radio;
     bola.velocidadY = -Math.abs(bola.velocidadY); // ahora va hacia arriba
+    crearCharco(bola.x, ALTO, 0, -1);
     sonidoPared();
   }
 
@@ -1635,6 +1781,7 @@ function moverPelota(bola, segundos) {
   if (bola.velocidadX < 0 && tocaPaleta(jugador, bola)) {
     bola.x = jugador.x + ANCHO_PALETA + bola.radio; // la dejamos justo delante de la paleta
     rebotarEnPaleta(jugador, 1, bola);                      // y la mandamos a la derecha
+    crearCharco(jugador.x + ANCHO_PALETA, bola.y, 1, 0);
     sonidoPaleta();
     nuevoErrorComputadora(); // la computadora apunta distinto en cada jugada
   }
@@ -1643,6 +1790,7 @@ function moverPelota(bola, segundos) {
   if (bola.velocidadX > 0 && tocaPaleta(computadora, bola)) {
     bola.x = computadora.x - bola.radio;
     rebotarEnPaleta(computadora, -1, bola);                  // la mandamos a la izquierda
+    crearCharco(computadora.x, bola.y, -1, 0);
     sonidoPaleta();
   }
 
@@ -2434,8 +2582,8 @@ const SKINS = {
     { id: "estrella", nombre: "Estrella", rareza: "rara",       precio: 120, lista: true },
     { id: "planeta",  nombre: "Planeta",  rareza: "rara",       precio: 200, lista: true },
     { id: "cometa",   nombre: "Cometa",   rareza: "rara",       precio: 250, lista: true },
-    { id: "fuego",    nombre: "Fuego",    rareza: "epica",      precio: 350, lista: false },
-    { id: "agua",     nombre: "Agua",     rareza: "legendaria", precio: 500, lista: false }
+    { id: "fuego",    nombre: "Fuego",    rareza: "epica",      precio: 350, lista: true },
+    { id: "agua",     nombre: "Agua",     rareza: "legendaria", precio: 500, lista: true }
   ],
   tablero: [
     { id: "neon",    nombre: "Neón",          rareza: "gratis",     precio: 0,   lista: true },
@@ -2559,6 +2707,10 @@ function dibujarMuestra(lapiz, pestana, skin) {
       puntos.push({ x: 105 - (24 - i) * 4.5, y: 40 + Math.sin(i / 4) * 3 }); // con una curvita
     }
     dibujarSkinEstela(lapiz, skin.id, puntos, 11, tiempo);
+    if (skin.id === "agua") {
+      // En la tienda, la gota "rebota en el suelo" cada 1,2 segundos y salpica
+      dibujarUnCharco(lapiz, { x: 105, y: 51, haciaX: 0, haciaY: -1, inicio: Math.floor(tiempo / 1.2) * 1.2 }, tiempo);
+    }
     dibujarSkinPelota(lapiz, skin.id, 105, 40, 11, tiempo);
   } else {
     // Una cancha en miniatura: la línea del centro, las dos paletas y la pelota

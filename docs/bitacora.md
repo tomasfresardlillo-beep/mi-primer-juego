@@ -206,3 +206,7 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
 - Paso 4, primera parte: la pelota ya se dibuja con la skin elegida, cada una con su estela.
   Listas: Pixel, Estrella, Planeta y Cometa. Alargué la estela de 12 a 24 posiciones para la
   cola del Cometa (las demás siguen usando las últimas 12, así que la Clásica se ve igual).
+- Paso 4 listo: las pelotas Fuego (llamas que suben y parpadean) y Agua (en cada rebote en un
+  borde o una paleta deja un charco con ondas y gotitas que saltan). Los charcos se guardan en
+  una lista con la hora en que nacieron y se borran solos a los 0,6 segundos. Ya están las 6
+  pelotas de pago.

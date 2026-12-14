@@ -146,10 +146,13 @@ son ideas mías.
    Electricidad (rayitos en zigzag que chispean alrededor), Galaxia (estrellitas que flotan
    sobre morado y rosado) y Lava (manchas calientes por dentro y gotas que se forman, caen y
    se apagan). Los sonidos exclusivos de las Épicas y la Legendaria van en el paso 6.
-4. ⬜ **Skins de pelota.**
-   **Va en:** la pelota (y la segunda pelota) ya usan la skin elegida, con su propia estela.
-   Listas: Pixel (cuadrada, estela de cuadraditos), Estrella (gira, deja polvo dorado), Planeta
-   (con anillo, estela celeste) y Cometa (cola larga que sigue los rebotes). Faltan Fuego y Agua.
+4. ✅ **Skins de pelota.**
+   **Cómo quedó:** la pelota (y la segunda pelota) usan la skin elegida, cada una con su estela.
+   Pixel (cuadrada, estela de cuadraditos), Estrella (gira, deja polvo dorado), Planeta (con
+   anillo), Cometa (cola larga que sigue los rebotes), Fuego (bola de fuego que late, con llamas
+   que suben y parpadean) y Agua (gota transparente; en cada rebote en un borde o una paleta
+   deja un charco: dos ondas que se agrandan y 6 gotitas que saltan y caen; el charco se queda
+   donde fue el rebote mientras la pelota sigue). Los sonidos exclusivos van en el paso 6.
 5. ⬜ **Skins de tablero.**
 6. ⬜ **Sonidos exclusivos** de las Épicas y Legendarias.
 7. ⬜ **Código de guardado (más adelante, si hace falta):** para pasar mis monedas y skins a
