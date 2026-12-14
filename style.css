@@ -90,6 +90,7 @@ body {
 #boton-facil   { --color: #3df2ff; } /* celeste */
 #boton-normal  { --color: #ffe14d; } /* amarillo */
 #boton-dificil { --color: #ff4fa3; } /* rosado */
+#boton-dos     { --color: #ff2a3a; min-width: 53cqw; } /* rojo neón, tan ancho como los tres de arriba juntos */
 
 /* ---------- Menú de pausa ---------- */
 

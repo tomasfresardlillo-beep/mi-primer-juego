@@ -16,6 +16,13 @@ const ALTO = cancha.height;  // 450
 const COLOR_FONDO = "#0b1033";       // azul muy oscuro
 const COLOR_JUGADOR = "#3df2ff";     // celeste brillante
 const COLOR_COMPUTADORA = "#ff4fa3"; // rosado
+const COLOR_ROJO = "#ff2a3a";        // rojo neón, para la paleta de la derecha en modo 2 jugadores
+
+// ¿Contra quién se juega? "computadora" o "dos" (dos personas en el mismo aparato)
+let modo = "computadora";
+
+// El color de la paleta de la derecha: rosado contra la computadora, rojo en 2 jugadores
+let colorDerecha = COLOR_COMPUTADORA;
 const COLOR_PELOTA = "#ffe14d";      // amarillo
 
 // ---------- Las cosas del juego ----------
@@ -144,7 +151,7 @@ function dibujarPuntajes() {
   pincel.fillStyle = COLOR_JUGADOR;
   pincel.fillText(jugador.puntos, ANCHO / 4, 24);         // a la izquierda
 
-  pincel.fillStyle = COLOR_COMPUTADORA;
+  pincel.fillStyle = colorDerecha;
   pincel.fillText(computadora.puntos, (ANCHO * 3) / 4, 24); // a la derecha
 }
 
@@ -161,7 +168,7 @@ function dibujar() {
   dibujarLineaCentro();
   dibujarPuntajes();
   dibujarPaleta(jugador, COLOR_JUGADOR);
-  dibujarPaleta(computadora, COLOR_COMPUTADORA);
+  dibujarPaleta(computadora, colorDerecha);
   dibujarEstela(); // la estela va antes, para que quede detrás de la pelota
   dibujarPelota();
 
@@ -175,11 +182,26 @@ function dibujar() {
 
 const menu = document.getElementById("menu");
 
-// Empieza un partido nuevo con la dificultad elegida ("facil", "normal" o "dificil")
+// Empieza un partido contra la computadora, con la dificultad elegida ("facil", "normal" o "dificil")
 function empezar(nombreDificultad) {
+  modo = "computadora";
+  colorDerecha = COLOR_COMPUTADORA; // la computadora juega con rosado
   dificultad = DIFICULTADES[nombreDificultad];
+  console.log("Contra la computadora, dificultad:", nombreDificultad);
+  empezarPartido();
+}
+
+// Empieza un partido de 2 jugadores: Celeste contra Rojo
+function empezarDosJugadores() {
+  modo = "dos";
+  colorDerecha = COLOR_ROJO; // la paleta de la derecha pasa a ser roja
+  console.log("Modo 2 jugadores");
+  empezarPartido();
+}
+
+// Lo que se hace al empezar cualquier partido, en los dos modos
+function empezarPartido() {
   prepararSonido(); // aprovechamos el clic del jugador para prender el sonido
-  console.log("Dificultad elegida:", nombreDificultad);
 
   // Todo vuelve a cero
   jugador.puntos = 0;
@@ -216,14 +238,14 @@ function terminarPartido(gane) {
     color = COLOR_JUGADOR;
   } else {
     menuTitulo.textContent = "Perdiste";
-    color = COLOR_COMPUTADORA;
+    color = colorDerecha;
   }
   menuTitulo.style.color = color;
   menuTitulo.style.textShadow = "0 0 2.5cqw " + color; // brillo de neón del mismo color
 
   // El resultado final y la invitación a jugar de nuevo
   menuTexto.textContent = "Resultado: " + jugador.puntos + " - " + computadora.puntos +
-    ". Elige la dificultad para jugar de nuevo";
+    ". Elige cómo jugar de nuevo";
 
   menu.style.display = ""; // volvemos a mostrar el menú
   document.getElementById("boton-normal").focus(); // con Enter se juega de nuevo en Normal
@@ -239,6 +261,7 @@ document.getElementById("boton-normal").addEventListener("click", function () {
 document.getElementById("boton-dificil").addEventListener("click", function () {
   empezar("dificil");
 });
+document.getElementById("boton-dos").addEventListener("click", empezarDosJugadores);
 
 // ---------- Pausa y menú de opciones ----------
 
@@ -280,7 +303,8 @@ function volverAlInicio() {
   menuTitulo.textContent = "Rebote Neón";
   menuTitulo.style.color = "";      // "" = vuelve al color que dice style.css
   menuTitulo.style.textShadow = "";
-  menuTexto.textContent = "Elige la dificultad";
+  menuTexto.textContent = "Elige la dificultad o juega de a dos";
+  colorDerecha = COLOR_COMPUTADORA; // en el menú, la paleta de la derecha vuelve a ser rosada
   menu.style.display = "";
   document.getElementById("boton-normal").focus();
 }
@@ -313,10 +337,13 @@ document.addEventListener("visibilitychange", function () {
 
 // ---------- Controles: teclado (computador) ----------
 
-// Recordamos qué flechas están apretadas en este momento
+// Recordamos qué teclas están apretadas en este momento:
+// las flechas (arriba y abajo) y las letras W y S
 const teclas = {
   arriba: false,
-  abajo: false
+  abajo: false,
+  w: false,
+  s: false
 };
 
 // Cuando se aprieta una tecla
@@ -329,6 +356,12 @@ document.addEventListener("keydown", function (evento) {
     teclas.abajo = true;
     evento.preventDefault();
   }
+  if (evento.key === "w" || evento.key === "W") { // con o sin mayúsculas
+    teclas.w = true;
+  }
+  if (evento.key === "s" || evento.key === "S") {
+    teclas.s = true;
+  }
 });
 
 // Cuando se suelta una tecla
@@ -338,6 +371,12 @@ document.addEventListener("keyup", function (evento) {
   }
   if (evento.key === "ArrowDown") {
     teclas.abajo = false;
+  }
+  if (evento.key === "w" || evento.key === "W") {
+    teclas.w = false;
+  }
+  if (evento.key === "s" || evento.key === "S") {
+    teclas.s = false;
   }
 });
 
@@ -569,15 +608,32 @@ function moverComputadora(segundos) {
   limitarPaleta(computadora);
 }
 
-// Mueve mi paleta si hay una flecha apretada
+// Mueve una paleta hacia arriba o hacia abajo.
+// "subir" y "bajar" son true si la tecla correspondiente está apretada.
+function moverPaletaConTeclas(paleta, subir, bajar, segundos) {
+  if (subir) {
+    paleta.y = paleta.y - VELOCIDAD_PALETA * segundos;
+  }
+  if (bajar) {
+    paleta.y = paleta.y + VELOCIDAD_PALETA * segundos;
+  }
+  limitarPaleta(paleta);
+}
+
+// Mueve la paleta celeste (izquierda)
 function moverJugador(segundos) {
-  if (teclas.arriba) {
-    jugador.y = jugador.y - VELOCIDAD_PALETA * segundos;
+  if (modo === "dos") {
+    // En 2 jugadores, las flechas son de Rojo: Celeste usa solo W y S
+    moverPaletaConTeclas(jugador, teclas.w, teclas.s, segundos);
+  } else {
+    // Contra la computadora sirven las flechas y también W y S
+    moverPaletaConTeclas(jugador, teclas.arriba || teclas.w, teclas.abajo || teclas.s, segundos);
   }
-  if (teclas.abajo) {
-    jugador.y = jugador.y + VELOCIDAD_PALETA * segundos;
-  }
-  limitarPaleta(jugador);
+}
+
+// Mueve la paleta roja (derecha) con las flechas, en modo 2 jugadores
+function moverJugadorRojo(segundos) {
+  moverPaletaConTeclas(computadora, teclas.arriba, teclas.abajo, segundos);
 }
 
 // Anota la posición actual de la pelota en la estela
@@ -722,7 +778,12 @@ function bucle(tiempoActual) {
   // dibujar, siempre
   if (jugando && !enPausa && !pantallaVertical) {
     moverJugador(segundos);
-    moverComputadora(segundos);
+    // La paleta de la derecha la mueve la computadora, o el jugador Rojo en modo 2 jugadores
+    if (modo === "dos") {
+      moverJugadorRojo(segundos);
+    } else {
+      moverComputadora(segundos);
+    }
     moverPelota(segundos);
     guardarEstela();
   }

@@ -82,3 +82,8 @@ Aquí anoto lo que hago cada día: qué avancé, qué problemas tuve y cómo los
   También funciona con las teclas Esc y P. Abre un menú de opciones con "Continuar",
   "Efectos de sonido: Sí/No" y "Volver al inicio". El juego también se pone en pausa solo
   si cambias de pestaña o si pones el celular en vertical en medio de un partido.
+- Empecé el modo 2 jugadores (anotado en `docs/ideas.md`, sección "Próxima vuelta").
+  Paso 2: botón "2 jugadores" en el menú. En ese modo, Celeste (izquierda) usa W y S, y Rojo
+  (derecha) usa las flechas; la computadora deja de jugar y la paleta de la derecha pasa a
+  ser rojo neón. Contra la computadora, ahora también se puede jugar con W y S.
+  Falta: los controles táctiles de a dos, y los mensajes y sonidos del final.

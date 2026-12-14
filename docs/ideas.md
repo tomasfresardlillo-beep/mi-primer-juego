@@ -45,6 +45,16 @@ Lo que dijeron otras personas que probaron el juego.
 - **Cote:** le gustó el juego, el tema de la música, etc. Pero le gustaría un menú de opciones, por ejemplo con un botón de pausa.
 - **Francisca:** el juego está muy bueno, pero le falta música de fondo.
 
+## Próxima vuelta: modo 2 jugadores
+Para jugar dos personas en el mismo computador o celular (lo que no me gustó era jugar solo contra la computadora).
+
+- En el menú de inicio, un botón "2 jugadores" debajo de las dificultades.
+- **Celeste** (izquierda) contra **Rojo** (derecha). En este modo, la paleta de la derecha es de un rojo neón bien brillante en vez de rosada.
+- Controles en el computador: Celeste usa `W` y `S`; Rojo usa las flechas ↑ y ↓.
+- Controles en el celular: cada uno arrastra el dedo en su mitad de la pantalla, los dos al mismo tiempo.
+- Al llegar a 7 puntos: "¡Ganó Celeste!" o "¡Ganó Rojo!", con el color del ganador.
+- Los dos usan el sonido de "carga" al ganar un punto.
+
 ## Ideas para más adelante
 - Agregar música de fondo, para que no haya únicamente efectos de sonido.
 - Poder activar y desactivar la música y los efectos de sonido por separado.
